@@ -17,8 +17,14 @@ export async function getRequestLocale() {
   return detectLocale(await headers());
 }
 
-export default getRequestConfig(async () => {
-  const locale = await getRequestLocale();
+/**
+ * `getTranslations({ locale, namespace })` passe sa langue dans `params.locale` :
+ * push, crons et emails partent dans la langue du destinataire. Sans elle, on
+ * prenait celle de la requete (qui declenche, ou la detection pour un cron
+ * appele depuis un serveur a l'etranger), d'ou des notifs en anglais.
+ */
+export default getRequestConfig(async ({ locale: requested }) => {
+  const locale = isLocale(requested) ? requested : await getRequestLocale();
   return {
     locale,
     messages: await loadMessages(locale),
