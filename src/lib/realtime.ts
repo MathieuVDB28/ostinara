@@ -14,7 +14,8 @@ const leaving = new Map<string, Promise<unknown>>();
  * qui se demonte puis se remonte aussitot (Strict Mode en dev, feuille de chat
  * fermee puis rouverte, retour sur la page) recuperait ce canal mourant :
  * `subscribe()` ne faisait rien et plus aucun message n'arrivait. On attend
- * donc que l'ancien soit parti avant d'en ouvrir un nouveau du meme nom.
+ * donc que l'ancien soit parti avant d'en ouvrir un nouveau du meme nom, et
+ * que le jeton de la session soit connu.
  */
 export function openChannel(
   supabase: SupabaseClient,
@@ -31,6 +32,10 @@ export function openChannel(
     // Un depart refuse par le serveur laisse le canal dans la liste.
     const stale = supabase.getChannels().find((c) => c.topic === `realtime:${topic}`);
     if (stale) await supabase.removeChannel(stale).catch(() => undefined);
+    // Le jeton de la session d'abord : un canal rejoint sans lui l'est en
+    // anonyme, la RLS ecarte alors chaque ligne et rien n'arrive, sans erreur.
+    // Le jeton recu ensuite ne repasse pas sur un canal encore en train de se joindre.
+    await supabase.realtime.setAuth().catch(() => undefined);
     if (closed) return;
 
     const opened = supabase.channel(topic, options);
