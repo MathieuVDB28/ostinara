@@ -144,6 +144,7 @@ export async function myAction(input: InputType) {
 - **Middleware** : Client specifique dans `@/lib/supabase/middleware`
 
 ### Realtime (Supabase)
+- **Ouvrir un canal** : toujours `openChannel` (`src/lib/realtime.ts`), jamais `supabase.channel()` + `unsubscribe()` a la main : `channel()` rend le canal du meme nom encore en train de se fermer, et un composant remonte aussitot (Strict Mode, feuille rouverte) n'ecoutait plus rien.
 - **Jam Sessions** : Presence tracking + Broadcast (metronome sync, song change) via `useJamSession` hook
 - **Band Chat** : postgres_changes (INSERT/DELETE) via `useBandChat` hook
 - **Channels** : Pattern `{feature}:{id}` (ex: `band-chat:abc123`, `jam:xyz789`)
@@ -306,6 +307,7 @@ Francais et anglais, avec **next-intl sans routage** : pas de prefixe dans les U
   - RSVP : invited, accepted, declined, maybe
   - Recurrence : none, weekly, biweekly, monthly
   - Chat par repetition, ou general au groupe (puce Chat de la page du groupe, plan Band, RLS comprise)
+  - **Chat et notifications** (migration `20261206_chat_notifications`) : envoi par les server actions `sendBandMessage` / `sendJamMessage` (affiche tout de suite, push dans `after()`, `src/lib/notifications/chat-messages.ts`). Un push par message aux autres membres (`band_message`, tag par fil, ouvre `?chat=1` ou `?onglet=chat`), sauf ceux qui ont coupe « Notifications du chat » pour ce groupe (`band_members.chat_notifications`, RPC `set_band_chat_notifications`, interrupteur en tete du chat) ; le chat d'une jam previent ses participants actifs (`jam_message`, sans son si la jam est deja a l'ecran). `useBandChat` se monte dans la page, pas dans le panneau, et rattrape les messages manques a chaque reconnexion.
   - Export iCalendar (.ics)
   - Rappels automatiques par push (cron daily 8h UTC)
 - **Series de repetes** (migration `20261123_rehearsal_series_tasks`) : supprimer « toutes » garde les repetes racontees ; supprimer la premiere seule rattache les suivantes a la plus ancienne. Une tache assignee a qui quitte le groupe revient au groupe entier (trigger).
@@ -1027,7 +1029,7 @@ get_practice_leaderboard(p_user_id UUID, p_period TEXT, p_limit INTEGER DEFAULT 
 ## Notifications Push
 
 ### Types de notifications
-friend_request, friend_accepted, friend_playing, rehearsal_logged, rehearsal_task, song_added, song_mastered, cover_posted, song_wishlisted, setlist_created, band_setlist_created, band_setlist_updated, band_setlist_deleted, band_created, band_joined, band_invitation, challenge_created, challenge_accepted, challenge_completed, challenge_won, jam_session_started, album_reviewed, activity_reaction, activity_comment, exercise_shared, rehearsal_created, rehearsal_updated, rehearsal_moved, rehearsal_reminder, rehearsal_cancelled, rehearsal_deleted, rehearsal_declined, rehearsal_soon, rehearsal_unanswered, rehearsal_log_reminder, planned_reminder, planned_missed, planned_invited, planned_answered, planned_moved, planned_cancelled, rehearsal_poll, rehearsal_poll_reminder, band_message, band_recording, band_recording_comment, band_recording_reply, band_concert, band_concert_reminder, tempo_goal_reminder
+friend_request, friend_accepted, friend_playing, rehearsal_logged, rehearsal_task, song_added, song_mastered, cover_posted, song_wishlisted, setlist_created, band_setlist_created, band_setlist_updated, band_setlist_deleted, band_created, band_joined, band_invitation, challenge_created, challenge_accepted, challenge_completed, challenge_won, jam_session_started, album_reviewed, activity_reaction, activity_comment, exercise_shared, rehearsal_created, rehearsal_updated, rehearsal_moved, rehearsal_reminder, rehearsal_cancelled, rehearsal_deleted, rehearsal_declined, rehearsal_soon, rehearsal_unanswered, rehearsal_log_reminder, planned_reminder, planned_missed, planned_invited, planned_answered, planned_moved, planned_cancelled, rehearsal_poll, rehearsal_poll_reminder, band_message, jam_message, band_recording, band_recording_comment, band_recording_reply, band_concert, band_concert_reminder, tempo_goal_reminder
 
 ### Infrastructure
 - Service worker custom (`sw-push-handler.js`)

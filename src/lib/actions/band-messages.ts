@@ -1,6 +1,9 @@
 "use server";
 
+import { after } from "next/server";
 import { tErr } from "@/i18n/server";
+import { notifyBandMessage } from "@/lib/notifications/chat-messages";
+import { CHAT_MESSAGE_MAX_LENGTH } from "@/lib/chat-messages";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import type { BandMessageWithProfile } from "@/types";
 
@@ -48,36 +51,33 @@ export async function sendBandMessage(
   bandId: string,
   content: string,
   rehearsalId?: string | null
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; message?: BandMessageWithProfile }> {
   const supabase = await createClient();
   const user = await getAuthenticatedUser();
   if (!user) return { success: false, error: await tErr("notAuthenticated") };
 
-  // Verify band membership
-  const { data: membership } = await supabase
-    .from("band_members")
-    .select("id")
-    .eq("band_id", bandId)
-    .eq("user_id", user.id)
-    .single();
+  const text = content.trim().slice(0, CHAT_MESSAGE_MAX_LENGTH);
+  if (!text) return { success: false, error: await tErr("emptyMessage") };
 
-  if (!membership) return { success: false, error: await tErr("notBandMember") };
-
-  const { error } = await supabase
+  // Membre d'un groupe actif : verifie par la policy d'insertion (RLS).
+  const { data: message, error } = await supabase
     .from("band_messages")
     .insert({
       band_id: bandId,
       rehearsal_id: rehearsalId || null,
       user_id: user.id,
-      content,
-    });
+      content: text,
+    })
+    .select(`*, profile:profiles(id, username, display_name, avatar_url, plan)`)
+    .single();
 
-  if (error) {
+  if (error || !message) {
     console.error("Error sending band message:", error);
     return { success: false, error: await tErr("messageSendFailed") };
   }
 
-  return { success: true };
+  after(() => notifyBandMessage(message.id as string));
+  return { success: true, message: message as BandMessageWithProfile };
 }
 
 // === Delete own message ===

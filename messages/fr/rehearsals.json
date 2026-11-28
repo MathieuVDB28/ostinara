@@ -20,7 +20,12 @@
     "empty": "Aucun message pour l'instant",
     "start": "Commence la conversation !",
     "placeholder": "Envoyer un message...",
-    "send": "Envoyer le message"
+    "send": "Envoyer le message",
+    "sendFailed": "Le message n'est pas parti, réessaie.",
+    "notifs": "Notifications du chat",
+    "notifsOn": "Tu es prévenu à chaque message du groupe",
+    "notifsOff": "Coupées pour ce groupe",
+    "notifsFailed": "Le réglage n'a pas été enregistré"
   },
   "create": {
     "required": "Le titre et la date sont requis",

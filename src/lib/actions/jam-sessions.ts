@@ -3,6 +3,9 @@
 import { createClient as createServiceRoleClient } from "@supabase/supabase-js";
 import { tErr } from "@/i18n/server";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { CHAT_MESSAGE_MAX_LENGTH } from "@/lib/chat-messages";
+import { notifyJamMessage } from "@/lib/notifications/chat-messages";
 import { extractSongsterrId, findSongsterrTrack } from "@/lib/services/songsterr";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import { bandStatus } from "@/lib/band-access";
@@ -16,7 +19,6 @@ import type {
   Instrument,
   JamSession,
   JamSessionWithDetails,
-  JamSessionMessage,
   JamSessionMessageWithProfile,
   SetlistItemWithSongOwner,
   SetlistWithDetails,
@@ -503,7 +505,7 @@ export async function endJamSession(
 export async function sendJamMessage(
   sessionId: string,
   content: string
-): Promise<{ success: boolean; error?: string; message?: JamSessionMessage }> {
+): Promise<{ success: boolean; error?: string; message?: JamSessionMessageWithProfile }> {
   const supabase = await createClient();
   const user = await getAuthenticatedUser();
 
@@ -511,26 +513,29 @@ export async function sendJamMessage(
     return { success: false, error: await tErr("notAuthenticated") };
   }
 
-  if (!content.trim()) {
+  const text = content.trim().slice(0, CHAT_MESSAGE_MAX_LENGTH);
+  if (!text) {
     return { success: false, error: await tErr("emptyMessage") };
   }
 
+  // Participant d'une jam de groupe active et en cours : verifie par la RLS.
   const { data: message, error } = await supabase
     .from("jam_session_messages")
     .insert({
       session_id: sessionId,
       user_id: user.id,
-      content: content.trim(),
+      content: text,
     })
-    .select()
+    .select(`*, profile:profiles(id, username, display_name, avatar_url)`)
     .single();
 
-  if (error) {
+  if (error || !message) {
     console.error("Error sending message:", error);
     return { success: false, error: await tErr("sendFailed") };
   }
 
-  return { success: true, message: message as JamSessionMessage };
+  after(() => notifyJamMessage(message.id as string));
+  return { success: true, message: message as JamSessionMessageWithProfile };
 }
 
 // === Get chat messages ===

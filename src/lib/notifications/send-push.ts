@@ -100,6 +100,7 @@ export type NotificationType =
   | 'rehearsal_poll'
   | 'rehearsal_poll_reminder'
   | 'band_message'
+  | 'jam_message'
   | 'gear_added'
   | 'gear_wishlisted'
   | 'song_learning'

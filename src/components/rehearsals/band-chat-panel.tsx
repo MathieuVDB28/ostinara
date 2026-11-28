@@ -3,40 +3,38 @@
 import { useState, useRef, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { useIntlLocale } from "@/i18n/intl-locale";
-import { useBandChat } from "@/lib/hooks/use-band-chat";
+import type { UseBandChatReturn } from "@/lib/hooks/use-band-chat";
+import { CHAT_MESSAGE_MAX_LENGTH } from "@/lib/chat-messages";
 import type { BandMessageWithProfile } from "@/types";
 import { Icon } from "@/components/ui/icon";
+import { BandChatNotifications } from "./band-chat-notifications";
 
 interface BandChatPanelProps {
-  bandId: string;
-  rehearsalId?: string | null;
+  /** Le fil, tenu par la page (useBandChat) : il reste a jour chat ferme. */
+  chat: UseBandChatReturn;
   currentUserId: string;
-  initialMessages: BandMessageWithProfile[];
   title?: string;
   /** Groupe en lecture seule : on lit le fil sans y ecrire. */
   readOnly?: boolean;
+  /** Le reglage « Notifications du chat » de ce groupe, pour soi. */
+  notifications?: { bandId: string; initialOn: boolean };
 }
 
 export function BandChatPanel({
-  bandId,
-  rehearsalId,
+  chat,
   currentUserId,
-  initialMessages,
   title,
   readOnly = false,
+  notifications,
 }: BandChatPanelProps) {
-  const { messages, isConnected, sendMessage } = useBandChat({
-    bandId,
-    rehearsalId,
-    userId: currentUserId,
-    initialMessages,
-  });
+  const { messages, isConnected, sendMessage } = chat;
 
   const t = useTranslations("rehearsals.chat");
   const tc = useTranslations("common");
   const intlLocale = useIntlLocale();
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll to bottom
@@ -49,8 +47,10 @@ export function BandChatPanel({
     if (!input.trim() || sending) return;
 
     setSending(true);
-    await sendMessage(input);
-    setInput("");
+    setSendError(null);
+    const error = await sendMessage(input);
+    if (error === null) setInput("");
+    else setSendError(error || t("sendFailed"));
     setSending(false);
   };
 
@@ -105,6 +105,10 @@ export function BandChatPanel({
           </span>
         </div>
       </div>
+
+      {notifications && !readOnly && (
+        <BandChatNotifications bandId={notifications.bandId} initialOn={notifications.initialOn} />
+      )}
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto p-3 space-y-3 min-h-0">
@@ -198,6 +202,7 @@ export function BandChatPanel({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={t("placeholder")}
+            maxLength={CHAT_MESSAGE_MAX_LENGTH}
             className="flex-1 rounded-lg border border-input bg-background px-3 py-2 text-sm focus:border-primary"
             disabled={sending}
           />
@@ -221,6 +226,11 @@ export function BandChatPanel({
             </svg>
           </button>
         </div>
+        {sendError && (
+          <p role="status" className="mt-2 text-xs text-destructive">
+            {sendError}
+          </p>
+        )}
       </form>
       )}
     </div>

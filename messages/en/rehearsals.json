@@ -20,7 +20,12 @@
     "empty": "No messages yet",
     "start": "Start the conversation!",
     "placeholder": "Send a message...",
-    "send": "Send message"
+    "send": "Send message",
+    "sendFailed": "Your message wasn't sent, try again.",
+    "notifs": "Chat notifications",
+    "notifsOn": "You're notified of every message in this band",
+    "notifsOff": "Muted for this band",
+    "notifsFailed": "The setting wasn't saved"
   },
   "create": {
     "required": "A title and a date are required",

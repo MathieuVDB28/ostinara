@@ -13,6 +13,7 @@ import {
 } from "@/lib/actions/rehearsals";
 import { EditRehearsalModal } from "./edit-rehearsal-modal";
 import { BandChatPanel } from "./band-chat-panel";
+import { useBandChat } from "@/lib/hooks/use-band-chat";
 import { RehearsalAttendanceCard } from "./rehearsal-attendance-card";
 import { RehearsalReport } from "./rehearsal-report";
 import { BandRecordingsSection } from "@/components/recordings/band-recordings-section";
@@ -46,6 +47,10 @@ interface RehearsalDetailViewProps {
   canManage?: boolean;
   /** Les setlists du groupe, pour en changer. */
   bandSetlists?: { id: string; name: string }[];
+  /** Mon reglage « Notifications du chat » pour ce groupe (null : pas membre). */
+  chatNotificationsOn?: boolean | null;
+  /** L'onglet ouvert a l'arrivee (?onglet=chat depuis une notification). */
+  initialTab?: "details" | "chat";
 }
 
 export function RehearsalDetailView({
@@ -59,6 +64,8 @@ export function RehearsalDetailView({
   recordings = [],
   canManage = false,
   bandSetlists = [],
+  chatNotificationsOn = null,
+  initialTab = "details",
 }: RehearsalDetailViewProps) {
   const t = useTranslations("rehearsals.detail");
   const tr = useTranslations("rehearsals.report");
@@ -71,7 +78,9 @@ export function RehearsalDetailView({
   if (useDepsChanged([initialRehearsal])) setRehearsal(initialRehearsal);
   const [editing, setEditing] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"details" | "chat">("details");
+  const [activeTab, setActiveTab] = useState<"details" | "chat">(initialTab);
+  // Le fil vit ici, pas dans l'onglet : il reste a jour quand on change d'onglet.
+  const chat = useBandChat({ bandId: initialRehearsal.band_id, rehearsalId: initialRehearsal.id, initialMessages: messages });
   const [rsvpLoading, setRsvpLoading] = useState(false);
   const [notesText, setNotesText] = useState(rehearsal.notes || "");
   const [editingNotes, setEditingNotes] = useState(false);
@@ -586,12 +595,13 @@ export function RehearsalDetailView({
       {activeTab === "chat" && (
         <div className="h-[60vh]">
           <BandChatPanel
-            bandId={rehearsal.band_id}
-            rehearsalId={rehearsal.id}
+            chat={chat}
             currentUserId={currentUserId}
-            initialMessages={messages}
             title={t("chatTitle", { title: rehearsal.title })}
             readOnly={readOnly}
+            notifications={
+              chatNotificationsOn === null ? undefined : { bandId: rehearsal.band_id, initialOn: chatNotificationsOn }
+            }
           />
         </div>
       )}

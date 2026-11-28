@@ -17,10 +17,13 @@ import { BandDetailView } from "@/components/setlists/band-detail-view";
 
 export default async function BandDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ bandId: string }>;
+  searchParams: Promise<{ chat?: string }>;
 }) {
   const { bandId } = await params;
+  const { chat } = await searchParams;
   const user = await getAuthenticatedUser();
 
   if (!user) {
@@ -69,6 +72,7 @@ export default async function BandDetailPage({
       messages={messages}
       canOfferSeat={canOfferSeat}
       seatInvitedIds={(seats?.owned ?? []).map((seat) => seat.person.id)}
+      openChat={chat === "1"}
     />
   );
 }

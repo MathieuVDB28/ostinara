@@ -743,3 +743,30 @@ export async function setBandRehearsalNotifications(
   revalidatePath(`/commu/groupes/${bandId}`);
   return { success: true };
 }
+
+/** Couper ou remettre, pour soi, les notifications du chat d'un groupe (general et fils des repetes). */
+export async function setBandChatNotifications(
+  bandId: string,
+  enabled: boolean
+): Promise<{ success: boolean; error?: string }> {
+  const supabase = await createClient();
+  const user = await getAuthenticatedUser();
+
+  if (!user) {
+    return { success: false, error: await tErr("notAuthenticated") };
+  }
+
+  const { error } = await supabase.rpc("set_band_chat_notifications", {
+    p_band_id: bandId,
+    p_enabled: enabled,
+  });
+
+  if (error) {
+    console.error("Error setting band chat notifications:", error);
+    return { success: false, error: await tErr("updateFailed") };
+  }
+
+  revalidatePath(`/commu/groupes/${bandId}`);
+  revalidatePath("/setlists/rehearsals/[id]", "page");
+  return { success: true };
+}

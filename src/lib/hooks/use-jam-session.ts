@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/client";
 import { useMetronome } from "./use-metronome";
 import { useSharedClock } from "./use-shared-clock";
 import { songStartFrom } from "@/lib/metronome-sync";
+import { openChannel } from "@/lib/realtime";
+import { sendJamMessage } from "@/lib/actions/jam-sessions";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import type {
   JamSession,
@@ -21,6 +23,14 @@ const GRID_REPEAT_MS = 5000;
 /** Decompte avant le premier temps du morceau, en mesures, au choix de l'hote. */
 export const JAM_COUNT_IN_OPTIONS = [0, 1, 2] as const;
 export type JamCountIn = (typeof JAM_COUNT_IN_OPTIONS)[number];
+
+/** Ajoute sans doublon, dans l'ordre d'envoi. */
+function mergeJamMessages(current: JamSessionMessageWithProfile[], incoming: JamSessionMessageWithProfile[]) {
+  const known = new Set(current.map((message) => message.id));
+  const added = incoming.filter((message) => !known.has(message.id));
+  if (added.length === 0) return current;
+  return [...current, ...added].sort((a, b) => a.created_at.localeCompare(b.created_at));
+}
 
 interface UseJamSessionOptions {
   sessionId: string;
@@ -112,128 +122,148 @@ export function useJamSession({
 
   // Setup Realtime channel
   useEffect(() => {
-    const channel = supabase.channel(`jam:${sessionId}`, {
-      config: {
-        presence: { key: userId },
-        broadcast: { self: true },
-      },
-    });
+    // Ce qui a pu arriver pendant une coupure (telephone en veille, reseau).
+    const catchUpMessages = async () => {
+      const { data } = await supabase
+        .from("jam_session_messages")
+        .select("*, profile:profiles(id, username, display_name, avatar_url)")
+        .eq("session_id", sessionId)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (data) setMessages((prev) => mergeJamMessages(prev, data as JamSessionMessageWithProfile[]));
+    };
 
-    // Presence tracking
-    channel.on("presence", { event: "sync" }, () => {
-      const state = channel.presenceState<JamPresenceState>();
-      const users = Object.values(state).flat();
-      setParticipants(users);
-    });
-
-    // Broadcast events for sync
-    channel.on(
-      "broadcast",
-      { event: "metronome_sync" },
-      ({ payload }: { payload: Record<string, unknown> }) => {
-        // L'hote tient deja sa propre grille.
-        if (isHostRef.current) return;
-
-        const bpm = payload.bpm as number;
-        const beats = payload.time_signature_beats as number;
-        const noteValue = payload.time_signature_value as number;
-
-        metronome.setBpm(bpm);
-        // Ce message revient toutes les 5 s : changer la mesure remet les accents a zero.
-        if (signatureRef.current !== `${beats}/${noteValue}`) {
-          signatureRef.current = `${beats}/${noteValue}`;
-          metronome.setTimeSignature({ beats, noteValue });
-        }
-
-        if (payload.is_playing && typeof payload.start_at === "number") {
-          const countInBeats = typeof payload.count_in_beats === "number" ? payload.count_in_beats : 0;
-          metronome.alignTo({ startAt: payload.start_at, now: sharedNow, bpm, beatsPerMeasure: beats, countInBeats });
-          const songStart =
-            typeof payload.song_start_at === "number"
-              ? payload.song_start_at
-              : songStartFrom(payload.start_at, countInBeats, bpm);
-          setSongStartAt((current) => (current === songStart ? current : songStart));
-        } else {
-          metronome.stop();
-          setSongStartAt(null);
-        }
-      }
-    );
-
-    channel.on(
-      "broadcast",
-      { event: "song_change" },
-      ({ payload }: { payload: Record<string, unknown> }) => {
-        setSession((prev) => ({
-          ...prev,
-          current_song_index: payload.song_index as number | null,
-          current_song_id: payload.song_id as string | null,
-          current_song_title: payload.song_title as string | null,
-          current_song_artist: payload.song_artist as string | null,
-        }));
-      }
-    );
-
-    channel.on(
-      "broadcast",
-      { event: "session_status" },
-      ({ payload }: { payload: Record<string, unknown> }) => {
-        setSession((prev) => ({
-          ...prev,
-          status: payload.status as JamSession["status"],
-        }));
-      }
-    );
-
-    // Postgres changes for messages
-    channel.on(
-      "postgres_changes",
+    return openChannel(
+      supabase,
+      `jam:${sessionId}`,
       {
-        event: "INSERT",
-        schema: "public",
-        table: "jam_session_messages",
-        filter: `session_id=eq.${sessionId}`,
+        config: {
+          presence: { key: userId },
+          broadcast: { self: true },
+        },
       },
-      async (payload) => {
-        // Fetch profile for new message
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("id, username, display_name, avatar_url")
-          .eq("id", payload.new.user_id)
-          .single();
+      (channel) => {
+        channelRef.current = channel;
 
-        if (profile) {
-          const newMessage: JamSessionMessageWithProfile = {
-            ...(payload.new as JamSessionMessageWithProfile),
-            profile: profile as Profile,
-          };
-          setMessages((prev) =>
-            prev.some((message) => message.id === newMessage.id) ? prev : [...prev, newMessage]
-          );
+        // Presence tracking
+        channel.on("presence", { event: "sync" }, () => {
+          const state = channel.presenceState<JamPresenceState>();
+          const users = Object.values(state).flat();
+          setParticipants(users);
+        });
+
+        // Broadcast events for sync
+        channel.on(
+          "broadcast",
+          { event: "metronome_sync" },
+          ({ payload }: { payload: Record<string, unknown> }) => {
+            // L'hote tient deja sa propre grille.
+            if (isHostRef.current) return;
+
+            const bpm = payload.bpm as number;
+            const beats = payload.time_signature_beats as number;
+            const noteValue = payload.time_signature_value as number;
+
+            metronome.setBpm(bpm);
+            // Ce message revient toutes les 5 s : changer la mesure remet les accents a zero.
+            if (signatureRef.current !== `${beats}/${noteValue}`) {
+              signatureRef.current = `${beats}/${noteValue}`;
+              metronome.setTimeSignature({ beats, noteValue });
+            }
+
+            if (payload.is_playing && typeof payload.start_at === "number") {
+              const countInBeats = typeof payload.count_in_beats === "number" ? payload.count_in_beats : 0;
+              metronome.alignTo({ startAt: payload.start_at, now: sharedNow, bpm, beatsPerMeasure: beats, countInBeats });
+              const songStart =
+                typeof payload.song_start_at === "number"
+                  ? payload.song_start_at
+                  : songStartFrom(payload.start_at, countInBeats, bpm);
+              setSongStartAt((current) => (current === songStart ? current : songStart));
+            } else {
+              metronome.stop();
+              setSongStartAt(null);
+            }
+          }
+        );
+
+        channel.on(
+          "broadcast",
+          { event: "song_change" },
+          ({ payload }: { payload: Record<string, unknown> }) => {
+            setSession((prev) => ({
+              ...prev,
+              current_song_index: payload.song_index as number | null,
+              current_song_id: payload.song_id as string | null,
+              current_song_title: payload.song_title as string | null,
+              current_song_artist: payload.song_artist as string | null,
+            }));
+          }
+        );
+
+        channel.on(
+          "broadcast",
+          { event: "session_status" },
+          ({ payload }: { payload: Record<string, unknown> }) => {
+            setSession((prev) => ({
+              ...prev,
+              status: payload.status as JamSession["status"],
+            }));
+          }
+        );
+
+        // Postgres changes for messages
+        channel.on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "jam_session_messages",
+            filter: `session_id=eq.${sessionId}`,
+          },
+          async (payload) => {
+            // Fetch profile for new message
+            const { data: profile } = await supabase
+              .from("profiles")
+              .select("id, username, display_name, avatar_url")
+              .eq("id", payload.new.user_id)
+              .single();
+
+            if (profile) {
+              const newMessage: JamSessionMessageWithProfile = {
+                ...(payload.new as JamSessionMessageWithProfile),
+                profile: profile as Profile,
+              };
+              setMessages((prev) => mergeJamMessages(prev, [newMessage]));
+            }
+          }
+        );
+
+        // Postgres changes for session updates
+        channel.on(
+          "postgres_changes",
+          {
+            event: "UPDATE",
+            schema: "public",
+            table: "jam_sessions",
+            filter: `id=eq.${sessionId}`,
+          },
+          (payload) => {
+            setSession((prev) => ({
+              ...prev,
+              ...payload.new,
+            }));
+          }
+        );
+
+      },
+      // Subscribe and track presence
+      async (status, channel) => {
+        if (status !== "SUBSCRIBED") {
+          setIsConnected(false);
+          return;
         }
-      }
-    );
-
-    // Postgres changes for session updates
-    channel.on(
-      "postgres_changes",
-      {
-        event: "UPDATE",
-        schema: "public",
-        table: "jam_sessions",
-        filter: `id=eq.${sessionId}`,
-      },
-      (payload) => {
-        setSession((prev) => ({
-          ...prev,
-          ...payload.new,
-        }));
-      }
-    );
-
-    // Subscribe and track presence
-    channel.subscribe(async (status) => {
-      if (status === "SUBSCRIBED") {
+        setIsConnected(true);
+        void catchUpMessages();
         await channel.track({
           user_id: userId,
           username: userProfile.username,
@@ -241,18 +271,15 @@ export function useJamSession({
           avatar_url: userProfile.avatar_url,
           online_at: new Date().toISOString(),
         });
-        setIsConnected(true);
       }
-    });
-
-    channelRef.current = channel;
-
-    return () => {
-      channel.unsubscribe();
-      channelRef.current = null;
-      setIsConnected(false);
-    };
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionId, userId]);
+
+  // Le canal ferme : plus rien ne part dessus.
+  useEffect(() => () => {
+    channelRef.current = null;
+    setIsConnected(false);
   }, [sessionId, userId]);
 
   const broadcastMetronome = useCallback(() => {
@@ -421,17 +448,15 @@ export function useJamSession({
     async (content: string) => {
       if (!content.trim()) return;
 
-      const { error } = await supabase.from("jam_session_messages").insert({
-        session_id: sessionId,
-        user_id: userId,
-        content: content.trim(),
-      });
-
-      if (error) {
-        console.error("Error sending message:", error);
+      const result = await sendJamMessage(sessionId, content);
+      if (!result.success || !result.message) {
+        console.error("Error sending message:", result.error);
+        return;
       }
+      // Affiche tout de suite, sans attendre l'echo du temps reel.
+      setMessages((prev) => mergeJamMessages(prev, [result.message!]));
     },
-    [sessionId, userId, supabase]
+    [sessionId]
   );
 
   return {

@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { useIntlLocale } from "@/i18n/intl-locale";
+import { CHAT_MESSAGE_MAX_LENGTH } from "@/lib/chat-messages";
 import type { JamSessionMessageWithProfile } from "@/types";
 
 interface JamChatProps {
@@ -116,6 +117,7 @@ export function JamChat({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={t("placeholder")}
+            maxLength={CHAT_MESSAGE_MAX_LENGTH}
             className="flex-1 rounded-lg border border-input bg-background px-3 py-2 text-sm focus:border-primary"
             disabled={sending}
           />

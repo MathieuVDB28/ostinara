@@ -308,5 +308,13 @@
   "rehearsalLogReminder": {
     "title": "Log the rehearsal",
     "body": "{title}: what you played, and what still needs work."
+  },
+  "bandMessage": {
+    "title": "{band}",
+    "rehearsalTitle": "{band} · {title}",
+    "body": "{name}: {message}"
+  },
+  "jamMessage": {
+    "title": "Jam · {band}"
   }
 }

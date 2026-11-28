@@ -26,8 +26,26 @@ self.addEventListener('push', function (event) {
       requireInteraction: false,
     };
 
+    // La page concernee est deja a l'ecran (le chat d'une jam) : la
+    // notification s'affiche sans son ni vibration. Elle s'affiche quand
+    // meme : un push sans notification peut couter l'abonnement (Safari).
+    const quietPath = options.data.quietWhenVisible;
     event.waitUntil(
-      self.registration.showNotification(title, options)
+      (quietPath
+        ? clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (clientList) {
+            return clientList.some(function (client) {
+              return client.visibilityState === 'visible' && new URL(client.url).pathname === quietPath;
+            });
+          })
+        : Promise.resolve(false)
+      ).then(function (quiet) {
+        if (quiet) {
+          options.silent = true;
+          options.renotify = false;
+          delete options.vibrate;
+        }
+        return self.registration.showNotification(title, options);
+      })
     );
   } catch (error) {
     console.error('Error handling push event:', error);

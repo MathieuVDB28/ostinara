@@ -13,10 +13,12 @@ import { RehearsalDetailView } from "@/components/rehearsals/rehearsal-detail-vi
 
 interface RehearsalPageProps {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ onglet?: string }>;
 }
 
-export default async function RehearsalPage({ params }: RehearsalPageProps) {
+export default async function RehearsalPage({ params, searchParams }: RehearsalPageProps) {
   const { id } = await params;
+  const { onglet } = await searchParams;
 
   const user = await getAuthenticatedUser();
 
@@ -41,7 +43,8 @@ export default async function RehearsalPage({ params }: RehearsalPageProps) {
     getSetlists(),
   ]);
 
-  const role = band?.members.find((member) => member.user_id === user.id)?.role;
+  const me = band?.members.find((member) => member.user_id === user.id);
+  const role = me?.role;
 
   return (
     <RehearsalDetailView
@@ -54,6 +57,8 @@ export default async function RehearsalPage({ params }: RehearsalPageProps) {
       readOnly={!band || bandStatus(band) === "read_only"}
       recordings={recordings}
       canManage={rehearsal.created_by === user.id || role === "owner" || role === "admin"}
+      chatNotificationsOn={me ? (me.chat_notifications ?? true) : null}
+      initialTab={onglet === "chat" ? "chat" : "details"}
       bandSetlists={setlists.filter((s) => s.band_id === rehearsal.band_id).map(({ id, name }) => ({ id, name }))}
     />
   );

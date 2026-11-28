@@ -308,5 +308,13 @@
   "rehearsalLogReminder": {
     "title": "Raconte la répète",
     "body": "{title} : ce que vous avez joué, et ce qu'il reste à bosser."
+  },
+  "bandMessage": {
+    "title": "{band}",
+    "rehearsalTitle": "{band} · {title}",
+    "body": "{name} : {message}"
+  },
+  "jamMessage": {
+    "title": "Jam · {band}"
   }
 }

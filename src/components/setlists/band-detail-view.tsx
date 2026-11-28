@@ -19,6 +19,7 @@ import { BandMemberPoste } from "./band-member-poste";
 import { BandRehearsalNotifications } from "./band-rehearsal-notifications";
 import { BandSetlistNotifications } from "./band-setlist-notifications";
 import { BandChatPanel } from "@/components/rehearsals/band-chat-panel";
+import { useBandChat } from "@/lib/hooks/use-band-chat";
 import { BandTransfer } from "./band-transfer";
 import { BandRepertoireSection } from "@/components/repertoire/band-repertoire-section";
 import { BandRecordingsSection } from "@/components/recordings/band-recordings-section";
@@ -64,6 +65,8 @@ interface BandDetailViewProps {
   graceEndsAt: string | null;
   canOfferSeat: boolean;
   seatInvitedIds: string[];
+  /** Ouvrir le chat a l'arrivee (lien d'une notification de message). */
+  openChat?: boolean;
 }
 
 /**
@@ -91,6 +94,7 @@ export function BandDetailView({
   graceEndsAt,
   canOfferSeat,
   seatInvitedIds,
+  openChat = false,
 }: BandDetailViewProps) {
   const t = useTranslations("setlists.band");
   const te = useTranslations("enums");
@@ -102,12 +106,15 @@ export function BandDetailView({
   const [showCreateRehearsal, setShowCreateRehearsal] = useState(false);
   const [showCreatePoll, setShowCreatePoll] = useState(false);
   const [showJam, setShowJam] = useState(false);
-  const [showChat, setShowChat] = useState(false);
+  // Ouvert d'office depuis la notification d'un message (?chat=1).
+  const [showChat, setShowChat] = useState(openChat && status !== "read_only");
   const [rehearsalView, setRehearsalView] = useState<"list" | "calendar">("list");
 
   const handleRefresh = () => router.refresh();
   const isOwner = band.owner_id === currentUserId;
   const myMembership = band.members.find((member) => member.user_id === currentUserId);
+  // Le fil du chat vit ici, pas dans la feuille : il reste a jour chat ferme.
+  const chat = useBandChat({ bandId: band.id, initialMessages: messages });
   const myRole = myMembership?.role;
   const isAdmin = isOwner || myRole === "owner" || myRole === "admin";
   const lineup = bandLineup(band.members, te);
@@ -446,10 +453,12 @@ export function BandDetailView({
         <ChatSheet title={band.name} closeLabel={t("closeChat")} onClose={() => setShowChat(false)}>
           <div className="min-h-0 flex-1">
             <BandChatPanel
-              bandId={band.id}
+              chat={chat}
               currentUserId={currentUserId}
-              initialMessages={messages}
               title={t("chat")}
+              notifications={
+                myMembership ? { bandId: band.id, initialOn: myMembership.chat_notifications ?? true } : undefined
+              }
             />
           </div>
         </ChatSheet>

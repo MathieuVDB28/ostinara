@@ -1092,6 +1092,8 @@ export interface BandMember {
   setlist_notifications?: boolean;
   /** Notifications des repetes de ce groupe. */
   rehearsal_notifications?: boolean;
+  /** Notifications du chat de ce groupe (general et fils des repetes). */
+  chat_notifications?: boolean;
 }
 
 export interface BandMemberWithProfile extends BandMember {
