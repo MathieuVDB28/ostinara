@@ -5,6 +5,7 @@ import { getLibraryMatches } from "@/lib/actions/songs";
 import { getProfileSessions } from "@/lib/actions/activities";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { PublicProfileView } from "@/components/profile/public-profile-view";
+import { getUserTierLists } from "@/lib/actions/tier-lists";
 
 export default async function FriendProfilePage({
   params,
@@ -22,7 +23,7 @@ export default async function FriendProfilePage({
   const canView = !data.profile.is_private || data.is_friend;
 
   // Les badges font partie de la vitrine : entre amis, ou profil public (RLS).
-  const [user, badges, librarySongIds, sessions] = await Promise.all([
+  const [user, badges, librarySongIds, sessions, tierLists] = await Promise.all([
     getAuthenticatedUser(),
     canView ? getUserBadges(data.profile.id) : [],
     // Ses morceaux que j'ai deja : on ne me propose pas de les ajouter.
@@ -36,6 +37,8 @@ export default async function FriendProfilePage({
     ),
     // Les sessions restent entre amis, meme sur un profil public.
     data.is_friend ? getProfileSessions(data.profile.id) : { sessions: [], hasMore: false },
+    // Les classements d'albums aussi (RLS : entre amis).
+    data.is_friend ? getUserTierLists(data.profile.id) : [],
   ]);
 
   return (
@@ -44,6 +47,7 @@ export default async function FriendProfilePage({
       badges={badges}
       librarySongIds={librarySongIds}
       sessions={sessions}
+      tierLists={tierLists}
       currentUserId={user?.id ?? ""}
     />
   );

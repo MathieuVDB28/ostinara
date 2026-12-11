@@ -9,12 +9,17 @@ import { Icon } from "@/components/ui/icon";
 import { Cover } from "@/components/ui/cover";
 import type { ArtistLibraryContext } from "@/lib/actions/albums";
 import { ArtistLibrarySection, albumKey } from "./artist-library-section";
+import { ArtistTierList } from "./artist-tier-list";
+import type { ArtistTierLists } from "@/lib/actions/tier-lists";
 
 interface Props {
   artist: CatalogArtist;
   albums: CatalogAlbum[];
   communityStats: Record<string, AlbumCommunityStats>;
   library: ArtistLibraryContext;
+  tierLists: ArtistTierLists;
+  /** `?classement=` : le classement ouvert d'emblee. */
+  initialTierView?: string;
   /** Line-up et article Wikipedia, rendus cote serveur en streaming. */
   encyclopedia?: React.ReactNode;
 }
@@ -23,7 +28,7 @@ function formatFollowers(n: number, intlLocale: string): string {
   return new Intl.NumberFormat(intlLocale, { notation: "compact", maximumFractionDigits: 1 }).format(n);
 }
 
-export function ArtistDetailView({ artist, albums, communityStats, library, encyclopedia }: Props) {
+export function ArtistDetailView({ artist, albums, communityStats, library, tierLists, initialTierView, encyclopedia }: Props) {
   const t = useTranslations("albums.artist");
   const intlLocale = useIntlLocale();
   const router = useRouter();
@@ -83,6 +88,15 @@ export function ArtistDetailView({ artist, albums, communityStats, library, ency
           albums={albums}
           communityStats={communityStats}
           library={library}
+        />
+
+        <ArtistTierList
+          artist={artist}
+          albums={albums}
+          communityStats={communityStats}
+          myRatings={library.reviewed}
+          tierLists={tierLists}
+          initialView={initialTierView}
         />
 
         {/* Discography */}

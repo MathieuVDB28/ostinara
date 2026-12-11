@@ -19,7 +19,8 @@
     "badge_unlocked": "a débloqué un badge",
     "session_completed": "a joué une session",
     "gear_wishlisted": "rêve d'un nouveau matos",
-    "rehearsal_logged": "a répété en groupe"
+    "rehearsal_logged": "a répété en groupe",
+    "artist_ranked": "a classé les albums d'un artiste"
   },
   "typesSelf": {
     "song_added": "a ajouté un nouveau morceau",
@@ -41,7 +42,8 @@
     "badge_unlocked": "a débloqué un badge",
     "session_completed": "a joué une session",
     "gear_wishlisted": "rêve d'un nouveau matos",
-    "rehearsal_logged": "a répété en groupe"
+    "rehearsal_logged": "a répété en groupe",
+    "artist_ranked": "a classé les albums d'un artiste"
   },
   "you": "Toi",
   "myProfile": "Mon profil",
@@ -85,5 +87,7 @@
     "exercise": "Exercice"
   },
   "gearWish": "Envie · {type}",
-  "rehearsalMeta": "{duration}{songs, plural, =0 {} one { · # morceau} other { · # morceaux}}"
+  "rehearsalMeta": "{duration}{songs, plural, =0 {} one { · # morceau} other { · # morceaux}}",
+  "tierList": "Classement · {count, plural, one {# album} other {# albums}}",
+  "seeRanking": "Voir le classement"
 }

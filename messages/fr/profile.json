@@ -179,5 +179,13 @@
     "hint": "Tes stats de pratique en CSV, prêtes pour un tableur (résumé, temps par morceau, par mois et par instrument, sessions, morceaux, exercices), et toutes tes données en JSON. Sans les fichiers audio et vidéo.",
     "download": "Télécharger mes stats",
     "upsell": "Export de tes stats et données"
+  },
+  "tierLists": {
+    "mine": "Mes classements",
+    "theirs": "Ses classements",
+    "empty": "Classe les albums d'un artiste depuis sa page : tes classements arriveront ici.",
+    "albums": "{count, plural, one {# album} other {# albums}}",
+    "open": "Voir le classement de {artist}",
+    "more": "+{count}"
   }
 }

@@ -179,5 +179,13 @@
     "hint": "Your practice stats as CSV, ready for a spreadsheet (summary, time per song, per month and per instrument, sessions, songs, exercises), plus all your data as JSON. Audio and video files aren't included.",
     "download": "Download my stats",
     "upsell": "Export your stats and data"
+  },
+  "tierLists": {
+    "mine": "My rankings",
+    "theirs": "Their rankings",
+    "empty": "Rank an artist's albums from their page: your rankings will show up here.",
+    "albums": "{count, plural, one {# album} other {# albums}}",
+    "open": "See the {artist} ranking",
+    "more": "+{count}"
   }
 }

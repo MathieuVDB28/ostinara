@@ -12,6 +12,8 @@ import type {
   AlbumReview,
 } from "@/types";
 import { RecentAlbumsCard } from "./recent-albums-card";
+import { ProfileTierLists } from "@/components/albums/profile-tier-lists";
+import type { ProfileTierList } from "@/lib/actions/tier-lists";
 import { RecentSongsCard } from "./recent-songs-card";
 import { EditSessionModal } from "./edit-session-modal";
 import { SessionList } from "./session-list";
@@ -35,6 +37,8 @@ interface ProgressViewProps {
   isPaid: boolean;
   /** Les derniers albums notes — donc ecoutes. */
   recentAlbums: AlbumReview[];
+  /** Mes classements d'albums par artiste. */
+  tierLists: ProfileTierList[];
 }
 
 export function ProgressView({
@@ -43,6 +47,7 @@ export function ProgressView({
   songs,
   chartData,
   recentAlbums,
+  tierLists,
   isPaid,
 }: ProgressViewProps) {
   const t = useTranslations("progress.view");
@@ -283,6 +288,8 @@ export function ProgressView({
             )}
 
             <RecentAlbumsCard albums={recentAlbums} />
+
+            <ProfileTierLists lists={tierLists} own />
 
             {/* getSongs() trie deja par date d'ajout : la tete de liste suffit. */}
             <RecentSongsCard songs={songs.slice(0, RECENT_ITEMS)} />

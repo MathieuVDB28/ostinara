@@ -22,6 +22,8 @@ import { BadgeMedal } from "@/components/badges/badge-medal";
 import { GearWishlistCard } from "@/components/gear/gear-wishlist-card";
 import { badgeLabel, type BadgeStatus } from "@/lib/badges/catalog";
 import { forumTopicAppHref } from "@/lib/forum";
+import { ProfileTierLists } from "@/components/albums/profile-tier-lists";
+import type { ProfileTierList } from "@/lib/actions/tier-lists";
 
 type Tab = "songs" | "albums" | "gear" | "activity";
 
@@ -54,6 +56,7 @@ export function PublicProfileView({
   badges = [],
   librarySongIds = [],
   sessions,
+  tierLists = [],
   currentUserId,
 }: {
   data: PublicProfile;
@@ -62,6 +65,8 @@ export function PublicProfileView({
   librarySongIds?: string[];
   /** Ses sessions partagees, premiere page. */
   sessions: ProfileSessions;
+  /** Ses classements d'albums par artiste (entre amis). */
+  tierLists?: ProfileTierList[];
   currentUserId: string;
 }) {
   const t = useTranslations("profile.public");
@@ -183,6 +188,12 @@ export function PublicProfileView({
               </div>
             ))}
 
+          {tab === "albums" && tierLists.length > 0 && (
+            <div className="mb-6">
+              <ProfileTierLists lists={tierLists} username={profile.username} />
+            </div>
+          )}
+
           {tab === "albums" &&
             (!data.album_reviews || data.album_reviews.length === 0 ? (
               <Empty>{t("noAlbums")}</Empty>
@@ -296,6 +307,8 @@ function ActivityTab({
 }: {
   data: PublicProfile;
   sessions: ProfileSessions;
+  /** Ses classements d'albums par artiste (entre amis). */
+  tierLists?: ProfileTierList[];
   currentUserId: string;
 }) {
   const t = useTranslations("profile.public");

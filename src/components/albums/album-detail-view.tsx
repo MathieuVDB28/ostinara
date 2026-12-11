@@ -98,7 +98,13 @@ export function AlbumDetailView({ album, stats, userReview: initialReview, frien
   const handleFavorites = (picked: CatalogAlbumTrack[]) => {
     if (!userReview) return;
     const reviewId = userReview.id;
-    const favorites = toFavoriteTracks(picked);
+    // Note faite sur une autre edition : ses preferes absents de celle-ci
+    // (bonus d'une Deluxe) ne disparaissent pas au premier coeur touche.
+    const shown = new Set(tracks.map((track) => track.id));
+    const elsewhere = (userReview.favorite_tracks ?? []).filter(
+      (track) => !track.deezer_id || !shown.has(track.deezer_id)
+    );
+    const favorites = [...toFavoriteTracks(picked), ...elsewhere];
     const save = ++lastSave.current;
     setUserReview({ ...userReview, favorite_tracks: favorites });
     setFavoriteError("");
@@ -291,6 +297,12 @@ export function AlbumDetailView({ album, stats, userReview: initialReview, frien
                   </div>
                 </div>
 
+                {userReview.deezer_id && userReview.deezer_id !== album.id && (
+                  <p className="-mt-2 mb-3 text-xs text-muted-foreground">
+                    {t("otherEdition", { name: userReview.album_name })}
+                  </p>
+                )}
+
                 {userReview.review ? (
                   <p className="whitespace-pre-wrap font-serif text-[15px] italic leading-relaxed">{userReview.review}</p>
                 ) : (
@@ -312,7 +324,7 @@ export function AlbumDetailView({ album, stats, userReview: initialReview, frien
         )}
       </div>
 
-      <FriendsAlbumReviews reviews={friendReviews} />
+      <FriendsAlbumReviews reviews={friendReviews} albumId={album.id} />
 
       {encyclopedia}
 

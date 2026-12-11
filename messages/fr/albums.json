@@ -158,7 +158,8 @@
     "learnTracks": "Apprendre des titres",
     "yourFavorite": "{count, plural, one {Ton préféré : } other {Tes préférés : }}",
     "friendsTitle": "Chez tes amis · {count}",
-    "friendFavorite": "{count, plural, one {Préféré :} other {Préférés :}}"
+    "friendFavorite": "{count, plural, one {Préféré :} other {Préférés :}}",
+    "otherEdition": "Noté sur l'édition « {name} »"
   },
   "view": {
     "tabs": {
@@ -185,5 +186,46 @@
     "clearSearch": "Effacer la recherche",
     "noWishlist": "Aucun album en attente",
     "noWishlistHint": "Ajoute les albums que tu aimerais écouter pour ne pas les oublier"
+  },
+  "tiers": {
+    "title": "Classement des albums",
+    "tabsLabel": "Classement à afficher",
+    "tabCommunity": "Commu",
+    "tabMe": "Moi",
+    "friendTab": "Classement de {name}",
+    "communityHint": "Tier selon la moyenne de {count, plural, one {# note} other {# notes}}, puis ordre pondéré : un album noté par une seule personne ne passe pas devant un album noté par trente.",
+    "communityEmpty": "Personne n'a encore noté d'album de {artist}.",
+    "meEmpty": "Note un album de {artist} pour lancer ton classement.",
+    "communityRating": "{rating} sur 5, {count, plural, one {# note} other {# notes}}",
+    "tierAria": "Tier {tier}, {count, plural, =0 {vide} one {# album} other {# albums}}",
+    "albumAria": "N° {rank} : {name}",
+    "emptyTier": "Vide",
+    "dropHere": "Dépose un album ici",
+    "agreementCommunity": "{same} sur {total} au même tier que la commu",
+    "agreementYou": "{same} sur {total} au même tier que toi",
+    "aboveCommunity": "{count, plural, one {# tier} other {# tiers}} au-dessus de la commu",
+    "belowCommunity": "{count, plural, one {# tier} other {# tiers}} en dessous de la commu",
+    "aboveYou": "{count, plural, one {# tier} other {# tiers}} au-dessus de toi",
+    "belowYou": "{count, plural, one {# tier} other {# tiers}} en dessous de toi",
+    "sameAsCommunity": "Même tier que la commu",
+    "sameAsYou": "Même tier que toi",
+    "newAlbum": "Nouveau",
+    "notRatedByYou": "Pas noté",
+    "followsRatings": "Suit tes notes",
+    "adjustedOn": "Ajusté le {date}",
+    "friendAdjusted": "Classement ajusté à la main.",
+    "friendFollowsRatings": "Classement tiré de ses notes.",
+    "adjust": "Ajuster",
+    "reset": "Revenir à mes notes",
+    "resetConfirm": "Ton ordre sera perdu.",
+    "resetYes": "Revenir à mes notes",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "editHint": "Glisse les pochettes d'un tier à l'autre, ou touche une pochette pour choisir son tier.",
+    "selected": "Déplacer {name}",
+    "moveTo": "Placer dans le tier {tier}",
+    "moveBefore": "Avancer d'une place",
+    "moveAfter": "Reculer d'une place",
+    "visibleToFriends": "Tes amis le verront sur ton profil et dans leur feed."
   }
 }

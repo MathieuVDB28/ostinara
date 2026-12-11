@@ -28,6 +28,7 @@ import type {
   Song,
 } from "@/types";
 import { syncBadges } from "@/lib/badges/sync";
+import { artistMatches, fetchArtistReviews } from "@/lib/album-editions";
 
 function getServiceRoleSupabase() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -207,48 +208,16 @@ export async function deleteAlbumReview(
 }
 
 // === Note moyenne communauté pour un album (tous utilisateurs, service role) ===
-export async function getAlbumCommunityStats(deezerId: string): Promise<AlbumCommunityStats | null> {
-  const supabase = getServiceRoleSupabase();
+export async function getAlbumCommunityStats(album: AlbumPageRef): Promise<AlbumCommunityStats | null> {
+  // Toutes les editions de l'album, une note par personne.
+  const reviews = await fetchArtistReviews(getServiceRoleSupabase(), {
+    name: album.artist,
+    albums: [{ id: album.id, name: album.name }],
+  });
+  if (reviews.length === 0) return null;
 
-  const { data, error } = await supabase
-    .from("album_reviews")
-    .select("rating")
-    .eq("deezer_id", deezerId);
-
-  if (error || !data || data.length === 0) return null;
-
-  const avg = data.reduce((sum, r) => sum + r.rating, 0) / data.length;
-  return { avg_rating: avg, review_count: data.length };
-}
-
-// === Notes communauté pour plusieurs albums (batch, pour la fiche artiste) ===
-export async function getAlbumsCommunityStats(
-  catalogIds: string[]
-): Promise<Record<string, AlbumCommunityStats>> {
-  if (catalogIds.length === 0) return {};
-
-  const supabase = getServiceRoleSupabase();
-
-  const { data, error } = await supabase
-    .from("album_reviews")
-    .select("deezer_id, rating")
-    .in("deezer_id", catalogIds);
-
-  if (error || !data) return {};
-
-  const result: Record<string, { sum: number; count: number }> = {};
-  for (const row of data) {
-    if (!row.deezer_id) continue;
-    if (!result[row.deezer_id]) result[row.deezer_id] = { sum: 0, count: 0 };
-    result[row.deezer_id].sum += row.rating;
-    result[row.deezer_id].count += 1;
-  }
-
-  const stats: Record<string, AlbumCommunityStats> = {};
-  for (const [id, { sum, count }] of Object.entries(result)) {
-    stats[id] = { avg_rating: sum / count, review_count: count };
-  }
-  return stats;
+  const avg = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
+  return { avg_rating: avg, review_count: reviews.length };
 }
 
 // === Albums de la semaine (toute la communauté, service role) ===
@@ -386,21 +355,24 @@ export async function getWeeklyAlbums(weekOffset = 0): Promise<WeeklyAlbums | nu
 }
 
 // === Review de l'utilisateur courant pour un album donné (par deezer_id) ===
-export async function getUserAlbumReviewByDeezerId(deezerId: string): Promise<AlbumReview | null> {
+export async function getMyAlbumReview(album: AlbumPageRef): Promise<AlbumReview | null> {
   const supabase = await createClient();
   const user = await getAuthenticatedUser();
 
   if (!user) return null;
 
-  const { data, error } = await supabase
-    .from("album_reviews")
-    .select("*")
-    .eq("user_id", user.id)
-    .eq("deezer_id", deezerId)
-    .maybeSingle();
+  // Ma note de cet album, ou d'une autre edition (Deluxe, Remastered…).
+  const [match] = await fetchArtistReviews(
+    supabase,
+    { name: album.artist, albums: [{ id: album.id, name: album.name }] },
+    { eq: user.id }
+  );
+  if (!match) return null;
 
+  const { data, error } = await supabase.from("album_reviews").select("*").eq("id", match.id).maybeSingle();
   if (error || !data) return null;
-  return data as AlbumReview;
+  const review = data as AlbumReview;
+  return { ...review, favorite_tracks: remapFavoriteTracks(review.favorite_tracks, album.tracks) };
 }
 
 /**
@@ -408,27 +380,26 @@ export async function getUserAlbumReviewByDeezerId(deezerId: string): Promise<Al
  * leur avis. Le feed le montrait au moment de la review ; la page de
  * l'album le garde.
  */
-export async function getFriendsAlbumReviews(deezerId: string): Promise<AlbumReviewWithProfile[]> {
+export async function getFriendsAlbumReviews(album: AlbumPageRef): Promise<AlbumReviewWithProfile[]> {
   const supabase = await createClient();
   const user = await getAuthenticatedUser();
   if (!user) return [];
 
-  const { data: friendships } = await supabase
-    .from("friendships")
-    .select("requester_id, addressee_id")
-    .eq("status", "accepted")
-    .or(`requester_id.eq.${user.id},addressee_id.eq.${user.id}`);
-
-  const friendIds = (friendships ?? []).map((f) =>
-    f.requester_id === user.id ? f.addressee_id : f.requester_id
+  // Les notes des amis (RLS) sur toutes les editions, une par personne.
+  const matches = await fetchArtistReviews(
+    supabase,
+    { name: album.artist, albums: [{ id: album.id, name: album.name }] },
+    { neq: user.id }
   );
-  if (friendIds.length === 0) return [];
+  if (matches.length === 0) return [];
 
   const { data, error } = await supabase
     .from("album_reviews")
     .select("*, user:profiles!user_id(id, username, display_name, avatar_url, plan)")
-    .eq("deezer_id", deezerId)
-    .in("user_id", friendIds)
+    .in(
+      "id",
+      matches.map((match) => match.id)
+    )
     .order("updated_at", { ascending: false });
 
   if (error) {
@@ -438,8 +409,59 @@ export async function getFriendsAlbumReviews(deezerId: string): Promise<AlbumRev
 
   return (data ?? []).map((review) => ({
     ...review,
+    favorite_tracks: remapFavoriteTracks(review.favorite_tracks, album.tracks),
     user: (Array.isArray(review.user) ? review.user[0] : review.user) as AlbumReviewWithProfile["user"],
   })) as AlbumReviewWithProfile[];
+}
+
+/** Un album tel que sa fiche le montre : l'edition affichee, son artiste, ses titres. */
+export interface AlbumPageRef {
+  id: string;
+  name: string;
+  artist: string;
+  tracks: { id: string; name: string }[];
+}
+
+/**
+ * Un titre comparable d'une edition a l'autre : sans la mention
+ * « Remastered », mais une version live ou demo reste distincte.
+ */
+function trackKey(name: string): string {
+  return name
+    .replace(/\s*[([][^)\]]*remaster[^)\]]*[)\]]/gi, "")
+    .replace(/\s+-\s+[^-]*remaster.*$/i, "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/**
+ * Les preferes d'une note faite sur une autre edition, ramenes sur les
+ * titres de l'edition affichee (meme titre, sans « Remastered ») : les
+ * coeurs de la tracklist s'allument. Un titre absent de cette edition
+ * (bonus d'une Deluxe, version live) garde le sien.
+ */
+function remapFavoriteTracks(
+  favorites: FavoriteTrack[] | null | undefined,
+  tracks: { id: string; name: string }[]
+): FavoriteTrack[] {
+  const ids = new Set(tracks.map((track) => track.id));
+  const byName = new Map<string, string>();
+  for (const track of tracks) {
+    const key = trackKey(track.name);
+    if (key && !byName.has(key)) byName.set(key, track.id);
+  }
+  const seen = new Set<string>();
+  return (favorites ?? []).flatMap((track) => {
+    const id = track.deezer_id && ids.has(track.deezer_id) ? track.deezer_id : byName.get(trackKey(track.name));
+    const result = id ? { ...track, deezer_id: id } : track;
+    const key = result.deezer_id ?? result.name;
+    if (seen.has(key)) return [];
+    seen.add(key);
+    return [result];
+  });
 }
 
 /**
@@ -647,7 +669,7 @@ export interface ArtistLibraryContext {
  */
 export async function getArtistLibraryContext(
   artistName: string,
-  albumIds: string[]
+  albums: { id: string; name: string }[]
 ): Promise<ArtistLibraryContext> {
   const empty: ArtistLibraryContext = { songs: [], reviewed: {}, wishlisted: [] };
   const supabase = await createClient();
@@ -655,20 +677,18 @@ export async function getArtistLibraryContext(
   if (!user) return empty;
 
   const pattern = `%${artistName.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+  const albumIds = albums.map((album) => album.id);
   const ids = albumIds.length > 0 ? albumIds : ["-"];
 
-  const [songsResult, reviewsResult, wishlistResult] = await Promise.all([
+  const [songsResult, reviews, wishlistResult] = await Promise.all([
     supabase
       .from("songs")
       .select("id, title, artist, album, cover_url, status")
       .eq("user_id", user.id)
       .ilike("artist", pattern)
       .order("updated_at", { ascending: false }),
-    supabase
-      .from("album_reviews")
-      .select("deezer_id, rating")
-      .eq("user_id", user.id)
-      .in("deezer_id", ids),
+    // Une note d'une autre edition compte pour l'album affiche.
+    fetchArtistReviews(supabase, { name: artistName, albums }, { eq: user.id }),
     supabase
       .from("album_wishlist")
       .select("deezer_id")
@@ -676,13 +696,8 @@ export async function getArtistLibraryContext(
       .in("deezer_id", ids),
   ]);
 
-  const target = artistName.trim().toLowerCase();
   const songs = (songsResult.data ?? [])
-    .filter((song) =>
-      String(song.artist)
-        .split(/\s*(?:,|&|\/\/|\bfeat\.?|\bft\.?|\bwith\b)\s*/i)
-        .some((name) => name.trim().toLowerCase() === target)
-    )
+    .filter((song) => artistMatches(song.artist, artistName))
     .map((song) => ({
       id: song.id,
       title: song.title,
@@ -693,9 +708,31 @@ export async function getArtistLibraryContext(
 
   return {
     songs,
-    reviewed: Object.fromEntries(
-      (reviewsResult.data ?? []).map((row) => [row.deezer_id as string, row.rating as number])
-    ),
+    reviewed: Object.fromEntries(reviews.map((row) => [row.album_id, row.rating])),
     wishlisted: (wishlistResult.data ?? []).map((row) => row.deezer_id as string),
   };
+}
+
+/**
+ * Les notes de la commu sur la discographie d'un artiste (service role,
+ * agregats seulement). Une note d'une autre edition compte pour l'album
+ * affiche, une fois par personne.
+ */
+export async function getArtistCommunityStats(
+  artistName: string,
+  albums: { id: string; name: string }[]
+): Promise<Record<string, AlbumCommunityStats>> {
+  if (albums.length === 0) return {};
+  const reviews = await fetchArtistReviews(getServiceRoleSupabase(), { name: artistName, albums });
+
+  const totals = new Map<string, { sum: number; count: number }>();
+  for (const row of reviews) {
+    const total = totals.get(row.album_id) ?? { sum: 0, count: 0 };
+    total.sum += row.rating;
+    total.count += 1;
+    totals.set(row.album_id, total);
+  }
+  return Object.fromEntries(
+    [...totals.entries()].map(([id, { sum, count }]) => [id, { avg_rating: sum / count, review_count: count }])
+  );
 }

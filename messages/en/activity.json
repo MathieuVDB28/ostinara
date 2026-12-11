@@ -19,7 +19,8 @@
     "badge_unlocked": "unlocked a badge",
     "session_completed": "played a session",
     "gear_wishlisted": "has their eye on new gear",
-    "rehearsal_logged": "rehearsed with the band"
+    "rehearsal_logged": "rehearsed with the band",
+    "artist_ranked": "ranked an artist's albums"
   },
   "typesSelf": {
     "song_added": "added a new song",
@@ -41,7 +42,8 @@
     "badge_unlocked": "unlocked a badge",
     "session_completed": "played a session",
     "gear_wishlisted": "have your eye on new gear",
-    "rehearsal_logged": "rehearsed with the band"
+    "rehearsal_logged": "rehearsed with the band",
+    "artist_ranked": "ranked an artist's albums"
   },
   "you": "You",
   "myProfile": "My profile",
@@ -85,5 +87,7 @@
     "exercise": "Exercise"
   },
   "gearWish": "Wish · {type}",
-  "rehearsalMeta": "{duration}{songs, plural, =0 {} one { · # song} other { · # songs}}"
+  "rehearsalMeta": "{duration}{songs, plural, =0 {} one { · # song} other { · # songs}}",
+  "tierList": "Ranking · {count, plural, one {# album} other {# albums}}",
+  "seeRanking": "See the ranking"
 }

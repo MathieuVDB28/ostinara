@@ -158,7 +158,8 @@
     "learnTracks": "Learn some tracks",
     "yourFavorite": "{count, plural, one {Your favorite: } other {Your favorites: }}",
     "friendsTitle": "Your friends · {count}",
-    "friendFavorite": "{count, plural, one {Favorite:} other {Favorites:}}"
+    "friendFavorite": "{count, plural, one {Favorite:} other {Favorites:}}",
+    "otherEdition": "Rated on the “{name}” edition"
   },
   "view": {
     "tabs": {
@@ -185,5 +186,46 @@
     "clearSearch": "Clear search",
     "noWishlist": "No albums waiting",
     "noWishlistHint": "Add the albums you'd like to listen to so you don't forget them"
+  },
+  "tiers": {
+    "title": "Album ranking",
+    "tabsLabel": "Ranking to show",
+    "tabCommunity": "Community",
+    "tabMe": "Me",
+    "friendTab": "{name}'s ranking",
+    "communityHint": "Tier from the average of {count, plural, one {# rating} other {# ratings}}, then a weighted order: an album rated by one person won't jump ahead of one rated by thirty.",
+    "communityEmpty": "Nobody has rated a {artist} album yet.",
+    "meEmpty": "Rate a {artist} album to start your ranking.",
+    "communityRating": "{rating} out of 5, {count, plural, one {# rating} other {# ratings}}",
+    "tierAria": "{tier} tier, {count, plural, =0 {empty} one {# album} other {# albums}}",
+    "albumAria": "#{rank}: {name}",
+    "emptyTier": "Empty",
+    "dropHere": "Drop an album here",
+    "agreementCommunity": "{same} of {total} in the same tier as the community",
+    "agreementYou": "{same} of {total} in the same tier as you",
+    "aboveCommunity": "{count, plural, one {# tier} other {# tiers}} above the community",
+    "belowCommunity": "{count, plural, one {# tier} other {# tiers}} below the community",
+    "aboveYou": "{count, plural, one {# tier} other {# tiers}} above you",
+    "belowYou": "{count, plural, one {# tier} other {# tiers}} below you",
+    "sameAsCommunity": "Same tier as the community",
+    "sameAsYou": "Same tier as you",
+    "newAlbum": "New",
+    "notRatedByYou": "Not rated",
+    "followsRatings": "Follows your ratings",
+    "adjustedOn": "Adjusted on {date}",
+    "friendAdjusted": "Ranked by hand.",
+    "friendFollowsRatings": "Ranking based on their ratings.",
+    "adjust": "Adjust",
+    "reset": "Back to my ratings",
+    "resetConfirm": "Your order will be lost.",
+    "resetYes": "Back to my ratings",
+    "cancel": "Cancel",
+    "save": "Save",
+    "editHint": "Drag covers from one tier to another, or tap a cover to pick its tier.",
+    "selected": "Move {name}",
+    "moveTo": "Put in tier {tier}",
+    "moveBefore": "Move up one spot",
+    "moveAfter": "Move down one spot",
+    "visibleToFriends": "Your friends will see it on your profile and in their feed."
   }
 }

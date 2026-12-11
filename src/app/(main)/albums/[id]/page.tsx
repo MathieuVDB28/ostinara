@@ -3,7 +3,7 @@ import { getAlbumDetails } from "@/lib/services/deezer";
 import {
   getAlbumCommunityStats,
   getFriendsAlbumReviews,
-  getUserAlbumReviewByDeezerId,
+  getMyAlbumReview,
   resolveLegacyAlbumId,
 } from "@/lib/actions/albums";
 import { getLibraryMatches } from "@/lib/actions/songs";
@@ -26,14 +26,21 @@ export default async function AlbumDetailPage({ params }: Props) {
     redirect(`/albums/${deezerId}`);
   }
 
-  const [album, stats, userReview, friendReviews] = await Promise.all([
-    getAlbumDetails(id),
-    getAlbumCommunityStats(id),
-    getUserAlbumReviewByDeezerId(id),
-    getFriendsAlbumReviews(id),
-  ]);
-
+  const album = await getAlbumDetails(id);
   if (!album) notFound();
+
+  // Les notes d'une autre edition (Deluxe, Remastered…) comptent pour celle-ci.
+  const ref = {
+    id: album.id,
+    name: album.name,
+    artist: album.artists[0]?.name ?? "",
+    tracks: (album.tracks?.items ?? []).map((track) => ({ id: track.id, name: track.name })),
+  };
+  const [stats, userReview, friendReviews] = await Promise.all([
+    getAlbumCommunityStats(ref),
+    getMyAlbumReview(ref),
+    getFriendsAlbumReviews(ref),
+  ]);
 
   const libraryTrackIds = await getLibraryMatches(
     (album.tracks?.items ?? []).map((track) => ({

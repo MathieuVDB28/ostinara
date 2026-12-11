@@ -35,6 +35,8 @@ import { ActivityReactions } from "./activity-reactions";
 import { ActivityComments } from "./activity-comments";
 import { FeedBridge } from "./feed-bridge";
 import { CoverGearLine } from "@/components/covers/cover-gear-line";
+import { TierListSummary, type TierSummaryAlbum } from "@/components/albums/tier-list-summary";
+import { isTier } from "@/lib/tier-list";
 
 interface ActivityCardProps {
   activity: ActivityWithDetails;
@@ -228,6 +230,17 @@ function ClampedQuote({
       )}
     </div>
   );
+}
+
+/** Le haut d'un classement, tel que l'activite `artist_ranked` le garde. */
+function rankedAlbums(value: unknown): TierSummaryAlbum[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const { id, tier, name, cover_url } = item as Record<string, unknown>;
+    if (typeof id !== "string" || !isTier(tier)) return [];
+    return [{ id, tier, name: typeof name === "string" ? name : "", cover_url: typeof cover_url === "string" ? cover_url : null }];
+  });
 }
 
 const pill =
@@ -439,6 +452,20 @@ export function ActivityCard({ activity, currentUserId }: ActivityCardProps) {
           })}
           title={String(meta.band_name ?? t("band"))}
         />
+      )}
+
+      {activity.type === "artist_ranked" && typeof meta.artist_deezer_id === "string" && (
+        <div className="px-4 sm:px-0">
+          <TierListSummary
+            artistName={String(meta.artist_name ?? "")}
+            artistPictureUrl={typeof meta.artist_picture_url === "string" ? meta.artist_picture_url : null}
+            albums={rankedAlbums(meta.top)}
+            label={t("tierList", { count: Number(meta.album_count) || 0 })}
+            href={`/artists/${encodeURIComponent(meta.artist_deezer_id)}?classement=${
+              isOwn ? "moi" : encodeURIComponent(activity.user.username)
+            }`}
+          />
+        </div>
       )}
 
       {activity.type === "gear_wishlisted" && activity.metadata && (

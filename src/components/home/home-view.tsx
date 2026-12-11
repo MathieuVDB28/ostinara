@@ -591,6 +591,10 @@ function activitySubject(activity: ActivityWithDetails): { title: string; cover?
     if (exercise?.name) return { title: exercise.name };
     return null;
   }
+  if (activity.type === "artist_ranked" && activity.metadata?.artist_name) {
+    const picture = activity.metadata.artist_picture_url;
+    return { title: String(activity.metadata.artist_name), cover: typeof picture === "string" ? picture : null };
+  }
   if (activity.albumReview) {
     return { title: activity.albumReview.album_name, cover: activity.albumReview.cover_url };
   }

@@ -14,7 +14,7 @@ import type { AlbumReviewWithProfile } from "@/types";
  * preferes, leur avis. Le feed le montrait le jour de la review, puis
  * plus rien : c'est ici qu'on le cherche quand on ouvre l'album.
  */
-export function FriendsAlbumReviews({ reviews }: { reviews: AlbumReviewWithProfile[] }) {
+export function FriendsAlbumReviews({ reviews, albumId }: { reviews: AlbumReviewWithProfile[]; albumId: string }) {
   const t = useTranslations("albums.detail");
 
   if (reviews.length === 0) return null;
@@ -29,14 +29,14 @@ export function FriendsAlbumReviews({ reviews }: { reviews: AlbumReviewWithProfi
       </h2>
       <ul className="divide-y divide-border border-b border-border">
         {reviews.map((review) => (
-          <FriendReview key={review.id} review={review} />
+          <FriendReview key={review.id} review={review} albumId={albumId} />
         ))}
       </ul>
     </section>
   );
 }
 
-function FriendReview({ review }: { review: AlbumReviewWithProfile }) {
+function FriendReview({ review, albumId }: { review: AlbumReviewWithProfile; albumId: string }) {
   const t = useTranslations("albums.detail");
   const ta = useTranslations("activity");
   const [open, setOpen] = useState(false);
@@ -55,6 +55,9 @@ function FriendReview({ review }: { review: AlbumReviewWithProfile }) {
           </Link>
           <StarRating value={review.rating / 2} size="sm" />
         </div>
+        {review.deezer_id && review.deezer_id !== albumId && (
+          <p className="mt-0.5 text-xs text-muted-foreground">{t("otherEdition", { name: review.album_name })}</p>
+        )}
 
         {favorites.length > 0 && (
           <p className="mt-1 flex items-start gap-1.5 text-[13px]">
