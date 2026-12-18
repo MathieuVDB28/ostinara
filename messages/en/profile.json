@@ -22,7 +22,10 @@
     "staffEditor": "Team writer",
     "staffAdmin": "Team admin",
     "admin": "Admin",
-    "adminHint": "Team requests and members"
+    "adminHint": "Team requests and members",
+    "app": "App",
+    "installApp": "Install the app",
+    "installAppHint": "On your phone's home screen, with notifications"
   },
   "notifications": {
     "unsupported": "This browser doesn't support notifications",

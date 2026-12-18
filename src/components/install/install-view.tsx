@@ -1,42 +1,12 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Check, Copy, Download, Monitor } from "lucide-react";
+import { promptInstall, useInstallDetected, useInstallPrompt, type InstallPlatform } from "@/lib/pwa-install";
 
-type Platform = "ios" | "android";
-
-/** Evenement non standard de Chrome / Android, absent des types du DOM. */
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
-}
-
-interface Detected {
-  platform: Platform | null;
-  standalone: boolean;
-  /** iPhone, mais dans Chrome, Firefox ou le navigateur d'une autre appli. */
-  iosNotSafari: boolean;
-}
-
-function detect(): Detected {
-  const ua = navigator.userAgent;
-  // iPadOS se presente comme un Mac : on le reconnait a l'ecran tactile.
-  const ios = /iPad|iPhone|iPod/.test(ua) || (ua.includes("Macintosh") && navigator.maxTouchPoints > 1);
-  const android = /Android/i.test(ua);
-  const standalone =
-    window.matchMedia("(display-mode: standalone)").matches ||
-    Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
-  const iosNotSafari = ios && /CriOS|FxiOS|EdgiOS|OPiOS|GSA|FBAN|FBAV|Instagram|Line\//.test(ua);
-  return { platform: ios ? "ios" : android ? "android" : null, standalone, iosNotSafari };
-}
-
-// Le telephone ne change pas pendant la visite : lu une fois, puis garde
-// (useSyncExternalStore attend la meme reference a chaque lecture).
-let cached: Detected | null = null;
-const readDetected = () => (cached ??= detect());
-const noopSubscribe = () => () => {};
+type Platform = InstallPlatform;
 
 const IOS_STEPS = ["safari", "dots", "share", "home", "add", "open", "notif"] as const;
 const ANDROID_STEPS = ["chrome", "menu", "install", "notif"] as const;
@@ -48,21 +18,12 @@ interface Props {
 export function InstallView({ video }: Props) {
   const t = useTranslations("install");
   // Le rendu serveur ne connait pas le telephone : null jusqu'au montage.
-  const detected = useSyncExternalStore(noopSubscribe, readDetected, () => null);
+  const detected = useInstallDetected();
   const [chosen, setTab] = useState<Platform | null>(null);
   const tab: Platform = chosen ?? detected?.platform ?? "ios";
-  const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
+  const installEvent = useInstallPrompt();
   const [copied, setCopied] = useState(false);
   const url = detected ? window.location.host : "";
-
-  useEffect(() => {
-    const onPrompt = (e: Event) => {
-      e.preventDefault();
-      setInstallEvent(e as BeforeInstallPromptEvent);
-    };
-    window.addEventListener("beforeinstallprompt", onPrompt);
-    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
-  }, []);
 
   const copyLink = async () => {
     try {
@@ -74,11 +35,8 @@ export function InstallView({ video }: Props) {
     }
   };
 
-  const install = async () => {
-    if (!installEvent) return;
-    await installEvent.prompt();
-    await installEvent.userChoice;
-    setInstallEvent(null);
+  const install = () => {
+    void promptInstall();
   };
 
   if (detected?.standalone) {

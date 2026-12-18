@@ -101,5 +101,24 @@
     "installTitle": "Install it on your phone",
     "installBody": "No app store: it goes on your home screen in a minute, notifications included.",
     "installCta": "Show me how"
+  },
+  "prompt": {
+    "title": "Install Ostinara on your phone",
+    "titleDesktop": "Install Ostinara on your computer",
+    "body": "It opens from its icon like a real app, with notifications. No app store needed.",
+    "notSafari": "On iPhone, only Safari can install it: open Ostinara in Safari, the guide shows you how.",
+    "ios": {
+      "share": "Tap Share (or ⋯ then Share) at the bottom of Safari",
+      "home": "Choose “Add to Home Screen”",
+      "add": "Tap Add, then open Ostinara from its icon"
+    },
+    "android": {
+      "menu": "Tap the browser menu ⋮, top right",
+      "install": "Choose “Install app” or “Add to Home screen”"
+    },
+    "install": "Install",
+    "video": "Watch the video guide",
+    "guide": "See the guide",
+    "notInterested": "Not interested"
   }
 }

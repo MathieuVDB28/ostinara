@@ -22,7 +22,10 @@
     "staffEditor": "Rédacteur de l'équipe",
     "staffAdmin": "Admin de l'équipe",
     "admin": "Administration",
-    "adminHint": "Demandes et membres de l'équipe"
+    "adminHint": "Demandes et membres de l'équipe",
+    "app": "Application",
+    "installApp": "Installer l'app",
+    "installAppHint": "Sur l'écran d'accueil de ton téléphone, avec les notifications"
   },
   "notifications": {
     "unsupported": "Ce navigateur ne gère pas les notifications",

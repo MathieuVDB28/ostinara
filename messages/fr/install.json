@@ -101,5 +101,24 @@
     "installTitle": "Installe-la sur ton téléphone",
     "installBody": "Pas de store : elle s'ajoute à ton écran d'accueil en une minute, notifications comprises.",
     "installCta": "Voir comment faire"
+  },
+  "prompt": {
+    "title": "Installe Ostinara sur ton téléphone",
+    "titleDesktop": "Installe Ostinara sur ton ordi",
+    "body": "Elle s'ouvre depuis son icône comme une vraie appli, avec les notifications. Pas besoin de store.",
+    "notSafari": "Sur iPhone, seul Safari sait l'installer : ouvre Ostinara dans Safari, le tuto te montre comment.",
+    "ios": {
+      "share": "Touche Partager (ou ⋯ puis Partager) en bas de Safari",
+      "home": "Choisis « Sur l'écran d'accueil »",
+      "add": "Touche Ajouter, puis ouvre Ostinara depuis son icône"
+    },
+    "android": {
+      "menu": "Touche le menu ⋮ du navigateur, en haut à droite",
+      "install": "Choisis « Installer l'application » ou « Ajouter à l'écran d'accueil »"
+    },
+    "install": "Installer",
+    "video": "Voir le tuto en vidéo",
+    "guide": "Voir le tuto",
+    "notInterested": "Pas intéressé"
   }
 }
