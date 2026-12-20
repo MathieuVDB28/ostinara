@@ -1,0 +1,9 @@
+// Reglages communs aux deux cibles.
+// Pour signer, cree Local.xcconfig (ignore par git) a cote de ce fichier :
+//   DEVELOPMENT_TEAM = <ton Team ID>
+//   BUNDLE_ID_PREFIX = <un identifiant unique, ex. com.tonpseudo.ostinara>
+
+BUNDLE_ID_PREFIX = app.ostinara.ios
+DEVELOPMENT_TEAM =
+
+#include? "Local.xcconfig"

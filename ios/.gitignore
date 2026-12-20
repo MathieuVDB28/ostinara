@@ -1,0 +1,5 @@
+Local.xcconfig
+xcuserdata/
+DerivedData/
+build/
+*.xcuserstate
