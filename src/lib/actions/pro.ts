@@ -168,5 +168,111 @@ export async function deleteSongTake(takeId: string): Promise<{ success: boolean
   if (error || !data) return { success: false, error: await tErr("deleteFailed") };
   const { error: storageError } = await serviceRole().storage.from("covers").remove([data.media_path]);
   if (storageError) console.error("Error removing take file:", storageError);
+  // Un avant / apres partage avec cette prise n'a plus rien a montrer.
+  await supabase
+    .from("activities")
+    .delete()
+    .eq("user_id", user.id)
+    .eq("type", "before_after")
+    .or(`metadata->>before_take_id.eq.${takeId},metadata->>after_take_id.eq.${takeId}`);
+  revalidatePath("/feed");
+  return { success: true };
+}
+
+/* ------------------------------------------------------------------------
+ * Avant / apres : deux prises d'un morceau, partagees dans le feed.
+ *
+ * L'activite `before_after` garde les deux ids ; les prises restent privees,
+ * le feed signe leurs liens au moment de servir la carte (lib/actions/
+ * activities.ts). Une seule carte par morceau : repartager remplace.
+ * --------------------------------------------------------------------- */
+
+/** Les prises comparees dans la carte du feed de ce morceau, si elle existe. */
+export async function getBeforeAfterShare(
+  songId: string
+): Promise<{ beforeTakeId: string; afterTakeId: string } | null> {
+  const user = await getAuthenticatedUser();
+  if (!user) return null;
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("activities")
+    .select("metadata")
+    .eq("user_id", user.id)
+    .eq("type", "before_after")
+    .eq("reference_id", songId)
+    .limit(1)
+    .maybeSingle();
+  const meta = data?.metadata as { before_take_id?: string; after_take_id?: string } | null;
+  return meta?.before_take_id && meta.after_take_id
+    ? { beforeTakeId: meta.before_take_id, afterTakeId: meta.after_take_id }
+    : null;
+}
+
+export async function shareBeforeAfter(input: {
+  songId: string;
+  beforeTakeId: string;
+  afterTakeId: string;
+  beforeBpm: number | null;
+  afterBpm: number | null;
+}): Promise<{ success: boolean; error?: string }> {
+  const user = await getAuthenticatedUser();
+  if (!user) return { success: false, error: await tErr("notAuthenticated") };
+  const plan = await requirePaidPlan();
+  if (!plan.allowed) return { success: false, error: plan.error };
+
+  const supabase = await createClient();
+  const [{ data: takes }, { data: song }] = await Promise.all([
+    supabase
+      .from("song_takes")
+      .select("id, song_id, recorded_at, media_type, instrument")
+      .in("id", [input.beforeTakeId, input.afterTakeId]),
+    supabase.from("songs").select("id, title, artist, cover_url").eq("id", input.songId).maybeSingle(),
+  ]);
+  const before = takes?.find((take) => take.id === input.beforeTakeId);
+  const after = takes?.find((take) => take.id === input.afterTakeId);
+  if (!song || !before || !after || before.song_id !== input.songId || after.song_id !== input.songId) {
+    return { success: false, error: await tErr("createFailed") };
+  }
+
+  // Une carte par morceau : la precedente laisse la place.
+  await supabase.from("activities").delete().eq("user_id", user.id).eq("type", "before_after").eq("reference_id", input.songId);
+
+  const { error } = await supabase.from("activities").insert({
+    user_id: user.id,
+    type: "before_after",
+    reference_id: input.songId,
+    metadata: {
+      title: song.title,
+      artist: song.artist,
+      cover_url: song.cover_url,
+      instrument: (after.instrument as Instrument | null) ?? null,
+      before_take_id: before.id,
+      after_take_id: after.id,
+      before_date: before.recorded_at,
+      after_date: after.recorded_at,
+      before_bpm: input.beforeBpm,
+      after_bpm: input.afterBpm,
+    },
+  });
+  if (error) {
+    console.error("Error sharing before/after:", error);
+    return { success: false, error: await tErr("activityCreateFailed") };
+  }
+  revalidatePath("/feed");
+  return { success: true };
+}
+
+export async function unshareBeforeAfter(songId: string): Promise<{ success: boolean; error?: string }> {
+  const user = await getAuthenticatedUser();
+  if (!user) return { success: false, error: await tErr("notAuthenticated") };
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("activities")
+    .delete()
+    .eq("user_id", user.id)
+    .eq("type", "before_after")
+    .eq("reference_id", songId);
+  if (error) return { success: false, error: await tErr("deleteFailed") };
+  revalidatePath("/feed");
   return { success: true };
 }

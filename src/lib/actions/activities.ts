@@ -638,7 +638,47 @@ export async function getFeedActivities(
     return enriched;
   });
 
+  await attachBeforeAfter(enrichedActivities);
   return enrichedActivities;
+}
+
+/**
+ * Les deux prises d'un avant / apres partage. Elles restent privees (RLS de
+ * song_takes) : on les lit avec le service role et on signe leurs liens,
+ * seulement pour les cartes que le feed montre deja (RLS des activites) et
+ * seulement si les prises sont bien a l'auteur de la carte.
+ */
+async function attachBeforeAfter(activities: ActivityWithDetails[]): Promise<void> {
+  const cards = activities.filter((a) => a.type === "before_after");
+  if (cards.length === 0) return;
+  const ids = cards.flatMap((a) => [a.metadata?.before_take_id, a.metadata?.after_take_id]).filter(
+    (id): id is string => typeof id === "string"
+  );
+  if (ids.length === 0) return;
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return;
+  const { createClient: createServiceRoleClient } = await import("@supabase/supabase-js");
+  const { data } = await createServiceRoleClient(url, key)
+    .from("song_takes")
+    .select("id, user_id, media_path, media_type")
+    .in("id", ids);
+  const signed = await signCoverMedia(
+    (data ?? []).map((take) => ({ ...take, media_url: take.media_path as string }))
+  );
+  const byId = new Map(signed.map((take) => [take.id as string, take]));
+
+  for (const card of cards) {
+    const before = byId.get(String(card.metadata?.before_take_id));
+    const after = byId.get(String(card.metadata?.after_take_id));
+    if (!before || !after || before.user_id !== card.user_id || after.user_id !== card.user_id) continue;
+    if (!before.media_url || !after.media_url) continue;
+    card.beforeAfter = {
+      before: { url: before.media_url, type: before.media_type as "audio" | "video" },
+      after: { url: after.media_url, type: after.media_type as "audio" | "video" },
+    };
+  }
 }
 
 /**

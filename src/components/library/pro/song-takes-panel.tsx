@@ -5,7 +5,14 @@ import { useTranslations } from "next-intl";
 import { Icon } from "@/components/ui/icon";
 import { ProUpsell } from "@/components/subscription/pro-upsell";
 import { useIntlLocale } from "@/i18n/intl-locale";
-import { createSongTake, deleteSongTake, getSongTakes } from "@/lib/actions/pro";
+import {
+  createSongTake,
+  deleteSongTake,
+  getBeforeAfterShare,
+  getSongTakes,
+  shareBeforeAfter,
+  unshareBeforeAfter,
+} from "@/lib/actions/pro";
 import { canUploadCover } from "@/lib/actions/covers";
 import { BAND_RECORDING_MAX_FILE_BYTES, formatRecordingTime, recordingMediaType } from "@/lib/band-recordings";
 import { readMediaDuration, uploadSongTakeFile } from "@/lib/band-recording-upload";
@@ -133,6 +140,17 @@ export function SongTakesPanel({ songId, songTitle, instrument, covers, points, 
           onAdded={(take) => {
             setTakes((current) => [take, ...(current ?? [])]);
             setAdding(false);
+          }}
+        />
+      )}
+
+      {isPro && takes !== null && (
+        <BeforeAfterBlock
+          songId={songId}
+          takes={items.filter((item) => item.kind === "take")}
+          onCompare={(before, after) => {
+            setSelected([before.id, after.id]);
+            setComparing(true);
           }}
         />
       )}
@@ -381,5 +399,111 @@ function AddTakeForm({
         </button>
       </div>
     </div>
+  );
+}
+
+/**
+ * Avant / apres : la premiere prise du morceau contre la derniere, a
+ * comparer, et a partager dans le feed si on veut (les prises restent
+ * privees, le feed signe leurs liens pour cette carte seulement).
+ */
+function BeforeAfterBlock({
+  songId,
+  takes,
+  onCompare,
+}: {
+  songId: string;
+  takes: ComparableRecording[];
+  onCompare: (before: ComparableRecording, after: ComparableRecording) => void;
+}) {
+  const t = useTranslations("library.takes.beforeAfter");
+  const locale = useIntlLocale();
+  const [shared, setShared] = useState<{ beforeTakeId: string; afterTakeId: string } | null | undefined>(undefined);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    getBeforeAfterShare(songId).then((value) => {
+      if (!cancelled) setShared(value);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [songId]);
+
+  const ordered = [...takes].sort((x, y) => x.date.localeCompare(y.date));
+  if (ordered.length < 2) {
+    return ordered.length === 1 ? <p className="rounded-xl bg-accent px-4 py-3 text-sm text-muted-foreground">{t("needTwo")}</p> : null;
+  }
+  const before = ordered[0];
+  const after = ordered[ordered.length - 1];
+  const takeId = (item: ComparableRecording) => item.id.slice(5);
+  const isShared = shared?.beforeTakeId === takeId(before) && shared?.afterTakeId === takeId(after);
+  const days = Math.max(0, Math.round((Date.parse(after.date) - Date.parse(before.date)) / 86_400_000));
+  const date = (value: string) =>
+    new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
+
+  const toggleShare = async () => {
+    setPending(true);
+    setError(null);
+    const result = isShared
+      ? await unshareBeforeAfter(songId)
+      : await shareBeforeAfter({
+          songId,
+          beforeTakeId: takeId(before),
+          afterTakeId: takeId(after),
+          beforeBpm: before.bpmThatDay,
+          afterBpm: after.bpmThatDay,
+        });
+    setPending(false);
+    if (!result.success) {
+      setError(result.error ?? t("shareFailed"));
+      return;
+    }
+    setShared(isShared ? null : { beforeTakeId: takeId(before), afterTakeId: takeId(after) });
+  };
+
+  return (
+    <section aria-labelledby={`before-after-${songId}`} className="flex flex-col gap-3 rounded-2xl border border-primary/40 bg-card p-4">
+      <div>
+        <h3 id={`before-after-${songId}`} className="font-display text-xl font-bold uppercase leading-tight">{t("title")}</h3>
+        <p className="text-xs text-muted-foreground">{t("lead")}</p>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        {[
+          { side: t("before"), item: before },
+          { side: t("after"), item: after },
+        ].map(({ side, item }) => (
+          <div key={item.id} className="flex flex-col gap-0.5 rounded-xl bg-accent px-3 py-2.5">
+            <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-muted-foreground">{side}</span>
+            <span className="truncate text-sm font-semibold">{date(item.date)}</span>
+            <span className="text-xs text-muted-foreground">
+              {item.bpmThatDay ? t("bpm", { bpm: item.bpmThatDay }) : item.label}
+            </span>
+          </div>
+        ))}
+      </div>
+      <p className="text-xs text-muted-foreground">{t("gap", { days })}</p>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => onCompare(before, after)}
+          className="min-h-[40px] rounded-full bg-foreground px-4 text-sm font-semibold text-background"
+        >
+          {t("compare")}
+        </button>
+        <button
+          type="button"
+          onClick={() => void toggleShare()}
+          disabled={pending || shared === undefined}
+          className="min-h-[40px] rounded-full border border-border px-4 text-sm font-semibold hover:bg-accent disabled:opacity-50"
+        >
+          {isShared ? t("unshare") : t("share")}
+        </button>
+        {isShared && <span className="self-center text-xs font-semibold text-success">{t("shared")}</span>}
+      </div>
+      {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
+    </section>
   );
 }

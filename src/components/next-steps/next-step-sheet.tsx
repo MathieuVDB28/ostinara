@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useIntlLocale } from "@/i18n/intl-locale";
-import { Check, ChevronRight, ListMusic, Play, Trophy, Users, Video, X, type LucideIcon } from "lucide-react";
+import { Check, ChevronRight, ListMusic, Mic, Play, Trophy, Users, Video, X, type LucideIcon } from "lucide-react";
 import { Cover } from "@/components/ui/cover";
 import { addSongsToLibrary } from "@/lib/actions/songs";
 import { addSongToSetlist, getSetlists } from "@/lib/actions/setlists";
@@ -163,6 +163,7 @@ function ActionRow({ icon: Icon, label, hint, onClick, disabled, primary }: {
 
 function SongMastered({ song, onCover, onDone }: { song: Song; onCover: () => void; onDone: () => void }) {
   const t = useTranslations("nextSteps.mastered");
+  const router = useRouter();
   const [picking, setPicking] = useState(false);
   const hasCover = (song.covers_count ?? 0) > 0;
 
@@ -180,6 +181,16 @@ function SongMastered({ song, onCover, onDone }: { song: Song; onCover: () => vo
           label={hasCover ? t("newCover") : t("cover")}
           hint={t("coverHint")}
           onClick={onCover}
+        />
+        {/* La prise d'arrivee, a comparer a celle de depart (avant / apres, Pro). */}
+        <ActionRow
+          icon={Mic}
+          label={t("take")}
+          hint={t("takeHint")}
+          onClick={() => {
+            onDone();
+            router.push(`/biblio?song=${song.id}&onglet=prises`);
+          }}
         />
         {picking ? (
           <SetlistPicker songId={song.id} onDone={onDone} />

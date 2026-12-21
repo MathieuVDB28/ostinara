@@ -228,9 +228,29 @@ export async function getSessionDebrief(sessionKey: string): Promise<SessionDebr
       rows.filter((r) => r.song_id === a).reduce((s, r) => s + r.duration_minutes, 0)
   )[0];
   const takeId = curveSong?.id ?? records.find((r) => r.kind === "song")?.id ?? mostPlayed ?? null;
-  const takeSong = takeId && songs.get(takeId)
-    ? { id: takeId, title: songs.get(takeId)!.title, bpm: tempos.find((t) => t.id === takeId)?.bpm ?? null }
-    : null;
+  /*
+   * Le moment de la prise (avant / apres) : d'arrivee si le morceau vient
+   * d'etre maitrise, de depart s'il n'en a encore aucune, sinon du record.
+   */
+  let takeSong: SessionDebrief["takeSong"] = null;
+  if (takeId && songs.get(takeId)) {
+    const [{ count: takesCount }, { count: masteredNow }] = await Promise.all([
+      supabase.from("song_takes").select("id", { count: "exact", head: true }).eq("song_id", takeId),
+      supabase
+        .from("activities")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .eq("type", "song_mastered")
+        .eq("reference_id", takeId)
+        .gte("created_at", practicedAt),
+    ]);
+    takeSong = {
+      id: takeId,
+      title: songs.get(takeId)!.title,
+      bpm: tempos.find((t) => t.id === takeId)?.bpm ?? null,
+      moment: (masteredNow ?? 0) > 0 ? "end" : (takesCount ?? 0) === 0 ? "start" : "record",
+    };
+  }
 
   const suggestion = pickSuggestion(tempos, songIds.map((id) => songs.get(id)?.title ?? "").filter(Boolean));
   const planSong = takeId ? songs.get(takeId) ?? null : null;

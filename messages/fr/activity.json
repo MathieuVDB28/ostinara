@@ -21,7 +21,8 @@
     "gear_wishlisted": "rêve d'un nouveau matos",
     "rehearsal_logged": "a répété en groupe",
     "artist_ranked": "a classé les albums d'un artiste",
-    "year_recap": "a partagé son année en musique"
+    "year_recap": "a partagé son année en musique",
+    "before_after": "a partagé son avant / après"
   },
   "typesSelf": {
     "song_added": "a ajouté un nouveau morceau",
@@ -45,7 +46,8 @@
     "gear_wishlisted": "rêve d'un nouveau matos",
     "rehearsal_logged": "a répété en groupe",
     "artist_ranked": "a classé les albums d'un artiste",
-    "year_recap": "a partagé son année en musique"
+    "year_recap": "a partagé son année en musique",
+    "before_after": "a partagé son avant / après"
   },
   "you": "Toi",
   "myProfile": "Mon profil",
@@ -91,5 +93,12 @@
   "gearWish": "Envie · {type}",
   "rehearsalMeta": "{duration}{songs, plural, =0 {} one { · # morceau} other { · # morceaux}}",
   "tierList": "Classement · {count, plural, one {# album} other {# albums}}",
-  "seeRanking": "Voir le classement"
+  "seeRanking": "Voir le classement",
+  "beforeAfterCard": {
+    "before": "Avant",
+    "after": "Après",
+    "bpm": "{bpm} BPM",
+    "gap": "{days, plural, =0 {le même jour} one {# jour d'écart} other {# jours d'écart}}",
+    "unavailable": "Les prises ne sont plus disponibles."
+  }
 }

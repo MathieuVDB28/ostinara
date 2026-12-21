@@ -204,6 +204,20 @@
     "cancel": "Annuler",
     "save": "Enregistrer",
     "saving": "Envoi…",
-    "compareAction": "Comparer"
+    "compareAction": "Comparer",
+    "beforeAfter": {
+      "title": "Avant / après",
+      "lead": "Ta première prise contre la dernière.",
+      "before": "Avant",
+      "after": "Après",
+      "gap": "{days, plural, =0 {le même jour} one {# jour plus tard} other {# jours plus tard}}",
+      "bpm": "{bpm} BPM ce jour-là",
+      "compare": "Comparer",
+      "share": "Partager avec mes amis",
+      "shared": "Partagé dans le feed",
+      "unshare": "Retirer du feed",
+      "shareFailed": "Impossible de partager. Réessaie.",
+      "needTwo": "Garde une deuxième prise plus tard pour voir ton avant / après."
+    }
   }
 }

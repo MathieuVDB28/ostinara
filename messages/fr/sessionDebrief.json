@@ -48,5 +48,8 @@
   "keepTake": "Garder une prise à {bpm} BPM",
   "keepTakeNoBpm": "Garder une prise de {title}",
   "finish": "Terminer",
-  "editLater": "Humeur, notes et détail restent modifiables dans ton carnet."
+  "editLater": "Humeur, notes et détail restent modifiables dans ton carnet.",
+  "keepTakeStart": "Garder une prise de départ",
+  "keepTakeEnd": "Garder une prise d'arrivée",
+  "takeStartHint": "Tu la compareras plus tard à celle d'arrivée."
 }

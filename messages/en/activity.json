@@ -21,7 +21,8 @@
     "gear_wishlisted": "has their eye on new gear",
     "rehearsal_logged": "rehearsed with the band",
     "artist_ranked": "ranked an artist's albums",
-    "year_recap": "shared their year in music"
+    "year_recap": "shared their year in music",
+    "before_after": "shared a before / after"
   },
   "typesSelf": {
     "song_added": "added a new song",
@@ -45,7 +46,8 @@
     "gear_wishlisted": "have your eye on new gear",
     "rehearsal_logged": "rehearsed with the band",
     "artist_ranked": "ranked an artist's albums",
-    "year_recap": "shared your year in music"
+    "year_recap": "shared your year in music",
+    "before_after": "shared a before / after"
   },
   "you": "You",
   "myProfile": "My profile",
@@ -91,5 +93,12 @@
   "gearWish": "Wish · {type}",
   "rehearsalMeta": "{duration}{songs, plural, =0 {} one { · # song} other { · # songs}}",
   "tierList": "Ranking · {count, plural, one {# album} other {# albums}}",
-  "seeRanking": "See the ranking"
+  "seeRanking": "See the ranking",
+  "beforeAfterCard": {
+    "before": "Before",
+    "after": "After",
+    "bpm": "{bpm} BPM",
+    "gap": "{days, plural, =0 {same day} one {# day apart} other {# days apart}}",
+    "unavailable": "These takes are no longer available."
+  }
 }

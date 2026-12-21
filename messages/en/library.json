@@ -204,6 +204,20 @@
     "cancel": "Cancel",
     "save": "Save",
     "saving": "Uploading…",
-    "compareAction": "Compare"
+    "compareAction": "Compare",
+    "beforeAfter": {
+      "title": "Before / after",
+      "lead": "Your first take against your latest.",
+      "before": "Before",
+      "after": "After",
+      "gap": "{days, plural, =0 {same day} one {# day later} other {# days later}}",
+      "bpm": "{bpm} BPM that day",
+      "compare": "Compare",
+      "share": "Share with my friends",
+      "shared": "Shared in the feed",
+      "unshare": "Remove from the feed",
+      "shareFailed": "Couldn't share. Try again.",
+      "needTwo": "Keep a second take later to see your before / after."
+    }
   }
 }

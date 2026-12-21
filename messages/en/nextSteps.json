@@ -7,7 +7,9 @@
     "cover": "Record your cover",
     "coverHint": "For your friends, or just to keep a record",
     "setlist": "Add it to a setlist",
-    "setlistHint": "Ready for the stage or the next rehearsal"
+    "setlistHint": "Ready for the stage or the next rehearsal",
+    "take": "Keep a final take",
+    "takeHint": "And compare it with your first one"
   },
   "gear": {
     "playedWith": "Played with",

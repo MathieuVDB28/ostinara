@@ -705,7 +705,7 @@ export interface FriendRequest {
 }
 
 // Types pour les activités
-export type ActivityType = 'song_added' | 'song_learning' | 'song_mastered' | 'cover_posted' | 'friend_added' | 'song_wishlisted' | 'setlist_created' | 'band_created' | 'band_joined' | 'challenge_created' | 'challenge_accepted' | 'challenge_completed' | 'challenge_won' | 'album_reviewed' | 'exercise_shared' | 'gear_added' | 'gear_wishlisted' | 'album_wishlisted' | 'badge_unlocked' | 'session_completed' | 'rehearsal_logged' | 'artist_ranked' | 'year_recap';
+export type ActivityType = 'song_added' | 'song_learning' | 'song_mastered' | 'cover_posted' | 'friend_added' | 'song_wishlisted' | 'setlist_created' | 'band_created' | 'band_joined' | 'challenge_created' | 'challenge_accepted' | 'challenge_completed' | 'challenge_won' | 'album_reviewed' | 'exercise_shared' | 'gear_added' | 'gear_wishlisted' | 'album_wishlisted' | 'badge_unlocked' | 'session_completed' | 'rehearsal_logged' | 'artist_ranked' | 'year_recap' | 'before_after';
 
 export interface Activity {
   id: string;
@@ -742,6 +742,11 @@ export interface ActivityWithDetails extends ActivityWithProfile {
   reactions?: ReactionSummary[];
   commentCount?: number;
   currentUserReactions?: string[];
+  /** Avant / apres : les deux prises, liens signes par le serveur pour cette carte. */
+  beforeAfter?: {
+    before: { url: string; type: "audio" | "video" };
+    after: { url: string; type: "audio" | "video" };
+  };
 }
 
 // Types pour les réactions et commentaires d'activités

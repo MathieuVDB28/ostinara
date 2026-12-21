@@ -207,8 +207,17 @@ function DebriefContent({ debrief, onClose }: { debrief: SessionDebrief; onClose
             className="flex h-12 items-center justify-center gap-2 rounded-full border border-border text-[15px] font-semibold hover:bg-accent"
           >
             <Mic className="h-[18px] w-[18px]" aria-hidden="true" />
-            {takeSong.bpm ? t("keepTake", { bpm: takeSong.bpm }) : t("keepTakeNoBpm", { title: takeSong.title })}
+            {takeSong.moment === "start"
+              ? t("keepTakeStart")
+              : takeSong.moment === "end"
+                ? t("keepTakeEnd")
+                : takeSong.bpm
+                  ? t("keepTake", { bpm: takeSong.bpm })
+                  : t("keepTakeNoBpm", { title: takeSong.title })}
           </Link>
+        )}
+        {takeSong?.moment === "start" && (
+          <span className="text-center text-xs text-muted-foreground">{t("takeStartHint")}</span>
         )}
         <span className="text-center text-xs text-muted-foreground">{t("editLater")}</span>
       </section>

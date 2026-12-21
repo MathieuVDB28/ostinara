@@ -50,7 +50,7 @@ export interface SessionDebrief {
   /** La suite proposee pour la prochaine fois. */
   suggestion: DebriefSuggestion;
   /** Le morceau dont garder une prise (le premier record, sinon le plus joue). */
-  takeSong: { id: string; title: string; bpm: number | null } | null;
+  takeSong: { id: string; title: string; bpm: number | null; moment: "start" | "end" | "record" } | null;
   /** Ce que la session planifiee de demain reprendrait. */
   plan: { title: string; minutes: number; songId: string | null; songTitle: string | null; songArtist: string | null; songCover: string | null; bpm: number | null } | null;
 }

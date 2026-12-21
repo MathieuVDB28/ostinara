@@ -7,7 +7,9 @@
     "cover": "Enregistrer ta cover",
     "coverHint": "Pour tes amis, ou juste pour garder une trace",
     "setlist": "L'ajouter à une setlist",
-    "setlistHint": "Prêt pour la scène ou la prochaine répète"
+    "setlistHint": "Prêt pour la scène ou la prochaine répète",
+    "take": "Garder une prise d'arrivée",
+    "takeHint": "Et compare-la à ta prise de départ"
   },
   "gear": {
     "playedWith": "Joué avec",

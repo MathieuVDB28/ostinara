@@ -48,5 +48,8 @@
   "keepTake": "Keep a take at {bpm} BPM",
   "keepTakeNoBpm": "Keep a take of {title}",
   "finish": "Done",
-  "editLater": "Mood, notes and details can still be edited in your logbook."
+  "editLater": "Mood, notes and details can still be edited in your logbook.",
+  "keepTakeStart": "Keep a starting take",
+  "keepTakeEnd": "Keep a final take",
+  "takeStartHint": "You'll compare it with your final take later."
 }
