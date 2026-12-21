@@ -320,5 +320,13 @@
   "yearRecap": {
     "title": "Ton année {year} en musique est prête",
     "body": "Tes heures, tes records, tes morceaux. Viens voir ce que ton année a donné."
+  },
+  "weekRecap": {
+    "title": "Ta semaine en musique est prête",
+    "body": "Tes minutes, tes records, ton morceau de la semaine. Viens voir."
+  },
+  "monthRecap": {
+    "title": "Ton mois de {month} en musique est prêt",
+    "body": "Tes morceaux du mois, ton tempo, tes records. Viens voir."
   }
 }

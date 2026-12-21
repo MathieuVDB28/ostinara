@@ -320,5 +320,13 @@
   "yearRecap": {
     "title": "Your {year} in music is ready",
     "body": "Your hours, your records, your songs. Come see what your year looked like."
+  },
+  "weekRecap": {
+    "title": "Your week in music is ready",
+    "body": "Your minutes, your records, your song of the week. Come take a look."
+  },
+  "monthRecap": {
+    "title": "Your {month} in music is ready",
+    "body": "Your songs of the month, your tempo, your records. Come take a look."
   }
 }

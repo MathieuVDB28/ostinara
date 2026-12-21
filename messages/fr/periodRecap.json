@@ -1,0 +1,69 @@
+{
+  "metaWeek": "Ta semaine du {from} au {to}",
+  "metaMonth": "Ton mois de {month}",
+  "brandWeek": "Ostinara · semaine",
+  "brandMonth": "Ostinara · {month}",
+  "intro": {
+    "eyebrowWeek": "Ta semaine en musique",
+    "eyebrowMonth": "Ton mois en musique",
+    "titleWeek": "Du {from} au {to}",
+    "body": "{name, select, none {Voilà} other {{name}, voilà}} ce que tu as joué.",
+    "hint": "Touche à droite pour avancer"
+  },
+  "time": {
+    "eyebrow": "Tu as joué",
+    "sessions": "{count, plural, one {session} other {sessions}}",
+    "days": "{count, plural, one {jour joué} other {jours joués}}",
+    "upWeek": "{minutes} min de plus que la semaine d'avant.",
+    "upMonth": "{minutes} min de plus que le mois d'avant.",
+    "downWeek": "{minutes} min de moins que la semaine d'avant. Ça arrive, la suivante sera meilleure.",
+    "downMonth": "{minutes} min de moins que le mois d'avant. Ça arrive, le suivant sera meilleur.",
+    "sameWeek": "Autant que la semaine d'avant : la régularité, c'est ce qui paie.",
+    "sameMonth": "Autant que le mois d'avant : la régularité, c'est ce qui paie.",
+    "firstWeek": "Rien la semaine d'avant : bien relancé.",
+    "firstMonth": "Rien le mois d'avant : bien relancé."
+  },
+  "progress": {
+    "eyebrow": "Tu as progressé",
+    "bpm": "BPM gagnés",
+    "mastered": "{count, plural, one {morceau maîtrisé} other {morceaux maîtrisés}}",
+    "best": "Ta plus belle progression"
+  },
+  "song": {
+    "eyebrowWeek": "Ton morceau de la semaine",
+    "eyebrowMonth": "Ton morceau du mois",
+    "time": "dessus",
+    "sessions": "{count, plural, one {session} other {sessions}}",
+    "record": "Ton meilleur tempo : {bpm} BPM, le {date}."
+  },
+  "songs": {
+    "eyebrow": "Tes morceaux du mois",
+    "tempo": "de {from} à {to} BPM",
+    "best": "{bpm} BPM"
+  },
+  "badges": {
+    "eyebrow": "{count, plural, one {Badge débloqué} other {Badges débloqués}}"
+  },
+  "end": {
+    "eyebrowWeek": "Ta semaine en bref",
+    "eyebrowMonth": "Ton mois en bref",
+    "planWeek": "Planifier la semaine prochaine",
+    "play": "Jouer maintenant",
+    "restart": "Revoir depuis le début",
+    "songLineWeek": "Morceau de la semaine : <strong>{title}</strong> · {duration}",
+    "songLineMonth": "Morceau du mois : <strong>{title}</strong> · {duration}"
+  },
+  "banner": {
+    "eyebrowWeek": "Bilan de la semaine",
+    "eyebrowMonth": "Bilan du mois",
+    "titleWeek": "Ta semaine en musique est prête",
+    "titleMonth": "Ton mois de {month} est prêt",
+    "body": "{duration} jouées. Regarde ce qui a avancé.",
+    "cta": "Voir mon bilan"
+  },
+  "locked": {
+    "feature": "Le bilan du mois",
+    "description": "Chaque mois, tes morceaux un par un, ton tempo du début à la fin et la comparaison avec le mois d'avant.",
+    "back": "Retour à l'accueil"
+  }
+}

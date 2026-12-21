@@ -19,6 +19,7 @@ import { getPendingRehearsalConfirmations } from "@/lib/actions/rehearsal-logs";
 import { getUpcomingAgenda } from "@/lib/actions/agenda";
 import { syncBadges } from "@/lib/badges/sync";
 import { getYearRecapAccess } from "@/lib/actions/year-recap";
+import { getPeriodRecapBanner } from "@/lib/actions/period-recap";
 import { getTranslations } from "next-intl/server";
 import { HomeView } from "@/components/home/home-view";
 
@@ -73,6 +74,7 @@ export default async function AccueilPage() {
     songStats,
     routines,
     levels,
+    periodRecap,
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -101,6 +103,7 @@ export default async function AccueilPage() {
     getAllSongPracticeStats(),
     getRoutines(),
     getMyLevels(),
+    getPeriodRecapBanner(),
   ]);
 
   // « Ou j'en suis » : la semaine, le mois, le morceau proche du but, la
@@ -141,6 +144,7 @@ export default async function AccueilPage() {
       }}
       upcoming={upcoming}
       yearRecap={recapAccess?.showBanner ? recapAccess.year : null}
+      periodRecap={periodRecap}
       recentSongs={recentSongs}
       recentAlbums={recentAlbums}
       weeklyAlbums={weeklyAlbums?.albums.slice(0, WEEKLY_ALBUMS) ?? []}

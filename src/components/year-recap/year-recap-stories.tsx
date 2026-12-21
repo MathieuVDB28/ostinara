@@ -1,10 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Disc3, Share2, Trophy, X } from "lucide-react";
+import { ArrowRight, Disc3, Share2, Trophy } from "lucide-react";
+import {
+  AMBER,
+  AMBER_LIGHT,
+  Big,
+  Eyebrow,
+  GREEN,
+  INK,
+  PAPER,
+  SAND,
+  Stat,
+  StoriesFrame,
+  THEME_AMBER,
+  THEME_GREEN,
+  THEME_INK,
+  THEME_PAPER,
+  formatDay,
+  type StoryTheme,
+} from "./stories-kit";
 import { Cover } from "@/components/ui/cover";
 import { useIntlLocale } from "@/i18n/intl-locale";
 import { badgeLabel } from "@/lib/badges/catalog";
@@ -13,42 +30,25 @@ import { markYearRecapSeen, setYearRecapShared, type YearRecapResult } from "@/l
 import { recapHighlights, recapScreens, type RecapScreen, type YearRecap } from "@/lib/year-recap";
 import { formatHighlight, formatRecapDuration } from "@/lib/year-recap-format";
 
-/*
- * Les couleurs des stories sont celles de la charte (globals.css), figees :
- * un bilan se regarde et se partage pareil en theme clair et sombre. Fond
- * d'encre, ambre, papier et vert alternent d'un ecran a l'autre.
- */
-const INK = "#1c1a17";
-const PAPER = "#f6f4f1";
-const AMBER = "#8a5214";
-const AMBER_LIGHT = "#e0a34a";
-const GREEN = "#2f6b3c";
-const SAND = "#d9cfbf";
-
-const THEMES: Record<RecapScreen, { bg: string; fg: string }> = {
-  intro: { bg: INK, fg: PAPER },
-  time: { bg: AMBER, fg: "#ffffff" },
-  streak: { bg: PAPER, fg: INK },
-  instruments: { bg: INK, fg: PAPER },
-  progress: { bg: GREEN, fg: "#ffffff" },
-  mastered: { bg: PAPER, fg: INK },
-  song: { bg: AMBER, fg: "#ffffff" },
-  badges: { bg: INK, fg: PAPER },
-  listening: { bg: PAPER, fg: INK },
-  band: { bg: GREEN, fg: "#ffffff" },
-  end: { bg: INK, fg: PAPER },
-  shortTime: { bg: AMBER, fg: "#ffffff" },
-  shortEnd: { bg: INK, fg: PAPER },
+const THEMES: Record<RecapScreen, StoryTheme> = {
+  intro: THEME_INK,
+  time: THEME_AMBER,
+  streak: THEME_PAPER,
+  instruments: THEME_INK,
+  progress: THEME_GREEN,
+  mastered: THEME_PAPER,
+  song: THEME_AMBER,
+  badges: THEME_INK,
+  listening: THEME_PAPER,
+  band: THEME_GREEN,
+  end: THEME_INK,
+  shortTime: THEME_AMBER,
+  shortEnd: THEME_INK,
 };
 
 const TIER_RINGS = ["#b0703a", "#c9c1b4", AMBER_LIGHT];
 
 type T = ReturnType<typeof useTranslations<"yearRecap">>;
-
-/** « 2 mars » : un jour YYYY-MM-DD, sans decalage de fuseau. */
-function formatDay(day: string, locale: string) {
-  return new Date(`${day}T00:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", timeZone: "UTC" });
-}
 
 function monthName(year: number, month: number, locale: string) {
   const name = new Date(Date.UTC(year, month, 1)).toLocaleDateString(locale, { month: "long", timeZone: "UTC" });
@@ -64,128 +64,28 @@ interface Props {
 export function YearRecapStories({ result }: Props) {
   const { recap, displayName } = result;
   const t = useTranslations("yearRecap");
-  const router = useRouter();
   const screens = useMemo(() => recapScreens(recap), [recap]);
   const [index, setIndex] = useState(0);
   const screen = screens[Math.min(index, screens.length - 1)];
-  const theme = THEMES[screen];
-  const light = theme.bg === PAPER;
 
   // Ouvert : l'encart de l'accueil s'efface.
   useEffect(() => {
     markYearRecapSeen(recap.year).catch(console.error);
   }, [recap.year]);
 
-  const next = useCallback(() => setIndex((i) => Math.min(i + 1, screens.length - 1)), [screens.length]);
-  const previous = useCallback(() => setIndex((i) => Math.max(i - 1, 0)), []);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "ArrowRight") next();
-      else if (event.key === "ArrowLeft") previous();
-      else if (event.key === "Escape") router.push("/accueil");
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [next, previous, router]);
-
-  const interactive = screen === "end" || screen === "shortEnd";
-
   return (
-    <div
-      className="fixed inset-0 z-[60] flex justify-center"
-      style={{ background: theme.bg, color: theme.fg }}
-      role="region"
-      aria-label={t("metaTitle", { year: recap.year })}
+    <StoriesFrame
+      count={screens.length}
+      index={index}
+      onIndex={setIndex}
+      theme={THEMES[screen]}
+      label={t("metaTitle", { year: recap.year })}
+      brand={t("nav.brand", { year: recap.year })}
+      interactive={screen === "end" || screen === "shortEnd"}
+      contentKey={screen}
     >
-      <div className="relative flex h-full w-full max-w-md flex-col overflow-hidden">
-        {/* Avancement et fermeture */}
-        <div className="absolute inset-x-3 top-[calc(env(safe-area-inset-top)+10px)] z-30 flex flex-col gap-2">
-          <div className="flex gap-1">
-            {screens.map((s, i) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => setIndex(i)}
-                aria-label={t("nav.screen", { number: i + 1 })}
-                aria-current={i === index ? "step" : undefined}
-                className="flex h-5 flex-1 items-center"
-              >
-                <span
-                  className="block h-[3px] w-full rounded-full"
-                  style={{
-                    background:
-                      i <= index
-                        ? light ? INK : "#ffffff"
-                        : light ? "rgba(28,26,23,0.2)" : "rgba(255,255,255,0.35)",
-                  }}
-                />
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-[13px] font-bold">{t("nav.brand", { year: recap.year })}</span>
-            <Link
-              href="/accueil"
-              aria-label={t("nav.close")}
-              className="flex h-11 w-11 items-center justify-center rounded-full"
-            >
-              <X className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-
-        {/* Zones de navigation : un tiers a gauche pour revenir, le reste pour avancer. */}
-        {!interactive && (
-          <>
-            <button
-              type="button"
-              onClick={previous}
-              aria-label={t("nav.previous")}
-              className="absolute bottom-0 left-0 top-24 z-10 w-[35%] cursor-w-resize"
-            />
-            <button
-              type="button"
-              onClick={next}
-              aria-label={t("nav.next")}
-              className="absolute bottom-0 right-0 top-24 z-10 w-[65%] cursor-e-resize"
-            />
-          </>
-        )}
-
-        <div
-          key={screen}
-          className="relative flex flex-1 flex-col justify-center gap-[18px] overflow-y-auto px-7 pb-12 pt-28 recap-rise"
-        >
-          <Screen screen={screen} recap={recap} name={displayName} onRestart={() => setIndex(0)} result={result} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Eyebrow({ children, color }: { children: React.ReactNode; color?: string }) {
-  return (
-    <span className="text-xs font-bold uppercase tracking-[0.1em]" style={color ? { color } : undefined}>
-      {children}
-    </span>
-  );
-}
-
-function Big({ children, size, color }: { children: React.ReactNode; size: number; color?: string }) {
-  return (
-    <span className="font-display font-bold leading-[0.9]" style={{ fontSize: size, color }}>
-      {children}
-    </span>
-  );
-}
-
-function Stat({ value, label, size = 52 }: { value: React.ReactNode; label: string; size?: number }) {
-  return (
-    <div className="min-w-0">
-      <div className="font-display font-bold leading-[0.9]" style={{ fontSize: size }}>{value}</div>
-      <div className="mt-1 text-sm">{label}</div>
-    </div>
+      <Screen screen={screen} recap={recap} name={displayName} onRestart={() => setIndex(0)} result={result} />
+    </StoriesFrame>
   );
 }
 

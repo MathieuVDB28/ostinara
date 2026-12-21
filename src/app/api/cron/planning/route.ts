@@ -10,6 +10,7 @@ import {
 } from "@/lib/notifications/send-push";
 import { safeTimeZone } from "@/lib/time-zone";
 import type { Rehearsal } from "@/types";
+import { claimPeriodRecapPushes } from "@/lib/notifications/period-recaps";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -155,6 +156,8 @@ export async function GET(request: NextRequest) {
     rehearsalReminders("soon"),
     rehearsalReminders("unanswered"),
     rehearsalReminders("log"),
+    // Bilans de la semaine (dimanche 19 h) et du mois (le 1er, 10 h).
+    claimPeriodRecapPushes(db),
   ]);
   let errors = 0;
   const outgoing = families.flatMap((family) => {

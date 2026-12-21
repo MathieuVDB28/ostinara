@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { YearRecapBanner } from "@/components/year-recap/year-recap-banner";
+import { PeriodRecapBanner, YearRecapBanner } from "@/components/year-recap/year-recap-banner";
 import { ProgressBlocks } from "./progress-blocks";
 import type { HomeProgress } from "@/lib/home-progress";
 import type { MyLevel } from "@/lib/level-server";
@@ -45,6 +45,8 @@ interface HomeViewProps {
   friendCovers: CoverFeedItem[];
   /** L'annee dont le bilan attend d'etre ouvert, sinon null. */
   yearRecap: number | null;
+  /** Le bilan de la semaine ou du mois a ouvrir, sinon null. */
+  periodRecap: { kind: "week" | "month"; key: string; minutes: number } | null;
 }
 
 /**
@@ -69,6 +71,7 @@ export function HomeView({
   friendActivities,
   friendCovers,
   yearRecap,
+  periodRecap,
 }: HomeViewProps) {
   const t = useTranslations("home");
   const tc = useTranslations("common");
@@ -108,6 +111,18 @@ export function HomeView({
       <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-8">
           {yearRecap !== null && <YearRecapBanner year={yearRecap} />}
+          {yearRecap === null && periodRecap && (
+            <PeriodRecapBanner
+              kind={periodRecap.kind}
+              periodKey={periodRecap.key}
+              minutes={periodRecap.minutes}
+              monthName={
+                periodRecap.kind === "month"
+                  ? new Date(`${periodRecap.key}-01T00:00:00Z`).toLocaleDateString(intlLocale, { month: "long", timeZone: "UTC" })
+                  : ""
+              }
+            />
+          )}
           <ProgressBlocks progress={progress} streak={practiceStats.currentStreak} level={level} />
           {!progress.suggestion && <NoSongYet />}
           <PendingBlock pending={pending} />

@@ -1,0 +1,69 @@
+{
+  "metaWeek": "Your week from {from} to {to}",
+  "metaMonth": "Your {month}",
+  "brandWeek": "Ostinara · week",
+  "brandMonth": "Ostinara · {month}",
+  "intro": {
+    "eyebrowWeek": "Your week in music",
+    "eyebrowMonth": "Your month in music",
+    "titleWeek": "{from} to {to}",
+    "body": "{name, select, none {Here's} other {{name}, here's}} what you played.",
+    "hint": "Tap the right side to continue"
+  },
+  "time": {
+    "eyebrow": "You played for",
+    "sessions": "{count, plural, one {session} other {sessions}}",
+    "days": "{count, plural, one {day played} other {days played}}",
+    "upWeek": "{minutes} min more than the week before.",
+    "upMonth": "{minutes} min more than the month before.",
+    "downWeek": "{minutes} min less than the week before. It happens, next week will be better.",
+    "downMonth": "{minutes} min less than the month before. It happens, next month will be better.",
+    "sameWeek": "Same as the week before: consistency is what pays off.",
+    "sameMonth": "Same as the month before: consistency is what pays off.",
+    "firstWeek": "Nothing the week before: great restart.",
+    "firstMonth": "Nothing the month before: great restart."
+  },
+  "progress": {
+    "eyebrow": "You made progress",
+    "bpm": "BPM gained",
+    "mastered": "{count, plural, one {song mastered} other {songs mastered}}",
+    "best": "Your biggest leap"
+  },
+  "song": {
+    "eyebrowWeek": "Your song of the week",
+    "eyebrowMonth": "Your song of the month",
+    "time": "on it",
+    "sessions": "{count, plural, one {session} other {sessions}}",
+    "record": "Your best tempo: {bpm} BPM on {date}."
+  },
+  "songs": {
+    "eyebrow": "Your songs this month",
+    "tempo": "from {from} to {to} BPM",
+    "best": "{bpm} BPM"
+  },
+  "badges": {
+    "eyebrow": "{count, plural, one {Badge unlocked} other {Badges unlocked}}"
+  },
+  "end": {
+    "eyebrowWeek": "Your week at a glance",
+    "eyebrowMonth": "Your month at a glance",
+    "planWeek": "Plan next week",
+    "play": "Play now",
+    "restart": "Watch again from the start",
+    "songLineWeek": "Song of the week: <strong>{title}</strong> · {duration}",
+    "songLineMonth": "Song of the month: <strong>{title}</strong> · {duration}"
+  },
+  "banner": {
+    "eyebrowWeek": "Weekly recap",
+    "eyebrowMonth": "Monthly recap",
+    "titleWeek": "Your week in music is ready",
+    "titleMonth": "Your {month} recap is ready",
+    "body": "{duration} played. See what moved forward.",
+    "cta": "See my recap"
+  },
+  "locked": {
+    "feature": "The monthly recap",
+    "description": "Every month, your songs one by one, your tempo from start to finish and how it compares with the month before.",
+    "back": "Back to home"
+  }
+}

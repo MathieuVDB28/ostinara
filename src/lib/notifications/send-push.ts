@@ -123,6 +123,8 @@ export type NotificationType =
   | 'band_concert_reminder'
   | 'tempo_goal_reminder'
   | 'year_recap'
+  | 'week_recap'
+  | 'month_recap'
   | ReminderType;
 
 export async function sendPushNotification(

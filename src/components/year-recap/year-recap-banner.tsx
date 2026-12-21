@@ -56,3 +56,46 @@ export function YearRecapProfileLink({ year }: { year: number }) {
     </Link>
   );
 }
+
+/** En tete de l'accueil : le bilan de la semaine ou du mois qui attend d'etre ouvert. */
+export function PeriodRecapBanner({ kind, periodKey, minutes, monthName }: {
+  kind: "week" | "month";
+  periodKey: string;
+  minutes: number;
+  /** « décembre 2026 », pour le mois. */
+  monthName: string;
+}) {
+  const t = useTranslations("periodRecap.banner");
+  const ty = useTranslations("yearRecap");
+  const hours = Math.floor(minutes / 60);
+  const duration =
+    hours > 0
+      ? minutes % 60 > 0
+        ? ty("duration.hoursMinutes", { hours, minutes: String(minutes % 60).padStart(2, "0") })
+        : ty("duration.hours", { hours })
+      : ty("duration.minutes", { minutes });
+  return (
+    <Link
+      href={kind === "week" ? `/bilan/semaine/${periodKey}` : `/bilan/mois/${periodKey}`}
+      className="flex items-center gap-4 rounded-[20px] p-4 transition-opacity hover:opacity-95"
+      style={{ background: INK, color: PAPER }}
+    >
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: AMBER_LIGHT }}>
+          {kind === "week" ? t("eyebrowWeek") : t("eyebrowMonth")}
+        </span>
+        <span className="text-base font-bold leading-tight">
+          {kind === "week" ? t("titleWeek") : t("titleMonth", { month: monthName })}
+        </span>
+        <span className="text-[13px]" style={{ color: SAND }}>{t("body", { duration })}</span>
+      </span>
+      <span
+        className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-bold"
+        style={{ background: AMBER_LIGHT, color: "#1e1b17" }}
+      >
+        <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+        {t("cta")}
+      </span>
+    </Link>
+  );
+}

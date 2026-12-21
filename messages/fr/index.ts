@@ -33,6 +33,7 @@ import metronome from "./metronome.json";
 import nav from "./nav.json";
 import nextSteps from "./nextSteps.json";
 import offline from "./offline.json";
+import periodRecap from "./periodRecap.json";
 import plans from "./plans.json";
 import play from "./play.json";
 import practice from "./practice.json";
@@ -87,6 +88,7 @@ const messages = {
   "nav": nav,
   "nextSteps": nextSteps,
   "offline": offline,
+  "periodRecap": periodRecap,
   "plans": plans,
   "play": play,
   "practice": practice,
