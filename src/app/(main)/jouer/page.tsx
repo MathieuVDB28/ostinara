@@ -1,3 +1,4 @@
+import { getMySkillMaps } from "@/lib/skill-map-server";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { getSongs } from "@/lib/actions/songs";
 import { getExercises } from "@/lib/actions/exercises";
@@ -55,6 +56,7 @@ export default async function JouerPage({
     friends,
     agenda,
     calendarToken,
+    skillMaps,
   ] = await Promise.all([
     getSongs(),
     getExercises(),
@@ -77,6 +79,7 @@ export default async function JouerPage({
     getFriends(),
     getAgenda(),
     getCalendarToken(),
+    getMySkillMaps(),
   ]);
 
   // Le morceau en cours ouvre la page : c'est la raison pour laquelle
@@ -114,6 +117,7 @@ export default async function JouerPage({
       }))}
       initialPlannedId={initialPlannedId}
       initialRoutineId={initialRoutineId}
+      skillMap={skillMaps[0] ?? null}
       planSongId={planSongId}
       agenda={agenda}
       calendarToken={calendarToken}

@@ -187,6 +187,10 @@ Francais et anglais, avec **next-intl sans routage** : pas de prefixe dans les U
 
 ## Fonctionnalites detaillees
 
+### Carte des competences
+- Calcul pur dans `src/lib/skill-map.ts` (`buildSkillMap`), lecture dans `src/lib/skill-map-server.ts` (`getMySkillMaps`, une carte par instrument joue, le principal d'abord). Score sur 100 par categorie d'exercice de l'instrument (`EXERCISE_CATEGORIES`) : moyenne de la regularite (minutes des 8 dernieres semaines, `practice_session_exercises`, 120 min = plein) et du tempo (meilleur BPM de chaque exercice entre son tempo de depart et sa cible, `user_exercises`) ; sans exercice a tempo, la regularite seule ; jamais travaillee : 0.
+- Composant `SkillMapCard` / `ProfileSkillMaps` (`src/components/progress/skill-map-card.tsx`) : barres en 12 frettes triees, categorie la plus faible et un exercice a lancer. En tete de Jouer > Exercices (instrument principal, ouvre la fiche sur place) et dans Profil > Progression. Gratuit.
+
 ### Toi contre toi
 - `getSelfVersus` (`src/lib/actions/self-versus.ts`) : le mois en cours face au mois dernier arrete au meme jour, compte par `loadRecap` (temps, sessions, jours, BPM gagnes, maitrises, plus longue serie). Composant `SelfVersus` (`src/components/progress/self-versus.tsx`) : troisieme choix du classement dans Commu > Defis (`LeaderboardView`), et bloc dans Profil > Progression. Gratuit.
 

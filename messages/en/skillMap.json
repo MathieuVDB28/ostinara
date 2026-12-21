@@ -1,0 +1,15 @@
+{
+  "title": "Skill map",
+  "instrumentTitle": "{instrument}",
+  "score": "{score} out of 100",
+  "minutes": "{minutes} min over 8 weeks",
+  "tempo": "tempo at {percent}%",
+  "notPracticed": "not practiced yet",
+  "toWork": "To work on: {category}",
+  "launch": "Start “{exercise}”",
+  "noExercise": "No {category} exercise yet: create your own.",
+  "create": "Create an exercise",
+  "empty": "Do a few exercises to see your strengths and gaps.",
+  "howTitle": "How it's calculated",
+  "rules": "For each category, half of the score comes from consistency (minutes over the last 8 weeks, 120 min counts as full), the other half from tempo (your best BPM between each exercise's starting and target tempo). Without a tempo exercise, only consistency counts."
+}

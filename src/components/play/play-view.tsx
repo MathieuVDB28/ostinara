@@ -15,6 +15,8 @@ import { TunerSheet } from "@/components/audio/tuner-sheet";
 import { SongTabPanel } from "@/components/practice/song-practice/song-tab-panel";
 import { ResumeCard } from "./resume-card";
 import { plannedProgram } from "@/lib/planned-program";
+import type { SkillMap } from "@/lib/skill-map";
+import { SkillMapCard } from "@/components/progress/skill-map-card";
 import { PlannedSessionsSection } from "./planned-sessions-section";
 import { PlanSessionModal, type PlanPreset } from "./plan-session-modal";
 import type { AgendaEvent } from "@/lib/agenda";
@@ -113,6 +115,8 @@ interface PlayViewProps {
   initialPlannedId?: string;
   /** `?routine=<id>` : la session proposee de l'accueil charge cette routine. */
   initialRoutineId?: string;
+  /** Carte des competences de l'instrument principal, en tete des exercices. */
+  skillMap?: SkillMap | null;
   /** Planifier ce morceau a l'arrivee (`/jouer?plan=<id>`). */
   planSongId?: string;
   agenda: AgendaEvent[];
@@ -172,6 +176,7 @@ export function PlayView({
   friends,
   initialPlannedId,
   initialRoutineId,
+  skillMap = null,
   planSongId,
   agenda,
   calendarToken,
@@ -650,6 +655,19 @@ export function PlayView({
                   exercise={selectedExercise}
                   currentBpm={currentBpm}
                   className="mb-4"
+                />
+              )}
+
+              {skillMap && (
+                <SkillMapCard
+                  map={skillMap}
+                  onLaunch={(exerciseId) => {
+                    const exercise = exercises.find((e) => e.id === exerciseId);
+                    if (!exercise) return;
+                    setSelectedExercise(exercise);
+                    setExerciseModalOpen(true);
+                  }}
+                  onCreate={() => setCreateExerciseModalOpen(true)}
                 />
               )}
 

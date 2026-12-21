@@ -1,0 +1,15 @@
+{
+  "title": "Carte des compétences",
+  "instrumentTitle": "{instrument}",
+  "score": "{score} sur 100",
+  "minutes": "{minutes} min ces 8 semaines",
+  "tempo": "tempo à {percent} %",
+  "notPracticed": "pas encore travaillé",
+  "toWork": "À travailler : {category}",
+  "launch": "Lancer « {exercise} »",
+  "noExercise": "Aucun exercice de {category} pour l'instant : crée le tien.",
+  "create": "Créer un exercice",
+  "empty": "Fais quelques exercices pour voir tes points forts et tes trous.",
+  "howTitle": "Comment c'est calculé",
+  "rules": "Pour chaque catégorie, la moitié du score vient de ta régularité (minutes sur les 8 dernières semaines, 120 min valent le plein), l'autre de ton tempo (ton meilleur BPM entre le tempo de départ et le tempo cible de chaque exercice). Sans exercice à tempo, seule la régularité compte."
+}

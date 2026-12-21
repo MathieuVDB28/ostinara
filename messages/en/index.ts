@@ -47,6 +47,7 @@ import search from "./search.json";
 import selfVersus from "./selfVersus.json";
 import sessionDebrief from "./sessionDebrief.json";
 import setlists from "./setlists.json";
+import skillMap from "./skillMap.json";
 import social from "./social.json";
 import staff from "./staff.json";
 import techRider from "./techRider.json";
@@ -103,6 +104,7 @@ const messages = {
   "selfVersus": selfVersus,
   "sessionDebrief": sessionDebrief,
   "setlists": setlists,
+  "skillMap": skillMap,
   "social": social,
   "staff": staff,
   "techRider": techRider,
