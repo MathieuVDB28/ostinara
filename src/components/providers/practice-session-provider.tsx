@@ -159,6 +159,19 @@ function sessionSongTimes(
   );
   const free = songTimes[""] ?? 0;
 
+  /*
+   * Une session courte, toute entiere sur un morceau : c'est bien lui qui a
+   * ete joue, meme en moins de 30 s. Sans ca, la modale s'ouvrait sans le
+   * morceau, et son tempo n'etait pas enregistre.
+   */
+  if (played.length === 0 && !hasExercises && session.songId && free < MIN_SONG_MS) {
+    return [{
+      songId: session.songId,
+      minutes: Math.max(1, Math.round(elapsedOf(session) / 60000)),
+      bpm: bpms[session.songId] ?? session.bpm ?? null,
+    }];
+  }
+
   const rows: SessionSongTime[] = played.map(([key, ms]) => ({
     songId: key,
     minutes: Math.max(1, Math.round(ms / 60000)),
