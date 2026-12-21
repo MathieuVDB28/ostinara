@@ -36,6 +36,8 @@ import { ActivityComments } from "./activity-comments";
 import { FeedBridge } from "./feed-bridge";
 import { CoverGearLine } from "@/components/covers/cover-gear-line";
 import { TierListSummary, type TierSummaryAlbum } from "@/components/albums/tier-list-summary";
+import { YearRecapCard } from "@/components/year-recap/year-recap-card";
+import type { YearRecapActivityMetadata } from "@/lib/year-recap";
 import { isTier } from "@/lib/tier-list";
 
 interface ActivityCardProps {
@@ -515,6 +517,10 @@ export function ActivityCard({ activity, currentUserId }: ActivityCardProps) {
           createdAt={activity.created_at}
           name={name}
         />
+      )}
+
+      {activity.type === "year_recap" && typeof meta.year === "number" && (
+        <YearRecapCard meta={meta as unknown as YearRecapActivityMetadata} isOwn={isOwn} />
       )}
 
       {/* Réactions et commentaires */}

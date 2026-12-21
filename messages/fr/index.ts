@@ -48,6 +48,7 @@ import staff from "./staff.json";
 import techRider from "./techRider.json";
 import tunings from "./tunings.json";
 import weeklyPlan from "./weeklyPlan.json";
+import yearRecap from "./yearRecap.json";
 
 const messages = {
   "activity": activity,
@@ -99,6 +100,7 @@ const messages = {
   "techRider": techRider,
   "tunings": tunings,
   "weeklyPlan": weeklyPlan,
+  "yearRecap": yearRecap,
 };
 
 export default messages;

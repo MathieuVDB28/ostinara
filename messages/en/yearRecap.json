@@ -1,0 +1,133 @@
+{
+  "metaTitle": "Your {year} in music",
+  "banner": {
+    "eyebrow": "New · until January 31",
+    "title": "Your year in music is ready",
+    "body": "Your hours, your records and your songs of {year}.",
+    "cta": "See my year"
+  },
+  "profileLink": {
+    "title": "Your {year} in music",
+    "body": "Look back at your year"
+  },
+  "nav": {
+    "brand": "Ostinara · {year}",
+    "close": "Close",
+    "previous": "Previous screen",
+    "next": "Next screen",
+    "screen": "Screen {number}"
+  },
+  "duration": {
+    "hoursMinutes": "{hours}h {minutes}m",
+    "hours": "{hours}h",
+    "minutes": "{minutes} min",
+    "hoursUnit": "h",
+    "minutesUnit": "min",
+    "daysShort": "{count} d"
+  },
+  "intro": {
+    "eyebrow": "Your year in music",
+    "body": "{name, select, none {Here's} other {{name}, here's}} what your year looked like, instrument in hand.",
+    "hint": "Tap the right side to continue"
+  },
+  "time": {
+    "eyebrow": "You played for",
+    "equivalence": "That's {days, plural, one {# day} other {# days}} and {hours, plural, one {# hour} other {# hours}} with your instrument in hand.",
+    "equivalenceShort": "Every minute counts, and you played them.",
+    "sessions": "{count, plural, one {session} other {sessions}}",
+    "days": "{count, plural, one {day you played} other {days you played}}"
+  },
+  "streak": {
+    "eyebrow": "Your longest streak",
+    "unit": "{count, plural, one {day} other {days}}",
+    "range": "From {from} to {to}, without letting go.",
+    "single": "On {date}. The next ones will be longer.",
+    "bestMonth": "<strong>{month}</strong>, your busiest month: {duration}."
+  },
+  "instruments": {
+    "eyebrow": "Your instruments",
+    "note": "{instrument} took the biggest share of your time."
+  },
+  "progress": {
+    "eyebrow": "You gained",
+    "unit": "BPM across all your songs",
+    "best": "Your biggest leap"
+  },
+  "mastered": {
+    "eyebrow": "Mastered this year",
+    "unit": "{count, plural, one {song} other {songs}}",
+    "more": "and {count, plural, one {# more} other {# more}}"
+  },
+  "song": {
+    "eyebrow": "Your song of the year",
+    "time": "on it",
+    "sessions": "{count, plural, one {session} other {sessions}}",
+    "record": "Record at {bpm} BPM on {date}.",
+    "toTarget": "Just {count} to go for your target tempo."
+  },
+  "badges": {
+    "eyebrow": "{count, plural, one {Badge unlocked} other {Badges unlocked}}",
+    "times": "×{count}"
+  },
+  "listening": {
+    "eyebrow": "On the listening side",
+    "unit": "{count, plural, one {album rated} other {albums rated}}",
+    "average": "average rating",
+    "topArtist": "{count, plural, other {albums by {name}, your artist of the year}}",
+    "favorite": "Your top rating"
+  },
+  "band": {
+    "eyebrow": "With {band}",
+    "eyebrowNoName": "With your band",
+    "rehearsals": "{count, plural, one {rehearsal} other {rehearsals}}",
+    "concerts": "{count, plural, one {gig} other {gigs}}",
+    "jams": "{count, plural, one {jam} other {jams}}",
+    "firstConcert": "First gig on {date}{place, select, none {} other {, {place}}}.",
+    "friendsEyebrow": "And with your friends",
+    "covers": "{count, plural, one {cover posted} other {covers posted}}",
+    "challenges": "{count, plural, one {challenge won} other {challenges won}}",
+    "friends": "{count, plural, one {new friend} other {new friends}}"
+  },
+  "end": {
+    "eyebrow": "Your {year}",
+    "played": "played",
+    "bpm": "BPM gained",
+    "mastered": "{count, plural, one {song mastered} other {songs mastered}}",
+    "streak": "longest streak",
+    "song": "Song of the year",
+    "album": "Album of the year",
+    "instrument": "Instrument",
+    "share": "Share the image",
+    "preparing": "Preparing the image…",
+    "shareFailed": "Couldn't prepare the image. Try again in a moment.",
+    "feed": "Post it to my friends' feed",
+    "feedFailed": "Couldn't update the feed.",
+    "restart": "Watch again from the start",
+    "nextGoal": "Set my first goal for {year}",
+    "songLine": "Song of the year: <strong>{title}</strong>",
+    "albumLine": "Album of the year: <strong>{title}</strong>",
+    "sessions": "{count, plural, one {session} other {sessions}}",
+    "days": "{count, plural, one {day played} other {days played}}"
+  },
+  "short": {
+    "eyebrow": "Your year, in short",
+    "title": "You got started. That's the hardest part.",
+    "sessions": "{count, plural, one {session} other {sessions}}",
+    "minutes": "{count, plural, one {minute} other {minutes}}",
+    "songs": "{count, plural, one {song added} other {songs added}}",
+    "firstSong": "Your first song: <strong>{title}</strong>.",
+    "nextEyebrow": "And in {year}?",
+    "nextBody": "Ten minutes, three times a week. A year from now, your recap will fill ten screens.",
+    "plan": "Plan my first week"
+  },
+  "image": {
+    "eyebrow": "My year in music",
+    "fileName": "ostinara-{year}.png"
+  },
+  "card": {
+    "played": "played",
+    "bpm": "BPM gained",
+    "mastered": "mastered",
+    "song": "Song of the year: {title}"
+  }
+}

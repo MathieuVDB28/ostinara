@@ -12,6 +12,7 @@ import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { JAM_SESSION_TTL_MS } from "@/lib/jam-session";
 import { LIVE_SESSION_TTL_MS } from "@/lib/live-session";
 import { isGoalDone, type MeasureInput } from "@/lib/weekly-plan-measure";
+import { sendYearRecapPushes } from "@/lib/notifications/year-recap";
 import type { PracticeSession, Song, WeeklyGoal } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -98,6 +99,16 @@ export async function GET(request: NextRequest) {
     .delete()
     .lt("day", usageCutoff);
   if (usageError) console.error("[practice-reminders] audio usage:", usageError);
+
+  // Le bilan de l'annee, le jour ou il s'ouvre : un push, une seule fois.
+  // Une erreur ne bloque pas les rappels du jour.
+  let recapSent = 0;
+  try {
+    recapSent = await sendYearRecapPushes(supabaseAdmin, now);
+  } catch (recapError) {
+    console.error("[practice-reminders] year recap:", recapError);
+  }
+  if (recapSent > 0) console.log(`[practice-reminders] year recap: ${recapSent} sent`);
 
   const today = parisDate(now);
   const weekday = parisWeekday(now);

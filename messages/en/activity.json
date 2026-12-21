@@ -20,7 +20,8 @@
     "session_completed": "played a session",
     "gear_wishlisted": "has their eye on new gear",
     "rehearsal_logged": "rehearsed with the band",
-    "artist_ranked": "ranked an artist's albums"
+    "artist_ranked": "ranked an artist's albums",
+    "year_recap": "shared their year in music"
   },
   "typesSelf": {
     "song_added": "added a new song",
@@ -43,7 +44,8 @@
     "session_completed": "played a session",
     "gear_wishlisted": "have your eye on new gear",
     "rehearsal_logged": "rehearsed with the band",
-    "artist_ranked": "ranked an artist's albums"
+    "artist_ranked": "ranked an artist's albums",
+    "year_recap": "shared your year in music"
   },
   "you": "You",
   "myProfile": "My profile",

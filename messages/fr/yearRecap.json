@@ -1,0 +1,133 @@
+{
+  "metaTitle": "Ton année {year} en musique",
+  "banner": {
+    "eyebrow": "Nouveau · jusqu'au 31 janvier",
+    "title": "Ton année en musique est prête",
+    "body": "Tes heures, tes records et tes morceaux de {year}.",
+    "cta": "Voir mon bilan"
+  },
+  "profileLink": {
+    "title": "Ton année {year} en musique",
+    "body": "Revoir ton bilan"
+  },
+  "nav": {
+    "brand": "Ostinara · {year}",
+    "close": "Fermer",
+    "previous": "Écran précédent",
+    "next": "Écran suivant",
+    "screen": "Écran {number}"
+  },
+  "duration": {
+    "hoursMinutes": "{hours} h {minutes}",
+    "hours": "{hours} h",
+    "minutes": "{minutes} min",
+    "hoursUnit": "h",
+    "minutesUnit": "min",
+    "daysShort": "{count} j"
+  },
+  "intro": {
+    "eyebrow": "Ton année en musique",
+    "body": "{name, select, none {Voilà} other {{name}, voilà}} ce que ton année a donné, instrument en main.",
+    "hint": "Touche à droite pour avancer"
+  },
+  "time": {
+    "eyebrow": "Tu as joué",
+    "equivalence": "Soit {days, plural, one {# jour} other {# jours}} et {hours, plural, one {# heure} other {# heures}}, instrument en main.",
+    "equivalenceShort": "Chaque minute compte, et tu les as jouées.",
+    "sessions": "{count, plural, one {session} other {sessions}}",
+    "days": "{count, plural, one {jour où tu as joué} other {jours où tu as joué}}"
+  },
+  "streak": {
+    "eyebrow": "Ta plus longue série",
+    "unit": "{count, plural, one {jour} other {jours}}",
+    "range": "Du {from} au {to}, sans lâcher.",
+    "single": "Le {date}. Les prochaines seront plus longues.",
+    "bestMonth": "<strong>{month}</strong>, ton mois le plus joué : {duration}."
+  },
+  "instruments": {
+    "eyebrow": "Tes instruments",
+    "note": "{instrument} a pris la plus grosse part de ton temps."
+  },
+  "progress": {
+    "eyebrow": "Tu as gagné",
+    "unit": "BPM, tous morceaux confondus",
+    "best": "Ta plus belle progression"
+  },
+  "mastered": {
+    "eyebrow": "Maîtrisés cette année",
+    "unit": "{count, plural, one {morceau} other {morceaux}}",
+    "more": "et {count, plural, one {# autre} other {# autres}}"
+  },
+  "song": {
+    "eyebrow": "Ton morceau de l'année",
+    "time": "dessus",
+    "sessions": "{count, plural, one {session} other {sessions}}",
+    "record": "Record à {bpm} BPM, le {date}.",
+    "toTarget": "Plus que {count} pour le tempo visé."
+  },
+  "badges": {
+    "eyebrow": "{count, plural, one {Badge débloqué} other {Badges débloqués}}",
+    "times": "×{count}"
+  },
+  "listening": {
+    "eyebrow": "Côté écoute",
+    "unit": "{count, plural, one {album noté} other {albums notés}}",
+    "average": "note moyenne",
+    "topArtist": "{count, plural, other {albums de {name}, ton artiste de l'année}}",
+    "favorite": "Ta meilleure note"
+  },
+  "band": {
+    "eyebrow": "Avec {band}",
+    "eyebrowNoName": "Avec ton groupe",
+    "rehearsals": "{count, plural, one {répète} other {répètes}}",
+    "concerts": "{count, plural, one {concert} other {concerts}}",
+    "jams": "{count, plural, one {jam} other {jams}}",
+    "firstConcert": "Premier concert le {date}{place, select, none {} other {, {place}}}.",
+    "friendsEyebrow": "Et avec tes amis",
+    "covers": "{count, plural, one {cover postée} other {covers postées}}",
+    "challenges": "{count, plural, one {défi gagné} other {défis gagnés}}",
+    "friends": "{count, plural, one {nouvel ami} other {nouveaux amis}}"
+  },
+  "end": {
+    "eyebrow": "Ton année {year}",
+    "played": "jouées",
+    "bpm": "BPM gagnés",
+    "mastered": "{count, plural, one {morceau maîtrisé} other {morceaux maîtrisés}}",
+    "streak": "plus longue série",
+    "song": "Morceau de l'année",
+    "album": "Album de l'année",
+    "instrument": "Instrument",
+    "share": "Partager l'image",
+    "preparing": "Préparation de l'image…",
+    "shareFailed": "Impossible de préparer l'image. Réessaie dans un instant.",
+    "feed": "Publier dans le feed de mes amis",
+    "feedFailed": "Impossible de mettre à jour le feed.",
+    "restart": "Revoir depuis le début",
+    "nextGoal": "Fixer mon premier objectif de {year}",
+    "songLine": "Morceau de l'année : <strong>{title}</strong>",
+    "albumLine": "Album de l'année : <strong>{title}</strong>",
+    "sessions": "{count, plural, one {session} other {sessions}}",
+    "days": "{count, plural, one {jour joué} other {jours joués}}"
+  },
+  "short": {
+    "eyebrow": "Ton année, en bref",
+    "title": "Tu as commencé. C'est le plus dur.",
+    "sessions": "{count, plural, one {session} other {sessions}}",
+    "minutes": "{count, plural, one {minute} other {minutes}}",
+    "songs": "{count, plural, one {morceau ajouté} other {morceaux ajoutés}}",
+    "firstSong": "Ton premier morceau : <strong>{title}</strong>.",
+    "nextEyebrow": "Et en {year} ?",
+    "nextBody": "Dix minutes, trois fois par semaine. Dans un an, ton bilan prendra dix écrans.",
+    "plan": "Planifier ma première semaine"
+  },
+  "image": {
+    "eyebrow": "Mon année en musique",
+    "fileName": "ostinara-{year}.png"
+  },
+  "card": {
+    "played": "jouées",
+    "bpm": "BPM gagnés",
+    "mastered": "maîtrisés",
+    "song": "Morceau de l'année : {title}"
+  }
+}

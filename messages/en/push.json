@@ -316,5 +316,9 @@
   },
   "jamMessage": {
     "title": "Jam · {band}"
+  },
+  "yearRecap": {
+    "title": "Your {year} in music is ready",
+    "body": "Your hours, your records, your songs. Come see what your year looked like."
   }
 }

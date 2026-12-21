@@ -20,7 +20,8 @@
     "session_completed": "a joué une session",
     "gear_wishlisted": "rêve d'un nouveau matos",
     "rehearsal_logged": "a répété en groupe",
-    "artist_ranked": "a classé les albums d'un artiste"
+    "artist_ranked": "a classé les albums d'un artiste",
+    "year_recap": "a partagé son année en musique"
   },
   "typesSelf": {
     "song_added": "a ajouté un nouveau morceau",
@@ -43,7 +44,8 @@
     "session_completed": "a joué une session",
     "gear_wishlisted": "rêve d'un nouveau matos",
     "rehearsal_logged": "a répété en groupe",
-    "artist_ranked": "a classé les albums d'un artiste"
+    "artist_ranked": "a classé les albums d'un artiste",
+    "year_recap": "a partagé son année en musique"
   },
   "you": "Toi",
   "myProfile": "Mon profil",

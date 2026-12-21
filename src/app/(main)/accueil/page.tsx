@@ -15,6 +15,7 @@ import { getPendingBandInvitations } from "@/lib/actions/bands";
 import { getPendingRehearsalConfirmations } from "@/lib/actions/rehearsal-logs";
 import { getUpcomingAgenda } from "@/lib/actions/agenda";
 import { syncBadges } from "@/lib/badges/sync";
+import { getYearRecapAccess } from "@/lib/actions/year-recap";
 import { getTranslations } from "next-intl/server";
 import { HomeView } from "@/components/home/home-view";
 
@@ -64,6 +65,8 @@ export default async function AccueilPage() {
     bandInvitations,
     rehearsalConfirmations,
     upcoming,
+    ,
+    recapAccess,
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -88,6 +91,7 @@ export default async function AccueilPage() {
     // part — un ami qui accepte, un defi gagne a l'echeance — pour que le
     // toast l'annonce.
     syncBadges({ revalidate: false }),
+    getYearRecapAccess(),
   ]);
 
   /*
@@ -138,6 +142,7 @@ export default async function AccueilPage() {
         nextRehearsalId: rehearsalConfirmations[0]?.rehearsal_id ?? null,
       }}
       upcoming={upcoming}
+      yearRecap={recapAccess?.showBanner ? recapAccess.year : null}
       recentSongs={recentSongs}
       recentAlbums={recentAlbums}
       weeklyAlbums={weeklyAlbums?.albums.slice(0, WEEKLY_ALBUMS) ?? []}

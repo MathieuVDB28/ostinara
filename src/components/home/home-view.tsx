@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { YearRecapBanner } from "@/components/year-recap/year-recap-banner";
 import { useIntlLocale } from "@/i18n/intl-locale";
 import type { CommonT } from "@/i18n/types";
 import { ArrowRight, ChevronRight, Music, Play, Search, Star, Trophy, UserPlus, Users } from "lucide-react";
@@ -48,6 +49,8 @@ interface HomeViewProps {
   weeklyAlbums: WeeklyAlbum[];
   friendActivities: ActivityWithDetails[];
   friendCovers: CoverFeedItem[];
+  /** L'annee dont le bilan attend d'etre ouvert, sinon null. */
+  yearRecap: number | null;
 }
 
 /**
@@ -71,6 +74,7 @@ export function HomeView({
   weeklyAlbums,
   friendActivities,
   friendCovers,
+  yearRecap,
 }: HomeViewProps) {
   const t = useTranslations("home");
   const tc = useTranslations("common");
@@ -109,6 +113,7 @@ export function HomeView({
 
       <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-8">
+          {yearRecap !== null && <YearRecapBanner year={yearRecap} />}
           <WeekStats stats={practiceStats} plan={weeklyPlan} />
           <ResumeBlock resume={resume} />
           <UpcomingBlock events={upcoming} />
