@@ -1,0 +1,24 @@
+{
+  "title": "Toi contre toi",
+  "tab": "Toi contre toi",
+  "lead": "{month} face à {previous}, arrêtés au même jour (le {day}).",
+  "thisMonth": "Ce mois-ci",
+  "lastMonth": "Mois dernier",
+  "rows": {
+    "minutes": "Temps joué",
+    "sessions": "Sessions",
+    "days": "Jours joués",
+    "bpm": "BPM gagnés",
+    "mastered": "Morceaux maîtrisés",
+    "streak": "Plus longue série"
+  },
+  "minutesValue": "{minutes} min",
+  "hoursValue": "{hours} h {minutes}",
+  "daysValue": "{count} j",
+  "better": "mieux",
+  "worse": "moins bien",
+  "equal": "pareil",
+  "summary": "{count, plural, =0 {Le mois dernier mène pour l'instant. Il reste du temps pour le rattraper.} one {Tu fais mieux sur # chiffre sur 6.} other {Tu fais mieux sur # chiffres sur 6.}}",
+  "summaryAll": "Tu fais mieux sur tout. Le toi du mois dernier n'a rien vu venir.",
+  "empty": "Pas encore de session ce mois-ci. Le toi du mois dernier t'attend."
+}

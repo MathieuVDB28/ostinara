@@ -11,6 +11,7 @@ import type {
 import { ChallengeCard } from "./challenge-card";
 import { ChallengeInvitationCard } from "./challenge-invitation-card";
 import { CreateChallengeModal } from "./create-challenge-modal";
+import type { SelfVersus as SelfVersusData } from "@/lib/actions/self-versus";
 import { LeaderboardView } from "./leaderboard-view";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Plus } from "lucide-react";
@@ -18,6 +19,8 @@ import { Plus } from "lucide-react";
 interface ChallengesViewProps {
   initialChallenges: ChallengeWithDetails[];
   initialLeaderboard: LeaderboardEntry[];
+  /** « Toi contre toi » : ce mois-ci contre le mois dernier. */
+  selfVersus: SelfVersusData | null;
   pendingCount: number;
   friends: Friend[];
   songs: Song[];
@@ -28,6 +31,7 @@ type Tab = "challenges" | "invitations" | "leaderboard";
 export function ChallengesView({
   initialChallenges,
   initialLeaderboard,
+  selfVersus,
   pendingCount,
   friends,
   songs,
@@ -255,7 +259,7 @@ export function ChallengesView({
       )}
 
       {activeTab === "leaderboard" && (
-        <LeaderboardView initialLeaderboard={initialLeaderboard} />
+        <LeaderboardView initialLeaderboard={initialLeaderboard} selfVersus={selfVersus} />
       )}
 
       {/* Modal création */}

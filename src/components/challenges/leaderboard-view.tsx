@@ -6,15 +6,20 @@ import { useTranslations } from "next-intl";
 import type { LeaderboardEntry, LeaderboardPeriod } from "@/types";
 import { getLeaderboard } from "@/lib/actions/challenges";
 import { Icon } from "@/components/ui/icon";
+import { SelfVersus } from "@/components/progress/self-versus";
+import type { SelfVersus as SelfVersusData } from "@/lib/actions/self-versus";
 
 interface LeaderboardViewProps {
   initialLeaderboard: LeaderboardEntry[];
+  /** « Toi contre toi », en troisieme choix a cote de la semaine et du mois. */
+  selfVersus?: SelfVersusData | null;
 }
 
-export function LeaderboardView({ initialLeaderboard }: LeaderboardViewProps) {
+export function LeaderboardView({ initialLeaderboard, selfVersus = null }: LeaderboardViewProps) {
   const t = useTranslations("challenges.leaderboard");
   const tc = useTranslations("challenges.card");
-  const [period, setPeriod] = useState<LeaderboardPeriod>("week");
+  const ts = useTranslations("selfVersus");
+  const [period, setPeriod] = useState<LeaderboardPeriod | "self">("week");
   const [leaderboard, setLeaderboard] = useState(initialLeaderboard);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -69,10 +74,24 @@ export function LeaderboardView({ initialLeaderboard }: LeaderboardViewProps) {
         >
           {t("month")}
         </button>
+        {selfVersus && (
+          <button
+            onClick={() => setPeriod("self")}
+            className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+              period === "self"
+                ? "bg-primary text-primary-foreground"
+                : "bg-card border border-border text-muted-foreground hover:bg-muted/80"
+            }`}
+          >
+            {ts("tab")}
+          </button>
+        )}
       </div>
 
+      {period === "self" && selfVersus && <SelfVersus data={selfVersus} showTitle={false} />}
+
       {/* Leaderboard */}
-      {isLoading ? (
+      {period === "self" ? null : isLoading ? (
         <div className="flex items-center justify-center py-12">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
         </div>

@@ -1,0 +1,24 @@
+{
+  "title": "You vs you",
+  "tab": "You vs you",
+  "lead": "{month} against {previous}, both stopped at the same day (the {day}).",
+  "thisMonth": "This month",
+  "lastMonth": "Last month",
+  "rows": {
+    "minutes": "Time played",
+    "sessions": "Sessions",
+    "days": "Days played",
+    "bpm": "BPM gained",
+    "mastered": "Songs mastered",
+    "streak": "Longest streak"
+  },
+  "minutesValue": "{minutes} min",
+  "hoursValue": "{hours}h {minutes}m",
+  "daysValue": "{count} d",
+  "better": "better",
+  "worse": "behind",
+  "equal": "even",
+  "summary": "{count, plural, =0 {Last month is ahead for now. There's still time to catch up.} one {You're ahead on # figure out of 6.} other {You're ahead on # figures out of 6.}}",
+  "summaryAll": "You're ahead on everything. Last month's you never saw it coming.",
+  "empty": "No session yet this month. Last month's you is waiting."
+}

@@ -187,6 +187,9 @@ Francais et anglais, avec **next-intl sans routage** : pas de prefixe dans les U
 
 ## Fonctionnalites detaillees
 
+### Toi contre toi
+- `getSelfVersus` (`src/lib/actions/self-versus.ts`) : le mois en cours face au mois dernier arrete au meme jour, compte par `loadRecap` (temps, sessions, jours, BPM gagnes, maitrises, plus longue serie). Composant `SelfVersus` (`src/components/progress/self-versus.tsx`) : troisieme choix du classement dans Commu > Defis (`LeaderboardView`), et bloc dans Profil > Progression. Gratuit.
+
 ### Niveau par instrument
 - Calcul pur dans `src/lib/level.ts` (`computeLevelPoints`, `levelFromPoints`), lecture sous RLS dans `src/lib/level-server.ts` (`getMyLevels`, `getSessionLevelGain`, cache par requete). Rien n'est stocke, tout l'historique compte.
 - Bareme (`LEVEL_RULES`) : 1 pt par minute (180 au plus par jour et par instrument), 5 pts par BPM gagne sur un record (20 BPM au plus par record, le premier tempo d'un morceau ne compte pas), 100 pts par morceau maitrise (une fois par instrument, activites `song_mastered`), 50 pts par semaine bouclee (objectif « minutes » du plan, porte a l'instrument principal). Du niveau n a n + 1 : 200 + 100 × n pts.
