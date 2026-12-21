@@ -187,6 +187,10 @@ Francais et anglais, avec **next-intl sans routage** : pas de prefixe dans les U
 
 ## Fonctionnalites detaillees
 
+### Accueil « Ou j'en suis » (`/accueil`)
+- En tete (sous l'encart du bilan de l'annee) : `ProgressBlocks` (`src/components/home/progress-blocks.tsx`), donnees de `getHomeProgress` (`src/lib/home-progress.ts`, a partir des morceaux, stats, plan, routines et badges deja lus par la page) : semaine jour par jour (objectif « minutes » du plan s'il existe) et serie, mois (BPM gagnes via `computeBpmGains`, maitrises, temps contre le mois dernier a la meme date), « Presque la » (morceau non maitrise le plus proche de son tempo, 12 frettes, projection de l'objectif date), prochain badge (`closestBadge`), session proposee.
+- Session proposee : la routine la plus recemment modifiee (`/jouer?routine=<id>`), sinon un objectif de la semaine sur un morceau, sinon le morceau le plus proche de son tempo (+2 ou +4 BPM), sinon celui de la derniere session (`/jouer?song=<id>`). Remplace l'ancien bloc « Reprendre ». Viennent ensuite les invitations en attente, puis « A venir ».
+
 ### Dashboard (`/dashboard`)
 - Salutation avec avatar
 - Compteurs : morceaux en cours, maitrises, covers, reviews albums

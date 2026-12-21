@@ -111,6 +111,8 @@ interface PlayViewProps {
   friends: { id: string; name: string }[];
   /** Session planifiee a charger a l'arrivee (`/jouer?planned=<id>`, les rappels). */
   initialPlannedId?: string;
+  /** `?routine=<id>` : la session proposee de l'accueil charge cette routine. */
+  initialRoutineId?: string;
   /** Planifier ce morceau a l'arrivee (`/jouer?plan=<id>`). */
   planSongId?: string;
   agenda: AgendaEvent[];
@@ -169,6 +171,7 @@ export function PlayView({
   plannedSessions,
   friends,
   initialPlannedId,
+  initialRoutineId,
   planSongId,
   agenda,
   calendarToken,
@@ -187,9 +190,11 @@ export function PlayView({
   // Le rappel « c'est l'heure » : la session planifiee, deja chargee.
   const initialPlanned =
     plannedSessions.find((s) => s.id === initialPlannedId && s.me.rsvp === "accepted" && s.me.state === "planned") ?? null;
-  const [initialProgram] = useState(() =>
-    initialPlanned ? plannedProgram(initialPlanned, { songs, exercises, routines, setlists }) : null
-  );
+  const [initialProgram] = useState(() => {
+    if (initialPlanned) return plannedProgram(initialPlanned, { songs, exercises, routines, setlists });
+    const routine = routines.find((r) => r.id === initialRoutineId);
+    return routine ? { routine, missing: 0 } : null;
+  });
 
   const [activeTab, setActiveTab] = useState<PlayTab>(() => {
     if (initialProgram?.routine.items.length) return "file";

@@ -27,9 +27,9 @@ export async function generateMetadata() {
 export default async function JouerPage({
   searchParams,
 }: {
-  searchParams: Promise<{ exercise?: string; song?: string; planned?: string; plan?: string; vue?: string }>;
+  searchParams: Promise<{ exercise?: string; song?: string; planned?: string; plan?: string; vue?: string; routine?: string }>;
 }) {
-  const { exercise: initialExerciseId, song: initialSongId, planned: initialPlannedId, plan: planSongId, vue } = await searchParams;
+  const { exercise: initialExerciseId, song: initialSongId, planned: initialPlannedId, plan: planSongId, vue, routine: initialRoutineId } = await searchParams;
   const user = await getAuthenticatedUser();
 
   if (!user) {
@@ -113,6 +113,7 @@ export default async function JouerPage({
         name: profile.display_name || profile.username,
       }))}
       initialPlannedId={initialPlannedId}
+      initialRoutineId={initialRoutineId}
       planSongId={planSongId}
       agenda={agenda}
       calendarToken={calendarToken}

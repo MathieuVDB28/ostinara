@@ -2,13 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { YearRecapBanner } from "@/components/year-recap/year-recap-banner";
+import { ProgressBlocks } from "./progress-blocks";
+import type { HomeProgress } from "@/lib/home-progress";
 import { useIntlLocale } from "@/i18n/intl-locale";
-import type { CommonT } from "@/i18n/types";
 import { ArrowRight, ChevronRight, Music, Play, Search, Star, Trophy, UserPlus, Users } from "lucide-react";
 import { Cover } from "@/components/ui/cover";
-import { Frets } from "@/components/ui/frets";
-import { songTempoProgress } from "@/lib/song-progress";
-import { calendarDaysAgo } from "@/lib/streak";
 import { profileHref } from "@/lib/navigation";
 import { activityMessage, formatActivityDate } from "@/lib/activity-messages";
 import type { AgendaEvent } from "@/lib/agenda";
@@ -17,23 +15,16 @@ import type {
   ActivityWithDetails,
   AlbumReview,
   CoverFeedItem,
-  PracticeSessionWithSong,
   PracticeStats,
   Song,
   WeeklyAlbum,
-  WeeklyPlan,
 } from "@/types";
 
 interface HomeViewProps {
   displayName: string | null;
   practiceStats: PracticeStats;
-  weeklyPlan: WeeklyPlan | null;
-  resume: {
-    song: Song;
-    bestBpm: number | null;
-    /** La derniere session, quand elle portait sur ce morceau. */
-    lastSession: PracticeSessionWithSong | null;
-  } | null;
+  /** « Ou j'en suis » : semaine, mois, morceau proche du but, badge, session proposee. */
+  progress: HomeProgress;
   pending: {
     friends: number;
     challenges: number;
@@ -65,8 +56,7 @@ interface HomeViewProps {
 export function HomeView({
   displayName,
   practiceStats,
-  weeklyPlan,
-  resume,
+  progress,
   pending,
   upcoming,
   recentSongs,
@@ -114,10 +104,10 @@ export function HomeView({
       <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-8">
           {yearRecap !== null && <YearRecapBanner year={yearRecap} />}
-          <WeekStats stats={practiceStats} plan={weeklyPlan} />
-          <ResumeBlock resume={resume} />
-          <UpcomingBlock events={upcoming} />
+          <ProgressBlocks progress={progress} streak={practiceStats.currentStreak} />
+          {!progress.suggestion && <NoSongYet />}
           <PendingBlock pending={pending} />
+          <UpcomingBlock events={upcoming} />
           <RecentSongsShelf songs={recentSongs} />
           <RecentAlbumsShelf albums={recentAlbums} />
         </div>
@@ -211,132 +201,13 @@ function Avatar({ url, name, size = 32 }: { url?: string | null; name: string; s
 // Toi — style Atelier
 // ---------------------------------------------------------------------------
 
-function WeekStats({ stats, plan }: { stats: PracticeStats; plan: WeeklyPlan | null }) {
+/** Rien a proposer : pas encore de morceau en cours. */
+function NoSongYet() {
   const t = useTranslations("home");
   return (
-    <section aria-labelledby="home-week">
-      <BlockHeading id="home-week" title={t("week")} href="/jouer" linkLabel={t("logbook")} />
-      <dl className="grid grid-cols-4 gap-3">
-        <Stat
-          label={t("statMinutes")}
-          value={stats.minutesThisWeek}
-        />
-        <Stat label={t("statSessions", { count: stats.sessionsThisWeek })} value={stats.sessionsThisWeek} />
-        <Stat
-          label={t("statStreak", { record: stats.longestStreak })}
-          value={
-            <>
-              {stats.currentStreak}
-              <small className="text-[0.55em] text-muted-foreground">{t("dayShort")}</small>
-            </>
-          }
-        />
-        <Stat
-          label={t("statGoals")}
-          value={
-            plan && plan.goals.length > 0 ? (
-              <>
-                {plan.completedCount}
-                <small className="text-[0.55em] text-muted-foreground">/{plan.goals.length}</small>
-              </>
-            ) : (
-              <span className="text-muted-foreground">–</span>
-            )
-          }
-        />
-      </dl>
-    </section>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="flex min-w-0 flex-col-reverse gap-1">
-      <dt className="truncate font-mono text-[9.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-        {label}
-      </dt>
-      <dd className="tabular font-display text-[32px] font-bold leading-none">{value}</dd>
-    </div>
-  );
-}
-
-function formatWhen(practicedAt: string, t: CommonT, intlLocale: string): string {
-  const then = new Date(practicedAt);
-  const days = calendarDaysAgo(then);
-  if (days <= 0) return t("relative.today");
-  if (days === 1) return t("relative.yesterday");
-  if (days < 7) return t("relative.daysAgo", { count: days });
-  return t("relative.onDate", { date: then.toLocaleDateString(intlLocale, { day: "numeric", month: "long" }) });
-}
-
-/**
- * Le seul bouton ambre de la page : reprendre. Il ouvre le morceau dans
- * Jouer, ou le metronome se cale sur son tempo.
- */
-function ResumeBlock({ resume }: { resume: HomeViewProps["resume"] }) {
-  const t = useTranslations("home");
-  const tc = useTranslations("common");
-  const intlLocale = useIntlLocale();
-  if (!resume) {
-    return (
-      <section aria-labelledby="home-resume">
-        <BlockHeading id="home-resume" title={t("resume")} />
-        <EmptyLine href="/biblio" action={t("chooseSong")}>
-          {t("noSongInProgress")}
-        </EmptyLine>
-      </section>
-    );
-  }
-
-  const { song, bestBpm, lastSession } = resume;
-  const tempo = songTempoProgress(song, bestBpm);
-  const percent = tempo ? tempo.percent : song.progress_percent;
-
-  const recap = lastSession
-    ? [
-        t("lastSession", { when: formatWhen(lastSession.practiced_at, tc, intlLocale) }),
-        lastSession.bpm_achieved ? `${lastSession.bpm_achieved} BPM` : null,
-      ]
-        .filter(Boolean)
-        .join(" · ")
-    : t("inProgress");
-
-  return (
-    <section aria-labelledby="home-resume">
-      <BlockHeading id="home-resume" title={t("resume")} />
-      <div className="grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1">
-        <Cover src={song.cover_url} className="row-span-2 h-14 w-14 rounded-[4px]" priority />
-        <p id="home-resume-title" className="min-w-0 truncate text-[15px] font-bold">
-          {song.title}
-          {song.artist && <span className="font-medium text-muted-foreground"> · {song.artist}</span>}
-        </p>
-        <span className="row-span-2 grid justify-items-end gap-1">
-          <span className="tabular font-display text-xl font-bold leading-none">
-            {tempo ? (
-              <>
-                {tempo.achieved}
-                <span className="text-sm text-muted-foreground">/{tempo.target}</span>
-              </>
-            ) : (
-              <>
-                {percent}
-                <span className="text-sm text-muted-foreground"> %</span>
-              </>
-            )}
-          </span>
-          <Frets value={percent} label={tempo ? t("bpmOf", { achieved: tempo.achieved, target: tempo.target }) : `${percent} %`} />
-        </span>
-        <p className="tabular min-w-0 truncate text-[13px] text-muted-foreground">{recap}</p>
-      </div>
-
-      <Link
-        href={`/jouer?song=${song.id}`}
-        className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-bold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-      >
-        <Play className="h-4 w-4 fill-current" strokeWidth={0} aria-hidden="true" />
-        {t("playThisSong")}
-      </Link>
-    </section>
+    <EmptyLine href="/biblio" action={t("chooseSong")}>
+      {t("noSongInProgress")}
+    </EmptyLine>
   );
 }
 

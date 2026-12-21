@@ -1,10 +1,12 @@
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import { getSongs } from "@/lib/actions/songs";
 import {
+  getAllSongPracticeStats,
   getLastPracticeSession,
   getPracticeStats,
-  getSongPracticeStats,
 } from "@/lib/actions/practice";
+import { getRoutines } from "@/lib/actions/routines";
+import { getHomeProgress } from "@/lib/home-progress";
 import { getWeeklyPlan } from "@/lib/actions/weekly-plan";
 import { getUserAlbumReviews, getWeeklyAlbums } from "@/lib/actions/albums";
 import { getFeedActivities } from "@/lib/actions/activities";
@@ -65,8 +67,10 @@ export default async function AccueilPage() {
     bandInvitations,
     rehearsalConfirmations,
     upcoming,
-    ,
+    badges,
     recapAccess,
+    songStats,
+    routines,
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -92,22 +96,21 @@ export default async function AccueilPage() {
     // toast l'annonce.
     syncBadges({ revalidate: false }),
     getYearRecapAccess(),
+    getAllSongPracticeStats(),
+    getRoutines(),
   ]);
 
-  /*
-   * Le morceau a reprendre : celui de la derniere session tant qu'il
-   * n'est pas maitrise, a defaut le premier « en cours ». La fiche de
-   * Jouer fait le meme choix.
-   */
-  const lastSong = lastSession?.song
-    ? songs.find((song) => song.id === lastSession.song!.id) ?? null
-    : null;
-  const resumeSong =
-    (lastSong && lastSong.status !== "mastered" ? lastSong : null) ??
-    songs.find((song) => song.status === "learning") ??
-    null;
-
-  const resumeStats = resumeSong ? await getSongPracticeStats(resumeSong.id) : null;
+  // « Ou j'en suis » : la semaine, le mois, le morceau proche du but, la
+  // session proposee (lib/home-progress.ts).
+  const progress = await getHomeProgress({
+    songs,
+    songStats,
+    weeklyPlan,
+    routines,
+    badges,
+    averageSessionMinutes: practiceStats.averageSessionLength,
+    lastSongId: lastSession?.song?.id ?? null,
+  });
 
   const recentSongs = [...songs]
     .sort((a, b) => b.created_at.localeCompare(a.created_at))
@@ -124,16 +127,7 @@ export default async function AccueilPage() {
     <HomeView
       displayName={profile?.display_name || profile?.username || null}
       practiceStats={practiceStats}
-      weeklyPlan={weeklyPlan}
-      resume={
-        resumeSong
-          ? {
-              song: resumeSong,
-              bestBpm: resumeStats?.bestBpm ?? null,
-              lastSession: lastSession?.song?.id === resumeSong.id ? lastSession : null,
-            }
-          : null
-      }
+      progress={progress}
       pending={{
         friends: pendingFriends,
         challenges: pendingChallenges,

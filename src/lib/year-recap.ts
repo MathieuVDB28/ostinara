@@ -232,6 +232,38 @@ function songTarget(song: RecapSongRow): number | null {
   return null;
 }
 
+/**
+ * Les BPM gagnes sur une periode : pour chaque morceau et instrument, le
+ * meilleur tempo de la periode contre le meilleur d'avant (a defaut, le
+ * premier de la periode). Sert au bilan de l'annee et a l'accueil (le mois).
+ */
+export function computeBpmGains(
+  sessions: Pick<RecapSessionRow, "song_id" | "bpm_achieved" | "instrument" | "practiced_at">[],
+  bestBefore: Map<string, number>,
+  primaryInstrument: Instrument
+): { total: number; best: { songId: string; instrument: Instrument; from: number; to: number } | null } {
+  const byPart = new Map<string, typeof sessions>();
+  for (const s of sessions) {
+    if (!s.song_id || !s.bpm_achieved) continue;
+    const key = `${s.song_id}:${s.instrument ?? primaryInstrument}`;
+    byPart.set(key, [...(byPart.get(key) ?? []), s]);
+  }
+  let total = 0;
+  let best: { songId: string; instrument: Instrument; from: number; to: number } | null = null;
+  for (const [key, rows] of byPart) {
+    const ordered = [...rows].sort((a, b) => a.practiced_at.localeCompare(b.practiced_at));
+    const top = Math.max(...ordered.map((r) => r.bpm_achieved!));
+    const from = bestBefore.get(key) ?? ordered[0].bpm_achieved!;
+    const gain = top - from;
+    if (gain <= 0) continue;
+    total += gain;
+    if (!best || gain > best.to - best.from) {
+      best = { songId: ordered[0].song_id!, instrument: ordered[0].instrument ?? primaryInstrument, from, to: top };
+    }
+  }
+  return { total, best };
+}
+
 export function buildYearRecap(input: RecapInput): YearRecap {
   const { sessions, songs, primaryInstrument } = input;
   const instrumentOf = (s: RecapSessionRow) => s.instrument ?? primaryInstrument;
@@ -254,27 +286,13 @@ export function buildYearRecap(input: RecapInput): YearRecap {
     .filter((i) => i.minutes > 0)
     .sort((a, b) => b.minutes - a.minutes);
 
-  // Progression au tempo : par morceau et instrument, le meilleur tempo de
-  // l'annee contre le meilleur d'avant (a defaut, le premier de l'annee).
-  const byPart = new Map<string, RecapSessionRow[]>();
-  for (const s of sessions) {
-    if (!s.song_id || !s.bpm_achieved) continue;
-    const key = `${s.song_id}:${instrumentOf(s)}`;
-    byPart.set(key, [...(byPart.get(key) ?? []), s]);
-  }
-  let bpmGained = 0;
+  // Progression au tempo : par morceau et instrument (computeBpmGains).
+  const gains = computeBpmGains(sessions, input.bestBefore, primaryInstrument);
+  const bpmGained = gains.total;
   let best: YearRecap["progress"]["best"] = null;
-  for (const [key, rows] of byPart) {
-    const ordered = [...rows].sort((a, b) => a.practiced_at.localeCompare(b.practiced_at));
-    const top = Math.max(...ordered.map((r) => r.bpm_achieved!));
-    const from = input.bestBefore.get(key) ?? ordered[0].bpm_achieved!;
-    const gain = top - from;
-    if (gain <= 0) continue;
-    bpmGained += gain;
-    const song = songs.get(ordered[0].song_id!);
-    if (song && (!best || gain > best.to - best.from)) {
-      best = { title: song.title, artist: song.artist, instrument: instrumentOf(ordered[0]), from, to: top };
-    }
+  if (gains.best) {
+    const song = songs.get(gains.best.songId);
+    if (song) best = { title: song.title, artist: song.artist, instrument: gains.best.instrument, from: gains.best.from, to: gains.best.to };
   }
 
   // Morceaux maitrises : un par morceau, quel que soit l'instrument.
