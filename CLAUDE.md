@@ -7,6 +7,8 @@
 **Cible** : Musiciens amateurs a intermediaires qui veulent suivre leur apprentissage et partager avec leur cercle d'amis musiciens ; groupes (plan Band) ou chaque membre joue un instrument different.
 
 > L'app a ete concue pour la guitare puis ouverte a tous les instruments (octobre 2026) : voir la section **Instruments** ci-dessous. Elle est bilingue francais / anglais depuis octobre 2026 : voir **Langues (i18n)**. Certaines parties de ce document decrivant les pages (routes `/library`, `/practice`…) datent d'avant la refonte de navigation (Accueil / Jouer / Biblio / Commu / Profil, cf. `src/lib/navigation.ts`).
+>
+> Depuis decembre 2026, la **progression est au coeur de l'app** : accueil « Ou j'en suis », niveau par instrument, bilans (session, semaine, mois, annee), avant / apres des prises, « Toi contre toi », carte des competences et parcours guides. Ces fonctions sont regroupees en tete de **Fonctionnalites detaillees** ; elles partagent leurs comptes (`buildYearRecap` / `loadRecap` pour les bilans, `computeBpmGains` pour les BPM gagnes, `closestBadge` pour le prochain badge).
 
 ---
 
@@ -186,6 +188,9 @@ Francais et anglais, avec **next-intl sans routage** : pas de prefixe dans les U
 ---
 
 ## Fonctionnalites detaillees
+
+### Progression au coeur (decembre 2026)
+Les sections suivantes, jusqu'a « Dashboard », decrivent ce chantier ; les bilans de session, de semaine, de mois et d'annee sont plus bas, apres « Fonctions Pro ». Maquettes validees : artifact « Ostinara : progression au coeur (maquette) ».
 
 ### Parcours guides (`/jouer/parcours`, `/jouer/parcours/<id>`)
 - Migration `20261211_guided_paths` : `exercises.system_key` (cle stable des exercices systeme utilises) et `path_enrollments` (un par parcours et par personne ; recommencer remet `started_at`). RLS : Free peut commencer un parcours s'il n'en suit aucun, Pro / Band sans limite (`has_paid_plan`).
@@ -933,6 +938,31 @@ waitlist.locale text                           -- langue de la page d'inscriptio
 exercises.translations jsonb                   -- { "en": { name, description, instructions[], tips[] } } (migration 20261029_exercise_translations)
 ```
 
+### Tables et colonnes ajoutees pour la progression (decembre 2026)
+
+```sql
+-- Reperes des bilans, ecrits par le service role (20261208, 20261209)
+profile_private.recap_seen_year smallint        -- bilan de l'annee ouvert
+profile_private.recap_notified_year smallint    -- push du bilan de l'annee parti
+profile_private.recap_seen_week date            -- lundi du dernier bilan de semaine ouvert
+profile_private.recap_seen_month text           -- 'AAAA-MM' du dernier bilan de mois ouvert
+profile_private.recap_notified_week date
+profile_private.recap_notified_month text
+
+-- Parcours guides (20261211)
+exercises.system_key text UNIQUE                -- cle stable des exercices systeme des parcours
+path_enrollments (
+  id uuid PRIMARY KEY,
+  user_id uuid REFERENCES profiles,
+  path_id text,                                 -- id du parcours dans src/lib/paths/catalog.ts
+  started_at timestamptz,                       -- recommencer le remet a maintenant
+  created_at timestamptz,
+  UNIQUE(user_id, path_id)
+)
+```
+
+Activites ajoutees : `year_recap` (bilan de l'annee partage), `before_after` (avant / apres, `metadata.before_take_id` / `after_take_id`, migration 20261210). Le niveau, la carte des competences et « Toi contre toi » ne stockent rien : ils se calculent a la lecture.
+
 ### RPC Functions (Stored Procedures)
 
 ```sql
@@ -972,7 +1002,7 @@ get_practice_leaderboard(p_user_id UUID, p_period TEXT, p_limit INTEGER DEFAULT 
 | gear_type | guitar, bass, amp, effect, drums, cymbals, keyboard, accessory, recording, other |
 | exercise_difficulty | beginner, intermediate, advanced, expert |
 | friendship_status | pending, accepted, blocked |
-| activity_type | song_added, song_learning, song_mastered, cover_posted, friend_added, song_wishlisted, setlist_created, band_created, band_joined, challenge_created, challenge_accepted, challenge_completed, challenge_won, album_reviewed, album_wishlisted, exercise_shared, gear_added, gear_wishlisted, badge_unlocked, session_completed, rehearsal_logged |
+| activity_type | song_added, song_learning, song_mastered, cover_posted, friend_added, song_wishlisted, setlist_created, band_created, band_joined, challenge_created, challenge_accepted, challenge_completed, challenge_won, album_reviewed, album_wishlisted, exercise_shared, gear_added, gear_wishlisted, badge_unlocked, session_completed, rehearsal_logged, artist_ranked, year_recap, before_after |
 | band_member_role | owner, admin, member |
 | band_invitation_status | pending, accepted, declined |
 | challenge_type | practice_time, streak, song_mastery |
@@ -1017,6 +1047,14 @@ get_practice_leaderboard(p_user_id UUID, p_period TEXT, p_limit INTEGER DEFAULT 
 | `instruments.ts` | getMyInstruments, getMyInstrumentLimit, setMyInstruments (onboarding + reglages ; limite 2 free, on garde les instruments deja la) |
 | `bands.ts` (ajout) | setBandMemberInstrument (poste dans le groupe) |
 | `jam-sessions.ts` (ajout) | getJamTrackHint (piste Songsterr pour son poste) |
+| `year-recap.ts` | getYearRecapAccess, getYearRecap, markYearRecapSeen, setYearRecapShared |
+| `period-recap.ts` | getPeriodRecap (semaine / mois), markPeriodRecapSeen, getPeriodRecapBanner |
+| `session-debrief.ts` | getSessionDebrief (bilan de fin de session) |
+| `self-versus.ts` | getSelfVersus (ce mois-ci contre le mois dernier) |
+| `paths.ts` | startPath (Free : un parcours a la fois), leavePath |
+| `pro.ts` (ajout) | getBeforeAfterShare, shareBeforeAfter, unshareBeforeAfter |
+
+Lectures serveur hors actions : `getHomeProgress` (`src/lib/home-progress.ts`), `getMyLevels` / `getSessionLevelGain` (`src/lib/level-server.ts`), `getMySkillMaps` (`src/lib/skill-map-server.ts`), `getMyPaths` / `getTodayPath` (`src/lib/paths/server.ts`), `loadRecap` (`src/lib/recap-data.ts`).
 
 ---
 
@@ -1034,6 +1072,9 @@ get_practice_leaderboard(p_user_id UUID, p_period TEXT, p_limit INTEGER DEFAULT 
 | `/api/stripe/portal` | POST | Cree session Stripe Customer Portal | Auth |
 | `/api/stripe/webhooks` | POST | Webhooks Stripe (subscription events) | Stripe signature |
 | `/api/cron/rehearsal-reminders` | GET | Envoie rappels repetitions | Cron (Vercel) |
+| `/api/cron/practice-reminders` | GET | Rappels de pratique, purges, push du bilan de l'annee | Cron (Vercel) |
+| `/api/cron/planning` | GET | Rappels des sessions planifiees et repetes, push des bilans de semaine et de mois | Cron (Supabase, 5 min) |
+| `/api/bilan/[annee]/image` | GET | Image 1080 × 1920 du bilan de l'annee (la sienne) | Auth |
 | `/api/rehearsals/[id]/ics` | GET | Genere fichier iCalendar | Auth |
 | `/api/waitlist/unsubscribe` | POST | Desinscription en un clic (List-Unsubscribe) | Token |
 
@@ -1069,7 +1110,7 @@ get_practice_leaderboard(p_user_id UUID, p_period TEXT, p_limit INTEGER DEFAULT 
 ## Notifications Push
 
 ### Types de notifications
-friend_request, friend_accepted, friend_playing, rehearsal_logged, rehearsal_task, song_added, song_mastered, cover_posted, song_wishlisted, setlist_created, band_setlist_created, band_setlist_updated, band_setlist_deleted, band_created, band_joined, band_invitation, challenge_created, challenge_accepted, challenge_completed, challenge_won, jam_session_started, album_reviewed, activity_reaction, activity_comment, exercise_shared, rehearsal_created, rehearsal_updated, rehearsal_moved, rehearsal_reminder, rehearsal_cancelled, rehearsal_deleted, rehearsal_declined, rehearsal_soon, rehearsal_unanswered, rehearsal_log_reminder, planned_reminder, planned_missed, planned_invited, planned_answered, planned_moved, planned_cancelled, rehearsal_poll, rehearsal_poll_reminder, band_message, jam_message, band_recording, band_recording_comment, band_recording_reply, band_concert, band_concert_reminder, tempo_goal_reminder
+friend_request, friend_accepted, friend_playing, rehearsal_logged, rehearsal_task, song_added, song_mastered, cover_posted, song_wishlisted, setlist_created, band_setlist_created, band_setlist_updated, band_setlist_deleted, band_created, band_joined, band_invitation, challenge_created, challenge_accepted, challenge_completed, challenge_won, jam_session_started, album_reviewed, activity_reaction, activity_comment, exercise_shared, rehearsal_created, rehearsal_updated, rehearsal_moved, rehearsal_reminder, rehearsal_cancelled, rehearsal_deleted, rehearsal_declined, rehearsal_soon, rehearsal_unanswered, rehearsal_log_reminder, planned_reminder, planned_missed, planned_invited, planned_answered, planned_moved, planned_cancelled, rehearsal_poll, rehearsal_poll_reminder, band_message, jam_message, band_recording, band_recording_comment, band_recording_reply, band_concert, band_concert_reminder, tempo_goal_reminder, year_recap, week_recap, month_recap
 
 ### Infrastructure
 - Service worker custom (`sw-push-handler.js`)
@@ -1139,6 +1180,12 @@ EMAIL_FROM=                   # ex. "Ostinara <bonjour@mondomaine.fr>" (domaine 
 | Groupes (bands) | non | non | oui |
 | Creer un groupe | non | non | oui |
 | Jam, repetitions, chat de groupe, fiche technique | sur invitation, si le titulaire du groupe a le plan Band | idem | oui |
+| Niveau, carte des competences, « Toi contre toi » | oui | oui | oui |
+| Bilan de session | oui (sans courbe du tempo) | oui | oui |
+| Bilans de la semaine et de l'annee | oui | oui | oui |
+| Bilan du mois | non | oui | oui |
+| Avant / apres des prises | non | oui | oui |
+| Parcours guides | 1 a la fois | illimite | illimite |
 | Badge profil | non | Pro | Band |
 | Personnes sur le plan | 1 | 1 | 5 (titulaire + 4 places) |
 | Prix annuel | - | 86EUR/an (-20%) | 230EUR/an (-20%) |
@@ -1205,6 +1252,7 @@ export function ComponentName({ ... }: Props) {
 - **Profil** (`/profil`) : Progression, Badges, Matos, Reglages
 
 Desktop : `desktop-sidebar.tsx` ; mobile : `bottom-tab-bar.tsx` ; icones : `nav-icon.tsx`.
+Routes de la progression : `/bilan/<annee>`, `/bilan/semaine/<lundi>`, `/bilan/mois/<AAAA-MM>` (stories plein ecran), `/jouer/parcours` et `/jouer/parcours/<id>` ; Jouer accepte aussi `?routine=<id>` et `?parcours=<id>`, la Biblio `?song=<id>&onglet=prises`.
 Hors layout principal : `/bienvenue` (choix des instruments, route group `(onboarding)`), `/acces-anticipe` (landing liste d'attente).
 
 ---
@@ -1221,12 +1269,17 @@ npm run build
 # Linting
 npm run lint
 
+# Dev en HTTPS sur un autre port (si le 3000 est pris sur la machine)
+npx next dev --experimental-https -p 3002
+
 # Traductions : regenere messages/*/index.ts et verifie fr = en
 npm run check:i18n
 
 # Types Supabase (apres modification du schema)
 npx supabase gen types typescript --project-id <id> > src/types/supabase.ts
 ```
+
+Un `npm run build` local regenere `public/fallback-*.js` (PWA) : ne pas les commiter, `git restore public/` puis supprimer le nouveau fichier.
 
 ---
 
@@ -1235,6 +1288,8 @@ npx supabase gen types typescript --project-id <id> > src/types/supabase.ts
 | Route | Schedule | Description |
 |-------|----------|-------------|
 | `/api/cron/rehearsal-reminders` | Tous les jours a 8h UTC | Envoie des notifications push de rappel pour les repetitions du jour |
+| `/api/cron/practice-reminders` | Tous les jours a 16h UTC | Rappels de pratique, purges (sessions en direct, jams oubliees), push du bilan de l'annee (une fois, a partir du 28 decembre) |
+| `/api/cron/planning` | Toutes les 5 min (Supabase Cron) | Rappels des sessions planifiees et des repetes, push des bilans de semaine (dimanche 19 h) et de mois (le 1er a 10 h) |
 
 ---
 
