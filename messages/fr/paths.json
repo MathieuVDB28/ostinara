@@ -1,0 +1,85 @@
+{
+  "title": "Parcours guidés",
+  "lead": "Des programmes de quelques semaines, 5 séances par semaine. Le tempo monte doucement, et chaque séance est prête à lancer.",
+  "metaDescription": "Des programmes de quelques semaines pour progresser pas à pas.",
+  "forAll": "Tous instruments",
+  "meta": "{weeks, plural, one {# semaine} other {# semaines}} · {minutes} min par séance · {sessions} séances",
+  "start": "Commencer",
+  "restart": "Recommencer",
+  "leave": "Quitter le parcours",
+  "leaveConfirm": "Quitter ce parcours ? Ton avancement sera perdu.",
+  "open": "Voir le parcours",
+  "progress": "{done} / {total} séances",
+  "today": "Séance {day} sur {total}",
+  "todayDone": "Séance du jour faite. La suivante demain.",
+  "finished": "Parcours terminé, bravo !",
+  "launch": "Jouer la séance {day}",
+  "week": "Semaine {number}",
+  "final": "Bilan",
+  "finalHint": "Tout au tempo de la dernière semaine, puis garde une prise d'arrivée sur un morceau de ta biblio.",
+  "validateHint": "Une séance compte dès que tu joues un de ses exercices dans la journée. Un jour manqué ne fait rien perdre.",
+  "mine": "En cours",
+  "forYou": "Pour toi",
+  "others": "Autres parcours",
+  "locked": {
+    "feature": "Plusieurs parcours à la fois",
+    "description": "En Free, tu suis un parcours à la fois. Passe Pro pour en mener plusieurs, ou quitte le tien pour en commencer un autre."
+  },
+  "failed": "Impossible de commencer le parcours. Réessaie.",
+  "back": "Tous les parcours",
+  "entry": "Parcours guidés",
+  "entryHint": "Des programmes jour par jour pour progresser",
+  "homeSource": "Ton parcours « {name} », séance {day} sur {total}",
+  "catalog": {
+    "guitar-first-solo": {
+      "name": "30 jours pour ton premier solo",
+      "tagline": "La pentatonique, les liés, les bends : de quoi improviser tes premières phrases.",
+      "weeks": {
+        "0": "Les notes",
+        "1": "La main droite",
+        "2": "L'expression",
+        "3": "Phraser"
+      },
+      "note": "Puis 5 min d'improvisation libre sur un morceau de ta biblio."
+    },
+    "bass-groove-basics": {
+      "name": "Bases du groove",
+      "tagline": "Être calé au clic, faire bouger la ligne, puis les ghost notes.",
+      "weeks": {
+        "0": "Être calé",
+        "1": "Bouger la ligne",
+        "2": "La gamme sous les doigts",
+        "3": "Le groove"
+      }
+    },
+    "drums-rudiments-groove": {
+      "name": "Rudiments et premier groove",
+      "tagline": "Les coups simples et doubles, le paradiddle, et un groove rock qui tient.",
+      "weeks": {
+        "0": "Les mains",
+        "1": "Le premier groove",
+        "2": "Coordonner",
+        "3": "Tenir le tempo"
+      }
+    },
+    "keys-hands-independence": {
+      "name": "Mains indépendantes",
+      "tagline": "Doigtés, mains ensemble, puis une main gauche qui accompagne toute seule.",
+      "weeks": {
+        "0": "Les doigtés",
+        "1": "Mains ensemble",
+        "2": "La main gauche",
+        "3": "Assembler"
+      }
+    },
+    "all-solid-tempo": {
+      "name": "21 jours de tempo solide",
+      "tagline": "Subdivisions, clic sur 2 et 4, mesures muettes : le tempo, quel que soit ton instrument.",
+      "weeks": {
+        "0": "Subdiviser",
+        "1": "Porter le temps",
+        "2": "Sans filet"
+      }
+    }
+  }
+}

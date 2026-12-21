@@ -49,14 +49,26 @@ export interface HomeProgress {
 }
 
 export type HomeSuggestion = {
-  source: "routine" | "plan" | "tempo" | "last";
+  source: "path" | "routine" | "plan" | "tempo" | "last";
   href: string;
   minutes: number;
   /** Ce que la session contient, dans l'ordre. */
   items: { kind: "song" | "exercise"; title: string; bpm: number | null; minutes: number | null }[];
-  /** Le nom de la routine, quand la suggestion en vient. */
+  /** Le nom de la routine (ou du parcours), quand la suggestion en vient. */
   routineName: string | null;
+  /** Parcours guide : la seance et le total. */
+  pathDay?: number;
+  pathTotal?: number;
 };
+
+/** La seance du jour d'un parcours guide en cours (lib/paths/server.ts). */
+export interface HomePathSession {
+  pathId: string;
+  name: string;
+  day: number;
+  total: number;
+  items: { name: string; bpm: number; minutes: number }[];
+}
 
 const DEFAULT_MINUTES = 20;
 
@@ -68,6 +80,7 @@ export async function getHomeProgress({
   badges,
   averageSessionMinutes,
   lastSongId,
+  todayPath = null,
 }: {
   songs: Song[];
   songStats: Record<string, SongPracticeStats>;
@@ -76,6 +89,7 @@ export async function getHomeProgress({
   badges: BadgeStatus[] | null;
   averageSessionMinutes: number;
   lastSongId: string | null;
+  todayPath?: HomePathSession | null;
 }): Promise<HomeProgress> {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
@@ -205,12 +219,23 @@ export async function getHomeProgress({
     },
     almost,
     badge: closestBadge(badges ?? []),
-    suggestion: pickHomeSuggestion({ routines, weeklyPlan, almost, songs, songStats, lastSongId, averageSessionMinutes }),
+    suggestion: todayPath
+      ? {
+          source: "path",
+          href: `/jouer?parcours=${todayPath.pathId}`,
+          minutes: todayPath.items.reduce((sum, i) => sum + i.minutes, 0),
+          items: todayPath.items.map((i) => ({ kind: "exercise" as const, title: i.name, bpm: i.bpm, minutes: i.minutes })),
+          routineName: todayPath.name,
+          pathDay: todayPath.day,
+          pathTotal: todayPath.total,
+        }
+      : pickHomeSuggestion({ routines, weeklyPlan, almost, songs, songStats, lastSongId, averageSessionMinutes }),
   };
 }
 
 /**
- * La session proposee : une routine d'abord (la derniere modifiee), puis un
+ * La session proposee, quand aucun parcours guide n'attend sa seance du
+ * jour (elle passe alors en premier) : une routine d'abord (la derniere modifiee), puis un
  * objectif de la semaine sur un morceau, sinon le morceau le plus proche de
  * son tempo, sinon celui de la derniere session.
  */

@@ -1,0 +1,85 @@
+{
+  "title": "Guided paths",
+  "lead": "Programs of a few weeks, 5 sessions a week. The tempo climbs gently, and every session is ready to start.",
+  "metaDescription": "Programs of a few weeks to improve step by step.",
+  "forAll": "All instruments",
+  "meta": "{weeks, plural, one {# week} other {# weeks}} · {minutes} min per session · {sessions} sessions",
+  "start": "Start",
+  "restart": "Start over",
+  "leave": "Leave this path",
+  "leaveConfirm": "Leave this path? Your progress will be lost.",
+  "open": "See the path",
+  "progress": "{done} / {total} sessions",
+  "today": "Session {day} of {total}",
+  "todayDone": "Today's session is done. The next one is tomorrow.",
+  "finished": "Path completed, well done!",
+  "launch": "Play session {day}",
+  "week": "Week {number}",
+  "final": "Wrap-up",
+  "finalHint": "Everything at last week's tempo, then keep a final take of a song from your library.",
+  "validateHint": "A session counts as soon as you play one of its exercises that day. Missing a day costs you nothing.",
+  "mine": "In progress",
+  "forYou": "For you",
+  "others": "Other paths",
+  "locked": {
+    "feature": "Several paths at once",
+    "description": "On Free, you follow one path at a time. Go Pro to run several, or leave yours to start another."
+  },
+  "failed": "Couldn't start the path. Try again.",
+  "back": "All paths",
+  "entry": "Guided paths",
+  "entryHint": "Day-by-day programs to improve",
+  "homeSource": "Your path “{name}”, session {day} of {total}",
+  "catalog": {
+    "guitar-first-solo": {
+      "name": "30 days to your first solo",
+      "tagline": "The pentatonic scale, legato, bends: enough to improvise your first phrases.",
+      "weeks": {
+        "0": "The notes",
+        "1": "The picking hand",
+        "2": "Expression",
+        "3": "Phrasing"
+      },
+      "note": "Then 5 min of free improvisation over a song from your library."
+    },
+    "bass-groove-basics": {
+      "name": "Groove basics",
+      "tagline": "Lock in with the click, move the line, then ghost notes.",
+      "weeks": {
+        "0": "Locking in",
+        "1": "Moving the line",
+        "2": "The scale under your fingers",
+        "3": "The groove"
+      }
+    },
+    "drums-rudiments-groove": {
+      "name": "Rudiments and a first groove",
+      "tagline": "Single and double strokes, the paradiddle, and a rock groove that holds.",
+      "weeks": {
+        "0": "The hands",
+        "1": "The first groove",
+        "2": "Coordination",
+        "3": "Holding the tempo"
+      }
+    },
+    "keys-hands-independence": {
+      "name": "Independent hands",
+      "tagline": "Fingerings, hands together, then a left hand that accompanies on its own.",
+      "weeks": {
+        "0": "Fingerings",
+        "1": "Hands together",
+        "2": "The left hand",
+        "3": "Putting it together"
+      }
+    },
+    "all-solid-tempo": {
+      "name": "21 days of solid tempo",
+      "tagline": "Subdivisions, click on 2 and 4, silent bars: tempo, whatever your instrument.",
+      "weeks": {
+        "0": "Subdividing",
+        "1": "Carrying the beat",
+        "2": "No safety net"
+      }
+    }
+  }
+}

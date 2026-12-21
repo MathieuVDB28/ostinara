@@ -187,6 +187,11 @@ Francais et anglais, avec **next-intl sans routage** : pas de prefixe dans les U
 
 ## Fonctionnalites detaillees
 
+### Parcours guides (`/jouer/parcours`, `/jouer/parcours/<id>`)
+- Migration `20261211_guided_paths` : `exercises.system_key` (cle stable des exercices systeme utilises) et `path_enrollments` (un par parcours et par personne ; recommencer remet `started_at`). RLS : Free peut commencer un parcours s'il n'en suit aucun, Pro / Band sans limite (`has_paid_plan`).
+- Contenu dans le code : `src/lib/paths/catalog.ts` (5 parcours : guitare, basse, batterie, clavier, tous instruments ; 5 seances par semaine, puis des jours de bilan), textes dans `messages/*/paths.json` (`catalog.<id>`). Avancement deduit des sessions (`src/lib/paths/server.ts`) : un jour (Paris) depuis le debut avec un exercice du parcours = une seance faite, rien a cocher.
+- `?parcours=<id>` dans Jouer charge la seance du jour comme une routine (file). Tant qu'un parcours attend sa seance du jour, elle devient la session proposee de l'accueil. Entree dans Jouer > Exercices. Actions : `startPath` / `leavePath` (`src/lib/actions/paths.ts`), composants `src/components/paths/paths-view.tsx`.
+
 ### Carte des competences
 - Calcul pur dans `src/lib/skill-map.ts` (`buildSkillMap`), lecture dans `src/lib/skill-map-server.ts` (`getMySkillMaps`, une carte par instrument joue, le principal d'abord). Score sur 100 par categorie d'exercice de l'instrument (`EXERCISE_CATEGORIES`) : moyenne de la regularite (minutes des 8 dernieres semaines, `practice_session_exercises`, 120 min = plein) et du tempo (meilleur BPM de chaque exercice entre son tempo de depart et sa cible, `user_exercises`) ; sans exercice a tempo, la regularite seule ; jamais travaillee : 0.
 - Composant `SkillMapCard` / `ProfileSkillMaps` (`src/components/progress/skill-map-card.tsx`) : barres en 12 frettes triees, categorie la plus faible et un exercice a lancer. En tete de Jouer > Exercices (instrument principal, ouvre la fiche sur place) et dans Profil > Progression. Gratuit.

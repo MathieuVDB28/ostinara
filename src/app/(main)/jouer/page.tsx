@@ -1,4 +1,6 @@
 import { getMySkillMaps } from "@/lib/skill-map-server";
+import { getMyPaths, getPathSessionItems } from "@/lib/paths/server";
+import type { RoutineWithItems } from "@/types";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { getSongs } from "@/lib/actions/songs";
 import { getExercises } from "@/lib/actions/exercises";
@@ -28,9 +30,9 @@ export async function generateMetadata() {
 export default async function JouerPage({
   searchParams,
 }: {
-  searchParams: Promise<{ exercise?: string; song?: string; planned?: string; plan?: string; vue?: string; routine?: string }>;
+  searchParams: Promise<{ exercise?: string; song?: string; planned?: string; plan?: string; vue?: string; routine?: string; parcours?: string }>;
 }) {
-  const { exercise: initialExerciseId, song: initialSongId, planned: initialPlannedId, plan: planSongId, vue, routine: initialRoutineId } = await searchParams;
+  const { exercise: initialExerciseId, song: initialSongId, planned: initialPlannedId, plan: planSongId, vue, routine: initialRoutineId, parcours: pathId } = await searchParams;
   const user = await getAuthenticatedUser();
 
   if (!user) {
@@ -82,6 +84,9 @@ export default async function JouerPage({
     getMySkillMaps(),
   ]);
 
+  // `?parcours=<id>` : la seance du jour d'un parcours guide, chargee comme une routine.
+  const pathRoutine = pathId ? await buildPathRoutine(pathId) : null;
+
   // Le morceau en cours ouvre la page : c'est la raison pour laquelle
   // on ouvre l'app.
   const learningSongs = songs.filter((s) => s.status === "learning");
@@ -118,6 +123,7 @@ export default async function JouerPage({
       initialPlannedId={initialPlannedId}
       initialRoutineId={initialRoutineId}
       skillMap={skillMaps[0] ?? null}
+      initialPathRoutine={pathRoutine}
       planSongId={planSongId}
       agenda={agenda}
       calendarToken={calendarToken}
@@ -126,4 +132,37 @@ export default async function JouerPage({
       isPaid={planCheck.allowed}
     />
   );
+}
+
+/** La seance du jour d'un parcours commence, sous la forme d'une routine (file de Jouer). */
+async function buildPathRoutine(pathId: string): Promise<RoutineWithItems | null> {
+  const progress = (await getMyPaths()).find((p) => p.pathId === pathId);
+  const day = progress?.nextDay;
+  if (!progress || !day) return null;
+  const items = await getPathSessionItems(pathId, day);
+  if (items.length === 0) return null;
+  const t = await getTranslations("paths");
+  const now = new Date().toISOString();
+  const routineId = `path:${pathId}:${day}`;
+  return {
+    id: routineId,
+    user_id: "",
+    name: `${t(`catalog.${pathId}.name` as Parameters<typeof t>[0])} · ${t("today", { day, total: progress.total })}`,
+    created_at: now,
+    updated_at: now,
+    song_count: 0,
+    exercise_count: items.length,
+    items: items.map((item, index) => ({
+      id: `${routineId}:${index}`,
+      routine_id: routineId,
+      position: index,
+      item_type: "exercise",
+      exercise_id: item.exerciseId,
+      exercise_name: item.name,
+      exercise_category: item.category,
+      bpm: item.bpm,
+      duration_seconds: item.minutes * 60,
+      created_at: now,
+    })),
+  };
 }

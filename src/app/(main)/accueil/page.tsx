@@ -8,6 +8,7 @@ import {
 import { getRoutines } from "@/lib/actions/routines";
 import { getHomeProgress } from "@/lib/home-progress";
 import { getMyLevels } from "@/lib/level-server";
+import { getTodayPath } from "@/lib/paths/server";
 import { getWeeklyPlan } from "@/lib/actions/weekly-plan";
 import { getUserAlbumReviews, getWeeklyAlbums } from "@/lib/actions/albums";
 import { getFeedActivities } from "@/lib/actions/activities";
@@ -75,6 +76,7 @@ export default async function AccueilPage() {
     routines,
     levels,
     periodRecap,
+    todayPath,
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -104,8 +106,10 @@ export default async function AccueilPage() {
     getRoutines(),
     getMyLevels(),
     getPeriodRecapBanner(),
+    getTodayPath(),
   ]);
 
+  const tPaths = await getTranslations("paths");
   // « Ou j'en suis » : la semaine, le mois, le morceau proche du but, la
   // session proposee (lib/home-progress.ts).
   const progress = await getHomeProgress({
@@ -116,6 +120,15 @@ export default async function AccueilPage() {
     badges,
     averageSessionMinutes: practiceStats.averageSessionLength,
     lastSongId: lastSession?.song?.id ?? null,
+    todayPath: todayPath
+      ? {
+          pathId: todayPath.progress.pathId,
+          name: tPaths(`catalog.${todayPath.progress.pathId}.name` as Parameters<typeof tPaths>[0]),
+          day: todayPath.progress.nextDay ?? 1,
+          total: todayPath.progress.total,
+          items: todayPath.items,
+        }
+      : null,
   });
 
   const recentSongs = [...songs]

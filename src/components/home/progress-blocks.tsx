@@ -218,8 +218,11 @@ function BadgeCard({ badge }: { badge: NonNullable<HomeProgress["badge"]> }) {
 
 function SuggestedSession({ suggestion }: { suggestion: NonNullable<HomeProgress["suggestion"]> }) {
   const t = useTranslations("home");
+  const tp = useTranslations("paths");
   const source =
-    suggestion.source === "routine"
+    suggestion.source === "path"
+      ? tp("homeSource", { name: suggestion.routineName ?? "", day: suggestion.pathDay ?? 1, total: suggestion.pathTotal ?? 1 })
+      : suggestion.source === "routine"
       ? t("progress.sourceRoutine", { name: suggestion.routineName ?? "" })
       : suggestion.source === "plan"
         ? t("progress.sourcePlan")

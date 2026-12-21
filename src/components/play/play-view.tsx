@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { useState, useCallback, useSyncExternalStore } from "react";
 import { AudioLines, Gauge, Timer } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -117,6 +119,8 @@ interface PlayViewProps {
   initialRoutineId?: string;
   /** Carte des competences de l'instrument principal, en tete des exercices. */
   skillMap?: SkillMap | null;
+  /** `?parcours=<id>` : la seance du jour d'un parcours guide, en routine. */
+  initialPathRoutine?: RoutineWithItems | null;
   /** Planifier ce morceau a l'arrivee (`/jouer?plan=<id>`). */
   planSongId?: string;
   agenda: AgendaEvent[];
@@ -177,12 +181,14 @@ export function PlayView({
   initialPlannedId,
   initialRoutineId,
   skillMap = null,
+  initialPathRoutine = null,
   planSongId,
   agenda,
   calendarToken,
   openAgenda = false,
 }: PlayViewProps) {
   const t = useTranslations("play.view");
+  const tPaths = useTranslations("paths");
   const router = useRouter();
 
   // Arrivee depuis la recherche globale : l'exercice demande ouvre sa
@@ -197,6 +203,7 @@ export function PlayView({
     plannedSessions.find((s) => s.id === initialPlannedId && s.me.rsvp === "accepted" && s.me.state === "planned") ?? null;
   const [initialProgram] = useState(() => {
     if (initialPlanned) return plannedProgram(initialPlanned, { songs, exercises, routines, setlists });
+    if (initialPathRoutine) return { routine: initialPathRoutine, missing: 0 };
     const routine = routines.find((r) => r.id === initialRoutineId);
     return routine ? { routine, missing: 0 } : null;
   });
@@ -657,6 +664,17 @@ export function PlayView({
                   className="mb-4"
                 />
               )}
+
+              <Link
+                href="/jouer/parcours"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 transition-colors hover:bg-accent"
+              >
+                <span className="min-w-0">
+                  <span className="block font-semibold">{tPaths("entry")}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{tPaths("entryHint")}</span>
+                </span>
+                <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              </Link>
 
               {skillMap && (
                 <SkillMapCard

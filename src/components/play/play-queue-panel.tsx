@@ -29,7 +29,8 @@ export const STORAGE_KEY = "ostinara:jouer:file";
 /** Un element de la file ad-hoc. On ne stocke que des references + l'express. */
 type QueueItem =
   | { uid: string; kind: "song"; songId: string }
-  | { uid: string; kind: "exercise"; exerciseId: string }
+  /** `bpm` : le tempo impose (seance d'un parcours guide), sinon celui de l'exercice. */
+  | { uid: string; kind: "exercise"; exerciseId: string; bpm?: number }
   | {
       uid: string;
       kind: "express";
@@ -121,7 +122,7 @@ export function PlayQueuePanel({
             : null;
         }
         if (it.exercise_id) {
-          return { uid: uid(), kind: "exercise", exerciseId: it.exercise_id };
+          return { uid: uid(), kind: "exercise", exerciseId: it.exercise_id, bpm: it.bpm ?? undefined };
         }
         return {
           uid: uid(),
@@ -207,7 +208,7 @@ export function PlayQueuePanel({
               exercise: e.exercise,
               exerciseName: e.exercise?.name,
               exerciseCategory: e.exercise?.category,
-              bpm: null,
+              bpm: e.item.bpm ?? null,
             };
           }
           return {

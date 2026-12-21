@@ -1683,6 +1683,8 @@ export interface Exercise {
   video_url?: string;
   duration_minutes: number;
   is_system: boolean;
+  /** Exercices systeme utilises par les parcours guides : cle stable (src/lib/paths/catalog.ts). */
+  system_key?: string | null;
   shared_with_friends: boolean;
   /** Les instruments concernes ; vide : tous. */
   instruments: Instrument[];
