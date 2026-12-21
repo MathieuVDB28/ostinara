@@ -63,6 +63,8 @@ interface EditSongModalProps {
   userPlan?: UserPlan;
   /** Meilleur tempo tenu en session — l'axe de la progression. */
   bestBpm?: number | null;
+  /** Ouvrir ce morceau sur l'onglet Prises (lien « Garder une prise » du bilan de session). */
+  takesSongId?: string | null;
 }
 
 const STATUS_VALUES: SongStatus[] = ["want_to_learn", "learning", "mastered"];
@@ -79,6 +81,7 @@ export function EditSongModal({
   onDelete,
   userPlan = "free",
   bestBpm = null,
+  takesSongId = null,
 }: EditSongModalProps) {
   const t = useTranslations("library.sheet");
   const tp = useTranslations("play.planned");
@@ -163,7 +166,7 @@ export function EditSongModal({
       setCapo(song.capo_position);
       setTabsUrl(song.tabs_url || "");
       setNotes(song.notes || "");
-      setActiveTab("details");
+      setActiveTab(song.id === takesSongId ? "takes" : "details");
     }
   }
 

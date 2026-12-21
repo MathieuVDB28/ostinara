@@ -155,7 +155,8 @@ const STATUS_OPTIONS: SongStatus[] = ["want_to_learn", "learning", "mastered"];
 interface AddSessionModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: () => void;
+  /** `sessionKey` : la session enregistree (absente si elle attend le reseau). */
+  onSuccess: (sessionKey?: string) => void;
   songs: Song[];
   /** Les exercices qu'on peut ajouter a la session. */
   exercises?: ExerciseWithProgress[];
@@ -530,7 +531,7 @@ export function AddSessionModal({
       // refresh renverrait la page telle quelle. Le bandeau hors ligne
       // dit deja ce qu'il faut savoir.
       if (!result.queued) router.refresh();
-      onSuccess();
+      onSuccess(result.queued ? undefined : result.sessionKey);
       handleClose();
     } else {
       setError(result.error || tc("genericError"));

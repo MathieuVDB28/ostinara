@@ -42,6 +42,7 @@ import recordings from "./recordings.json";
 import rehearsals from "./rehearsals.json";
 import repertoire from "./repertoire.json";
 import search from "./search.json";
+import sessionDebrief from "./sessionDebrief.json";
 import setlists from "./setlists.json";
 import social from "./social.json";
 import staff from "./staff.json";
@@ -94,6 +95,7 @@ const messages = {
   "rehearsals": rehearsals,
   "repertoire": repertoire,
   "search": search,
+  "sessionDebrief": sessionDebrief,
   "setlists": setlists,
   "social": social,
   "staff": staff,

@@ -58,7 +58,7 @@ interface OfflineValue {
    */
   saveSession: (
     input: CreatePracticeSessionInput
-  ) => Promise<{ success: boolean; queued: boolean; error?: string }>;
+  ) => Promise<{ success: boolean; queued: boolean; error?: string; sessionKey?: string }>;
   /** Force l'envoi de la file. `force` relance aussi les envois abandonnes. */
   sync: (force?: boolean) => Promise<void>;
   /** Force le rafraichissement de l'instantane. */
@@ -89,6 +89,7 @@ export function useOffline(): OfflineValue {
         success: result.success,
         queued: false,
         error: result.error,
+        sessionKey: result.sessionKey,
       };
     },
     sync: async () => {},
@@ -196,7 +197,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
 
       try {
         const result = await createPracticeSession(input);
-        if (result.success) return { success: true, queued: false };
+        if (result.success) return { success: true, queued: false, sessionKey: result.sessionKey };
         return { success: false, queued: false, error: result.error };
       } catch {
         /*

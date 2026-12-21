@@ -13,9 +13,9 @@ import { LibraryView } from "@/components/library/library-view";
 export default async function BiblioPage({
   searchParams,
 }: {
-  searchParams: Promise<{ song?: string }>;
+  searchParams: Promise<{ song?: string; onglet?: string }>;
 }) {
-  const { song: initialSongId } = await searchParams;
+  const { song: initialSongId, onglet } = await searchParams;
 
   /*
    * Les tempos partent avec le reste : la progression affichee sur chaque
@@ -36,6 +36,7 @@ export default async function BiblioPage({
       initialPlaylists={playlists}
       userPlan={planCheck.plan}
       initialSongId={initialSongId}
+      initialSongTab={onglet}
       songPracticeStats={songPracticeStats}
     />
   );

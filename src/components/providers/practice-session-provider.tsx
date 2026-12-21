@@ -15,6 +15,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { getSongs } from "@/lib/actions/songs";
 import { getExercises } from "@/lib/actions/exercises";
 import { AddSessionModal } from "@/components/progress/add-session-modal";
+import { SessionDebriefSheet } from "@/components/practice/session-debrief-sheet";
 import { SessionSavePrompt } from "@/components/play/session-save-prompt";
 import { Maximize2, MessageCircle, Minimize2, Pause, Play, X } from "lucide-react";
 import { Cover } from "@/components/ui/cover";
@@ -384,6 +385,11 @@ export function PracticeSessionProvider({ children }: { children: ReactNode }) {
   const [focused, setFocused] = useState(false);
   // En fin de session issue d'un deroule : proposer d'en faire une routine/setlist.
   const [savePrompt, setSavePrompt] = useState<SaveSessionItemInput[] | null>(null);
+  /*
+   * Le bilan de la session qui vient d'etre enregistree au chrono. La
+   * proposition de garder le deroule (routine) attend qu'il soit ferme.
+   */
+  const [debrief, setDebrief] = useState<{ key: string; program: SaveSessionItemInput[] | null } | null>(null);
 
   // Le chrono n'est pas dans le state : on le recalcule a partir des
   // timestamps. Un onglet en arriere-plan ne fait pas deriver l'affichage,
@@ -691,15 +697,30 @@ export function PracticeSessionProvider({ children }: { children: ReactNode }) {
             setPending(null);
             if (program && program.length >= 2) setSavePrompt(program);
           }}
-          onSuccess={() => {
+          onSuccess={(sessionKey) => {
             // La progression des exercices s'ecrit avec la session, cote
             // serveur : abandonner la modale ne laisse rien a moitie ecrit.
             const entry = pending;
             setPending(null);
-            if (entry.programItems && entry.programItems.length >= 2) {
-              setSavePrompt(entry.programItems);
+            const program = entry.programItems && entry.programItems.length >= 2 ? entry.programItems : null;
+            // Au chrono seulement : une session ajoutee apres coup se range sans bilan.
+            if (entry.mode === "timer" && sessionKey) {
+              setDebrief({ key: sessionKey, program });
+            } else if (program) {
+              setSavePrompt(program);
             }
             router.refresh();
+          }}
+        />
+      )}
+
+      {debrief && (
+        <SessionDebriefSheet
+          sessionKey={debrief.key}
+          onClose={() => {
+            const program = debrief.program;
+            setDebrief(null);
+            if (program) setSavePrompt(program);
           }}
         />
       )}

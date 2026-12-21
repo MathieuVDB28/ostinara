@@ -64,6 +64,8 @@ interface LibraryViewProps {
   userPlan?: UserPlan;
   /** Morceau a ouvrir a l'arrivee — lien profond de la recherche globale. */
   initialSongId?: string;
+  /** `?onglet=prises` : la fiche initiale s'ouvre sur ses prises. */
+  initialSongTab?: string;
   /**
    * Meilleur tempo tenu par morceau.
    *
@@ -179,6 +181,7 @@ export function LibraryView({
   initialPlaylists,
   userPlan = "free",
   initialSongId,
+  initialSongTab,
   songPracticeStats = {},
 }: LibraryViewProps) {
   const t = useTranslations("library");
@@ -660,6 +663,7 @@ export function LibraryView({
         }}
         userPlan={userPlan}
         bestBpm={selectedSong ? bestBpm[selectedSong.id] ?? null : null}
+        takesSongId={initialSongTab === "prises" ? initialSongId ?? null : null}
       />
       )}
 

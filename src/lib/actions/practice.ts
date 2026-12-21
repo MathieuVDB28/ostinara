@@ -183,7 +183,7 @@ export async function getPracticeSession(
 
 export async function createPracticeSession(
   input: CreatePracticeSessionInput
-): Promise<{ success: boolean; error?: string; session?: PracticeSession }> {
+): Promise<{ success: boolean; error?: string; session?: PracticeSession; sessionKey?: string }> {
   const supabase = await createClient();
   const user = await getAuthenticatedUser();
 
@@ -312,7 +312,8 @@ export async function createPracticeSession(
   revalidatePath("/biblio");
   // Un morceau, une session, un album… peuvent debloquer un badge.
   await syncBadges();
-  return { success: true, session: data[0] as PracticeSession };
+  // La cle de la session (groupe ou ligne seule) : le bilan de fin de session la relit.
+  return { success: true, session: data[0] as PracticeSession, sessionKey: groupId ?? rows[0].id };
 }
 
 /**
