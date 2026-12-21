@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { YearRecapBanner } from "@/components/year-recap/year-recap-banner";
 import { ProgressBlocks } from "./progress-blocks";
 import type { HomeProgress } from "@/lib/home-progress";
+import type { MyLevel } from "@/lib/level-server";
 import { useIntlLocale } from "@/i18n/intl-locale";
 import { ArrowRight, ChevronRight, Music, Play, Search, Star, Trophy, UserPlus, Users } from "lucide-react";
 import { Cover } from "@/components/ui/cover";
@@ -25,6 +26,8 @@ interface HomeViewProps {
   practiceStats: PracticeStats;
   /** « Ou j'en suis » : semaine, mois, morceau proche du but, badge, session proposee. */
   progress: HomeProgress;
+  /** Le niveau de l'instrument principal (lib/level.ts). */
+  level: MyLevel | null;
   pending: {
     friends: number;
     challenges: number;
@@ -57,6 +60,7 @@ export function HomeView({
   displayName,
   practiceStats,
   progress,
+  level,
   pending,
   upcoming,
   recentSongs,
@@ -104,7 +108,7 @@ export function HomeView({
       <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-8">
           {yearRecap !== null && <YearRecapBanner year={yearRecap} />}
-          <ProgressBlocks progress={progress} streak={practiceStats.currentStreak} />
+          <ProgressBlocks progress={progress} streak={practiceStats.currentStreak} level={level} />
           {!progress.suggestion && <NoSongYet />}
           <PendingBlock pending={pending} />
           <UpcomingBlock events={upcoming} />

@@ -9,6 +9,7 @@
 
 import type { BadgeStatus } from "@/lib/badges/catalog";
 import { BADGES_BY_ID } from "@/lib/badges/catalog";
+import type { LevelInfo } from "@/lib/level";
 import type { Instrument } from "@/types";
 
 /** Un tempo de la session, compare au meilleur d'avant. */
@@ -42,6 +43,8 @@ export interface SessionDebrief {
   isPaid: boolean;
   week: { minutes: number; added: number; goal: number | null; lastWeek: number };
   streak: { current: number; before: number; longest: number };
+  /** Le niveau de l'instrument de la session, avant et apres elle (lib/level.ts). */
+  level: { before: LevelInfo; after: LevelInfo; gained: number } | null;
   /** Le badge a paliers le plus proche de son prochain niveau. */
   badge: { id: string; level: number; value: number; next: number } | null;
   /** La suite proposee pour la prochaine fois. */

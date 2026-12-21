@@ -7,11 +7,13 @@ import { ProgressView } from "@/components/progress/progress-view";
 import { SESSIONS_PER_PAGE } from "@/lib/pagination";
 import { getYearRecapAccess } from "@/lib/actions/year-recap";
 import { YearRecapProfileLink } from "@/components/year-recap/year-recap-banner";
+import { getMyLevels } from "@/lib/level-server";
+import { ProfileLevels } from "@/components/level/level-card";
 
 export default async function ProfilProgressionPage() {
   // Une page de journal, pas tout l'historique : la suite se charge a la
   // demande, et `stats.totalSessions` dit combien il en reste.
-  const [sessions, stats, songs, chartData, recentAlbums, planCheck, tierLists, recapAccess] = await Promise.all([
+  const [sessions, stats, songs, chartData, recentAlbums, planCheck, tierLists, recapAccess, levels] = await Promise.all([
     getPracticeSessions(undefined, SESSIONS_PER_PAGE),
     getPracticeStats(),
     getSongs(),
@@ -20,11 +22,15 @@ export default async function ProfilProgressionPage() {
     requirePaidPlan(),
     getUserTierLists(),
     getYearRecapAccess(),
+    getMyLevels(),
   ]);
 
   return (
     <>
       {/* Le bilan de l'annee, a revoir une fois ouvert (28 decembre). */}
+      <div className="mb-6">
+        <ProfileLevels levels={levels.map((l) => ({ instrument: l.instrument, info: l, breakdown: l.breakdown }))} />
+      </div>
       {recapAccess?.canOpen && (
         <div className="mb-6">
           <YearRecapProfileLink year={recapAccess.year} />

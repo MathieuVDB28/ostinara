@@ -7,6 +7,7 @@ import {
 } from "@/lib/actions/practice";
 import { getRoutines } from "@/lib/actions/routines";
 import { getHomeProgress } from "@/lib/home-progress";
+import { getMyLevels } from "@/lib/level-server";
 import { getWeeklyPlan } from "@/lib/actions/weekly-plan";
 import { getUserAlbumReviews, getWeeklyAlbums } from "@/lib/actions/albums";
 import { getFeedActivities } from "@/lib/actions/activities";
@@ -71,6 +72,7 @@ export default async function AccueilPage() {
     recapAccess,
     songStats,
     routines,
+    levels,
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -98,6 +100,7 @@ export default async function AccueilPage() {
     getYearRecapAccess(),
     getAllSongPracticeStats(),
     getRoutines(),
+    getMyLevels(),
   ]);
 
   // « Ou j'en suis » : la semaine, le mois, le morceau proche du but, la
@@ -128,6 +131,7 @@ export default async function AccueilPage() {
       displayName={profile?.display_name || profile?.username || null}
       practiceStats={practiceStats}
       progress={progress}
+      level={levels[0] ?? null}
       pending={{
         friends: pendingFriends,
         challenges: pendingChallenges,

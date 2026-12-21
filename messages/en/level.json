@@ -1,0 +1,13 @@
+{
+  "label": "{instrument} · level {level}",
+  "badge": "{level}",
+  "toNext": "lvl {next} in {points} pts",
+  "gained": "+{points} pts",
+  "levelUp": "Level {level} reached!",
+  "nextIn": "Level {next} in {points} pts.",
+  "profileTitle": "My levels",
+  "breakdown": "Playing {minutes} · tempo {bpm} · songs {mastered} · weeks {weeks}",
+  "total": "{points} pts",
+  "howTitle": "How to level up",
+  "rules": "1 pt per minute played (180 a day at most), 5 pts per BPM gained on a record (20 BPM counted at most), 100 pts per song mastered, 50 pts per week closed out. Each instrument has its own level."
+}

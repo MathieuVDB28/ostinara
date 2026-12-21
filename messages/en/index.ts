@@ -24,6 +24,7 @@ import instruments from "./instruments.json";
 import jam from "./jam.json";
 import landing from "./landing.json";
 import legal from "./legal.json";
+import level from "./level.json";
 import library from "./library.json";
 import live from "./live.json";
 import media from "./media.json";
@@ -77,6 +78,7 @@ const messages = {
   "jam": jam,
   "landing": landing,
   "legal": legal,
+  "level": level,
   "library": library,
   "live": live,
   "media": media,

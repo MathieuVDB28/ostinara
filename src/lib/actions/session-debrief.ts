@@ -4,6 +4,7 @@ import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { getMyPrimaryInstrument } from "@/lib/instruments-server";
 import { requirePaidPlan } from "@/lib/actions/plan";
+import { getSessionLevelGain } from "@/lib/level-server";
 import { syncBadges } from "@/lib/badges/sync";
 import { computeStreak, mondayOf, parisDay, shiftDay } from "@/lib/streak";
 import { songTargetBpm } from "@/lib/song-progress";
@@ -74,7 +75,7 @@ export async function getSessionDebrief(sessionKey: string): Promise<SessionDebr
   const monday = mondayOf(today);
   const lastMonday = shiftDay(monday, -7);
 
-  const [songsRes, exercisesRes, priorSongRows, allDays, weekGoalRes, plan, badgeStatuses] = await Promise.all([
+  const [songsRes, exercisesRes, priorSongRows, allDays, weekGoalRes, plan, badgeStatuses, level] = await Promise.all([
     songIds.length
       ? supabase.from("songs").select("id, title, artist, cover_url, target_bpm, tab_bpm, spotify_bpm").in("id", songIds)
       : Promise.resolve({ data: [] as SongRow[] }),
@@ -111,6 +112,7 @@ export async function getSessionDebrief(sessionKey: string): Promise<SessionDebr
       .limit(1),
     requirePaidPlan(),
     syncBadges({ revalidate: false }),
+    getSessionLevelGain(rowIds, instrument, practicedAt),
   ]);
 
   const songs = new Map(((songsRes.data ?? []) as SongRow[]).map((s) => [s.id, s]));
@@ -247,6 +249,7 @@ export async function getSessionDebrief(sessionKey: string): Promise<SessionDebr
     isPaid: plan.allowed,
     week: { minutes: weekMinutes, added: sessionInWeek, goal, lastWeek },
     streak: { current: after.current, before: before.current, longest: after.longest },
+    level,
     badge: closestBadge(badgeStatuses ?? []),
     suggestion,
     takeSong,

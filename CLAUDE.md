@@ -187,6 +187,11 @@ Francais et anglais, avec **next-intl sans routage** : pas de prefixe dans les U
 
 ## Fonctionnalites detaillees
 
+### Niveau par instrument
+- Calcul pur dans `src/lib/level.ts` (`computeLevelPoints`, `levelFromPoints`), lecture sous RLS dans `src/lib/level-server.ts` (`getMyLevels`, `getSessionLevelGain`, cache par requete). Rien n'est stocke, tout l'historique compte.
+- Bareme (`LEVEL_RULES`) : 1 pt par minute (180 au plus par jour et par instrument), 5 pts par BPM gagne sur un record (20 BPM au plus par record, le premier tempo d'un morceau ne compte pas), 100 pts par morceau maitrise (une fois par instrument, activites `song_mastered`), 50 pts par semaine bouclee (objectif « minutes » du plan, porte a l'instrument principal). Du niveau n a n + 1 : 200 + 100 × n pts.
+- Affiche : carte en tete de l'accueil (instrument principal), gain dans le bilan de session (`LevelGainCard`), « Mes niveaux » dans Profil > Progression (`ProfileLevels`, avec le detail et la regle). Composants : `src/components/level/level-card.tsx`.
+
 ### Accueil « Ou j'en suis » (`/accueil`)
 - En tete (sous l'encart du bilan de l'annee) : `ProgressBlocks` (`src/components/home/progress-blocks.tsx`), donnees de `getHomeProgress` (`src/lib/home-progress.ts`, a partir des morceaux, stats, plan, routines et badges deja lus par la page) : semaine jour par jour (objectif « minutes » du plan s'il existe) et serie, mois (BPM gagnes via `computeBpmGains`, maitrises, temps contre le mois dernier a la meme date), « Presque la » (morceau non maitrise le plus proche de son tempo, 12 frettes, projection de l'objectif date), prochain badge (`closestBadge`), session proposee.
 - Session proposee : la routine la plus recemment modifiee (`/jouer?routine=<id>`), sinon un objectif de la semaine sur un morceau, sinon le morceau le plus proche de son tempo (+2 ou +4 BPM), sinon celui de la derniere session (`/jouer?song=<id>`). Remplace l'ancien bloc « Reprendre ». Viennent ensuite les invitations en attente, puis « A venir ».

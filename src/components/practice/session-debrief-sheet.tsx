@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Flame, Mic, Trophy, TrendingUp, X } from "lucide-react";
 import { useIntlLocale } from "@/i18n/intl-locale";
 import { BadgeMedal } from "@/components/badges/badge-medal";
+import { LevelGainCard } from "@/components/level/level-card";
 import { ProUpsell } from "@/components/subscription/pro-upsell";
 import { badgeLabel } from "@/lib/badges/catalog";
 import { instrumentLabel } from "@/lib/instruments";
@@ -153,6 +154,14 @@ function DebriefContent({ debrief, onClose }: { debrief: SessionDebrief; onClose
       <section aria-label={t("advancing")} className="flex flex-col gap-2.5">
         <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">{t("advancing")}</span>
         <WeekCard week={week} />
+        {debrief.level && debrief.level.gained > 0 && (
+          <LevelGainCard
+            instrument={debrief.instrument}
+            before={debrief.level.before}
+            after={debrief.level.after}
+            gained={debrief.level.gained}
+          />
+        )}
         <div className={`grid gap-2.5 ${badge ? "grid-cols-2" : "grid-cols-1"}`}>
           <div className="flex flex-col gap-1 rounded-2xl border border-border bg-card p-3.5">
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">

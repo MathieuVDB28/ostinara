@@ -6,6 +6,8 @@ import { BadgeMedal } from "@/components/badges/badge-medal";
 import { Cover } from "@/components/ui/cover";
 import { badgeLabel } from "@/lib/badges/catalog";
 import type { HomeProgress } from "@/lib/home-progress";
+import type { MyLevel } from "@/lib/level-server";
+import { LevelCard } from "@/components/level/level-card";
 
 type T = ReturnType<typeof useTranslations<"home">>;
 
@@ -33,9 +35,10 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 
 const card = "rounded-[20px] border border-border bg-card p-[18px]";
 
-export function ProgressBlocks({ progress, streak }: { progress: HomeProgress; streak: number }) {
+export function ProgressBlocks({ progress, streak, level }: { progress: HomeProgress; streak: number; level: MyLevel | null }) {
   return (
     <div className="flex flex-col gap-5">
+      {level && <LevelCard instrument={level.instrument} info={level} href="/profil" />}
       <WeekCard week={progress.week} streak={streak} />
       <MonthRow month={progress.month} />
       {progress.almost && <AlmostCard almost={progress.almost} />}
