@@ -16,6 +16,11 @@ import type {
   WeeklyPlan,
 } from "@/types";
 import { syncBadges } from "@/lib/badges/sync";
+import { getIntlLocale } from "@/i18n/server";
+import { goalName } from "@/lib/goal-format";
+import { getMyGoals, type GoalView } from "@/lib/goals-server";
+import { parisDay } from "@/lib/streak";
+import { weeklyShares, type WeekContext } from "@/lib/weekly-plan-goals";
 
 /**
  * Le plan de la semaine.
@@ -95,6 +100,8 @@ interface GenerationInput {
   /** Morceaux deja en cours, pour ne pas en proposer un quatrieme. */
   learningCount: number;
   coversCount: number;
+  /** Ce que mes objectifs demandent cette semaine : ils passent d'abord. */
+  fromGoals: GoalDraft[];
 }
 
 /**
@@ -113,10 +120,12 @@ function buildGoals(input: GenerationInput, t: PlanT): GoalDraft[] {
     lastWeekDays,
     learningCount,
     coversCount,
+    fromGoals,
   } = input;
 
-  const drafts: GoalDraft[] = [];
-  const usedSongIds = new Set<string>();
+  const drafts: GoalDraft[] = [...fromGoals];
+  const usedSongIds = new Set(fromGoals.map((draft) => draft.song_id).filter((id): id is string => !!id));
+  const has = (kind: GoalDraft["kind"]) => drafts.some((draft) => draft.kind === kind);
 
   const learning = songs.filter((song) => song.status === "learning");
 
@@ -126,7 +135,7 @@ function buildGoals(input: GenerationInput, t: PlanT): GoalDraft[] {
   const tempoCandidates = learning
     .map((song) => {
       const target = songTargetBpm(song);
-      if (!target) return null;
+      if (!target || usedSongIds.has(song.id)) return null;
       const best = bestBpm.get(song.id) ?? 0;
       if (best >= target.bpm) return null;
       return { song, target: target.bpm, best, gap: target.bpm - best };
@@ -136,8 +145,9 @@ function buildGoals(input: GenerationInput, t: PlanT): GoalDraft[] {
     )
     .sort((a, b) => a.gap - b.gap);
 
+  // Un seul morceau au tempo par semaine, sauf si les objectifs en demandent plus.
   const tempo = tempoCandidates[0];
-  if (tempo) {
+  if (tempo && !has("tempo") && drafts.length < GOALS_PER_WEEK) {
     // On ne demande pas la cible finale : on demande la prochaine marche.
     const step = Math.min(
       tempo.target,
@@ -165,6 +175,7 @@ function buildGoals(input: GenerationInput, t: PlanT): GoalDraft[] {
   //    session soit atteint. C'est la seule trace de difficulte que le
   //    journal enregistre.
   for (const song of learning) {
+    if (drafts.length >= GOALS_PER_WEEK) break;
     if (usedSongIds.has(song.id)) continue;
     const section = weakSections.get(song.id);
     if (!section) continue;
@@ -234,7 +245,7 @@ function buildGoals(input: GenerationInput, t: PlanT): GoalDraft[] {
   // 5. La regularite : un jour de plus que la semaine derniere, plafonne
   //    a cinq. Un objectif de serie qui demande sept jours se casse le
   //    mardi et ne se repare jamais.
-  if (drafts.length < GOALS_PER_WEEK) {
+  if (drafts.length < GOALS_PER_WEEK && !has("days")) {
     const days = Math.min(5, Math.max(3, lastWeekDays + 1));
     drafts.push({
       kind: "days",
@@ -253,7 +264,7 @@ function buildGoals(input: GenerationInput, t: PlanT): GoalDraft[] {
 
   // 6. Une cover, quand il n'y en a encore aucune : c'est le geste qui
   //    fait exister le cote social de l'app.
-  if (drafts.length < GOALS_PER_WEEK && coversCount === 0) {
+  if (drafts.length < GOALS_PER_WEEK && coversCount === 0 && !has("cover")) {
     drafts.push({
       kind: "cover",
       title: t("goal.coverTitle"),
@@ -268,7 +279,7 @@ function buildGoals(input: GenerationInput, t: PlanT): GoalDraft[] {
 
   // 7. Le volume, en dernier recours : ce n'est pas un objectif de
   //    guitariste, c'est un objectif de compteur.
-  while (drafts.length < GOALS_PER_WEEK) {
+  if (drafts.length < GOALS_PER_WEEK && !has("minutes")) {
     const minutes = Math.max(60, Math.round((lastWeekMinutes * 1.1) / 15) * 15);
     drafts.push({
       kind: "minutes",
@@ -286,6 +297,41 @@ function buildGoals(input: GenerationInput, t: PlanT): GoalDraft[] {
   }
 
   return drafts.slice(0, GOALS_PER_WEEK);
+}
+
+/** La part de la semaine de chaque objectif personnel (lib/weekly-plan-goals.ts). */
+async function draftsFromGoals(week: WeekContext, songs: Song[], t: PlanT): Promise<GoalDraft[]> {
+  let running: GoalView[];
+  try {
+    running = (await getMyGoals()).filter((goal) => goal.status === "running");
+  } catch (error) {
+    // Le plan se fait sans eux plutot que pas du tout.
+    console.error("Error reading goals for the weekly plan:", error);
+    return [];
+  }
+  const shares = weeklyShares(running, week, GOALS_PER_WEEK);
+  if (shares.length === 0) return [];
+  const [tg, intlLocale] = await Promise.all([getTranslations("goals"), getIntlLocale()]);
+  const titles = new Map(songs.map((song) => [song.id, song.title]));
+
+  return shares.map(({ goal, kind, target, baseline }, position): GoalDraft => {
+    const title = goal.song_id ? titles.get(goal.song_id) ?? "" : "";
+    return {
+      kind,
+      title:
+        kind === "tempo" ? t("goal.tempoTitle", { title, step: target })
+        : kind === "mastery" ? t("goal.masteryTitle", { title })
+        : kind === "minutes" ? t("goal.minutesTitle", { minutes: target })
+        : kind === "days" ? t("goal.daysTitle", { days: target })
+        : t("goal.coverOne"),
+      detail: t("goal.fromGoal", { name: goalName(goal, parisDay(), intlLocale, tg) }),
+      song_id: kind === "tempo" || kind === "mastery" ? goal.song_id : null,
+      target_value: target,
+      baseline_value: baseline,
+      unit: kind === "tempo" ? "BPM" : kind === "minutes" ? "min" : kind === "days" ? "days" : null,
+      position,
+    };
+  });
 }
 
 /** Pourquoi ce morceau-la : son origine, quand un pont l'a ajoute. */
@@ -512,6 +558,8 @@ async function generateGoalsFor(
   const weakSections = new Map<string, SongSection>();
   let lastWeekMinutes = 0;
   const lastWeekDays = new Set<string>();
+  let weekMinutes = 0;
+  const weekDays = new Set<string>();
 
   for (const session of sessions) {
     if (session.song_id && session.bpm_achieved !== null) {
@@ -538,8 +586,28 @@ async function generateGoalsFor(
     if (practicedAt >= previousWeekStart && practicedAt < weekStartDate) {
       lastWeekMinutes += session.duration_minutes;
       lastWeekDays.add(formatDateLocal(practicedAt));
+    } else if (practicedAt >= weekStartDate) {
+      weekMinutes += session.duration_minutes;
+      weekDays.add(formatDateLocal(practicedAt));
     }
   }
+
+  const t = await getTranslations("weeklyPlan");
+  const fromGoals = await draftsFromGoals(
+    {
+      weekStart,
+      lastWeekMinutes,
+      weekMinutes,
+      weekDays: weekDays.size,
+      songs: new Map(
+        songs
+          .filter((song) => song.status !== "mastered")
+          .map((song) => [song.id, { best: bestBpm.get(song.id) ?? 0, target: songTargetBpm(song)?.bpm ?? null }])
+      ),
+    },
+    songs,
+    t
+  );
 
   const drafts = buildGoals({
     songs,
@@ -549,7 +617,8 @@ async function generateGoalsFor(
     lastWeekDays: lastWeekDays.size,
     learningCount: songs.filter((song) => song.status === "learning").length,
     coversCount: coversResult.count ?? 0,
-  }, await getTranslations("weeklyPlan"));
+    fromGoals,
+  }, t);
 
   const { data, error } = await supabase
     .from("weekly_goals")

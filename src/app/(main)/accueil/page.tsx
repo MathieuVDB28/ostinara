@@ -7,6 +7,8 @@ import {
 } from "@/lib/actions/practice";
 import { getRoutines } from "@/lib/actions/routines";
 import { getHomeProgress } from "@/lib/home-progress";
+import { getMyGoals } from "@/lib/goals-server";
+import { parisDay } from "@/lib/streak";
 import { getMyLevels } from "@/lib/level-server";
 import { getTodayPath } from "@/lib/paths/server";
 import { getWeeklyPlan } from "@/lib/actions/weekly-plan";
@@ -77,6 +79,7 @@ export default async function AccueilPage() {
     levels,
     periodRecap,
     todayPath,
+    goals,
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -107,6 +110,7 @@ export default async function AccueilPage() {
     getMyLevels(),
     getPeriodRecapBanner(),
     getTodayPath(),
+    getMyGoals(),
   ]);
 
   const tPaths = await getTranslations("paths");
@@ -147,6 +151,8 @@ export default async function AccueilPage() {
       displayName={profile?.display_name || profile?.username || null}
       practiceStats={practiceStats}
       progress={progress}
+      goals={goals}
+      day={parisDay()}
       level={levels[0] ?? null}
       pending={{
         friends: pendingFriends,

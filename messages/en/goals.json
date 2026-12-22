@@ -8,7 +8,12 @@
   "createMine": "Create my own",
   "edit": "Edit",
   "entry": "My goals",
-  "entryHint": "Something to aim for this month, quarter or year",
+  "seeAll": "See all",
+  "invite": "Give yourself something to aim for this month, quarter or year.",
+  "setOne": "Set a goal",
+  "reachedNow": "Goal reached",
+  "gained": "+{amount}",
+  "debriefTitle": "Your goals",
   "section": {
     "running": "In progress",
     "upcoming": "Coming up",

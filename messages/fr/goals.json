@@ -8,7 +8,12 @@
   "createMine": "Créer le mien",
   "edit": "Modifier",
   "entry": "Mes objectifs",
-  "entryHint": "Un cap pour le mois, le trimestre ou l'année",
+  "seeAll": "Tout voir",
+  "invite": "Donne-toi un cap pour le mois, le trimestre ou l'année.",
+  "setOne": "Fixer un objectif",
+  "reachedNow": "Objectif atteint",
+  "gained": "+{amount}",
+  "debriefTitle": "Tes objectifs",
   "section": {
     "running": "En cours",
     "upcoming": "À venir",

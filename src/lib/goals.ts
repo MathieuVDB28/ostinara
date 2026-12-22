@@ -109,7 +109,7 @@ export interface GoalJournal {
   primaryInstrument: Instrument;
   sessions: GoalSessionRow[];
   /** Exercices notes en session, avec leur tempo. */
-  exercises: { exercise_id: string; practiced_at: string; bpm: number }[];
+  exercises: { session_id: string; exercise_id: string; practiced_at: string; bpm: number }[];
   /** Le record garde sur la fiche de chaque exercice (user_exercises), sans date. */
   exerciseBest: Map<string, number>;
   /** Activites song_mastered. */

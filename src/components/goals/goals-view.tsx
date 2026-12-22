@@ -106,7 +106,7 @@ export function GoalsList({ goals, isPaid, today }: { goals: GoalView[]; isPaid:
 }
 
 /** Le chiffre d'un objectif en cours : « 14 h 20 / 20 h », « 76 / 84 BPM », « 60 % ». */
-function Reading({ goal, big = false }: { goal: GoalView; big?: boolean }) {
+export function Reading({ goal, big = false }: { goal: GoalView; big?: boolean }) {
   const t = useTranslations("goals");
   const small = big ? "text-2xl text-muted-foreground" : "text-base text-muted-foreground";
   // Aucun tempo note : la cible seule, « 0 BPM » ne voudrait rien dire.
@@ -131,7 +131,7 @@ function Reading({ goal, big = false }: { goal: GoalView; big?: boolean }) {
   );
 }
 
-function GoalRow({ goal, today }: { goal: GoalView; today: string }) {
+export function GoalRow({ goal, today }: { goal: GoalView; today: string }) {
   const t = useTranslations("goals");
   const te = useTranslations("enums");
   const locale = useIntlLocale();

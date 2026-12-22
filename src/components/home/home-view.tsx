@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { PeriodRecapBanner, YearRecapBanner } from "@/components/year-recap/year-recap-banner";
 import { ProgressBlocks } from "./progress-blocks";
 import type { HomeProgress } from "@/lib/home-progress";
+import type { GoalView } from "@/lib/goals-server";
 import type { MyLevel } from "@/lib/level-server";
 import { useIntlLocale } from "@/i18n/intl-locale";
 import { ArrowRight, ChevronRight, Music, Play, Search, Star, Trophy, UserPlus, Users } from "lucide-react";
@@ -26,6 +27,9 @@ interface HomeViewProps {
   practiceStats: PracticeStats;
   /** « Ou j'en suis » : semaine, mois, morceau proche du but, badge, session proposee. */
   progress: HomeProgress;
+  /** Mes objectifs (lib/goals-server.ts), et le jour a Paris. */
+  goals: GoalView[];
+  day: string;
   /** Le niveau de l'instrument principal (lib/level.ts). */
   level: MyLevel | null;
   pending: {
@@ -62,6 +66,8 @@ export function HomeView({
   displayName,
   practiceStats,
   progress,
+  goals,
+  day,
   level,
   pending,
   upcoming,
@@ -123,7 +129,7 @@ export function HomeView({
               }
             />
           )}
-          <ProgressBlocks progress={progress} streak={practiceStats.currentStreak} level={level} />
+          <ProgressBlocks progress={progress} goals={goals} day={day} streak={practiceStats.currentStreak} level={level} />
           {!progress.suggestion && <NoSongYet />}
           <PendingBlock pending={pending} />
           <UpcomingBlock events={upcoming} />

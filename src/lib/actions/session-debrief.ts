@@ -4,6 +4,7 @@ import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { getMyPrimaryInstrument } from "@/lib/instruments-server";
 import { requirePaidPlan } from "@/lib/actions/plan";
+import { getSessionGoalGains } from "@/lib/goals-server";
 import { getSessionLevelGain } from "@/lib/level-server";
 import { syncBadges } from "@/lib/badges/sync";
 import { computeStreak, mondayOf, parisDay, shiftDay } from "@/lib/streak";
@@ -75,7 +76,7 @@ export async function getSessionDebrief(sessionKey: string): Promise<SessionDebr
   const monday = mondayOf(today);
   const lastMonday = shiftDay(monday, -7);
 
-  const [songsRes, exercisesRes, priorSongRows, allDays, weekGoalRes, plan, badgeStatuses, level] = await Promise.all([
+  const [songsRes, exercisesRes, priorSongRows, allDays, weekGoalRes, plan, badgeStatuses, level, goals] = await Promise.all([
     songIds.length
       ? supabase.from("songs").select("id, title, artist, cover_url, target_bpm, tab_bpm, spotify_bpm").in("id", songIds)
       : Promise.resolve({ data: [] as SongRow[] }),
@@ -113,6 +114,11 @@ export async function getSessionDebrief(sessionKey: string): Promise<SessionDebr
     requirePaidPlan(),
     syncBadges({ revalidate: false }),
     getSessionLevelGain(rowIds, instrument, practicedAt),
+    // Un objectif illisible ne doit pas priver du bilan.
+    getSessionGoalGains(rowIds, practicedAt).catch((goalError) => {
+      console.error("Error reading session goals:", goalError);
+      return [];
+    }),
   ]);
 
   const songs = new Map(((songsRes.data ?? []) as SongRow[]).map((s) => [s.id, s]));
@@ -270,6 +276,7 @@ export async function getSessionDebrief(sessionKey: string): Promise<SessionDebr
     week: { minutes: weekMinutes, added: sessionInWeek, goal, lastWeek },
     streak: { current: after.current, before: before.current, longest: after.longest },
     level,
+    goals,
     badge: closestBadge(badgeStatuses ?? []),
     suggestion,
     takeSong,

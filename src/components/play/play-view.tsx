@@ -23,6 +23,7 @@ import { PlannedSessionsSection } from "./planned-sessions-section";
 import { PlanSessionModal, type PlanPreset } from "./plan-session-modal";
 import type { AgendaEvent } from "@/lib/agenda";
 import { AgendaView } from "./agenda-view";
+import type { GoalView } from "@/lib/goals-server";
 import { CarnetView } from "./carnet-view";
 import { PlaySetlistPanel } from "./play-setlist-panel";
 import { PlayQueuePanel, STORAGE_KEY } from "./play-queue-panel";
@@ -99,6 +100,8 @@ interface PlayViewProps {
   initialSongId?: string;
   /** Le plan de la semaine — la raison de revenir le lundi. */
   weeklyPlan: WeeklyPlan | null;
+  goals: GoalView[];
+  today: string;
   /** Les chiffres du Carnet. */
   practiceStats: PracticeStats;
   /** Quinze semaines de calendrier de pratique. */
@@ -168,6 +171,8 @@ export function PlayView({
   initialExerciseId,
   initialSongId,
   weeklyPlan,
+  goals,
+  today,
   practiceStats,
   calendar,
   recentSessions,
@@ -548,6 +553,8 @@ export function PlayView({
           calendar={calendar}
           recentSessions={recentSessions}
           weeklyPlan={weeklyPlan}
+          goals={goals}
+          today={today}
           resume={resumeCard}
           focusSong={currentFocus}
           focusBestBpm={focusBestBpm}

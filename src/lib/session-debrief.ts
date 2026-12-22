@@ -7,6 +7,7 @@
  * client comme cote serveur.
  */
 
+import type { SessionGoalGain } from "@/lib/goals-server";
 import type { BadgeStatus } from "@/lib/badges/catalog";
 import { BADGES_BY_ID } from "@/lib/badges/catalog";
 import type { LevelInfo } from "@/lib/level";
@@ -45,6 +46,8 @@ export interface SessionDebrief {
   streak: { current: number; before: number; longest: number };
   /** Le niveau de l'instrument de la session, avant et apres elle (lib/level.ts). */
   level: { before: LevelInfo; after: LevelInfo; gained: number } | null;
+  /** Les objectifs que la session a fait avancer (lib/goals-server.ts). */
+  goals: SessionGoalGain[];
   /** Le badge a paliers le plus proche de son prochain niveau. */
   badge: { id: string; level: number; value: number; next: number } | null;
   /** La suite proposee pour la prochaine fois. */

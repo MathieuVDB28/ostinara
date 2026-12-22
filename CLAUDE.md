@@ -202,7 +202,11 @@ Les sections suivantes, jusqu'a « Dashboard », decrivent ce chantier ; les bil
 - Mesures : `minutes` (stockees en minutes, saisies en heures), `sessions`, `days`, `mastered`, `song`, `tempo`, `exercise_tempo`, `bpm` (`computeBpmGains`), `covers`, `free`. On modifie la cible, la periode et l'instrument, jamais la mesure. « Termine a X % », jamais « manque » : prolonger (garde la date de debut) ou recommencer (`?depuis=<id>`).
 - Free : 2 en cours ou a venir (`FREE_GOAL_LIMIT`), sans tempo ni « En avance / En retard » (`goalPace`). Les limites sont aussi tenues par le trigger `check_goal`.
 - **Objectif de tempo date** : la source est `goals` ; `song_parts.goal_bpm` / `goal_date` n'en sont que la copie (trigger `mirror_tempo_goal`), ne jamais les ecrire directement. Un seul ouvert par morceau et instrument.
-- Actions `src/lib/actions/goals.ts`, mise en mots `src/lib/goal-format.ts`, composants `src/components/goals/`, textes `messages/*/goals.json`. Entrees : lien dans le Carnet, fin du bilan de l'annee (`/jouer/objectifs/nouveau?annee=<annee>`). A venir : accueil, bilan de session et plan de la semaine (lot 2), push, feed, badge et bilans (lot 3).
+- Actions `src/lib/actions/goals.ts`, mise en mots `src/lib/goal-format.ts`, composants `src/components/goals/`, textes `messages/*/goals.json`. Entree en fin de bilan de l'annee : `/jouer/objectifs/nouveau?annee=<annee>`.
+- **Resume** : `GoalsBlock` (`goals-block.tsx`), les 2 qui finissent le plus tot ou l'invitation a en fixer un, sur l'accueil (sous la semaine), dans le Carnet (sous le plan) et dans Profil > Progression.
+- **Bilan de session** : `getSessionGoalGains` mesure chaque objectif avec et sans les lignes de la session (3 au plus, l'atteint d'abord), carte `SessionGoals`.
+- **Plan de la semaine** : `weeklyShares` (`src/lib/weekly-plan-goals.ts`, pur) donne la part hebdomadaire des objectifs, qui passent avant les idees du plan (« Pour ton objectif : … »). Un retard ne demande pas plus de 1,5 fois la semaine passee (180 min au moins). Pas de part pour un objectif sur un seul instrument, les BPM gagnes, les morceaux maitrises, un exercice ou un objectif libre. Un objectif cree en cours de semaine entre au plan suivant, ou en regenerant.
+- A venir (lot 3) : push, feed, badge et bilans.
 
 ### Carte des competences
 - Calcul pur dans `src/lib/skill-map.ts` (`buildSkillMap`), lecture dans `src/lib/skill-map-server.ts` (`getMySkillMaps`, une carte par instrument joue, le principal d'abord). Score sur 100 par categorie d'exercice de l'instrument (`EXERCISE_CATEGORIES`) : moyenne de la regularite (minutes des 8 dernieres semaines, `practice_session_exercises`, 120 min = plein) et du tempo (meilleur BPM de chaque exercice entre son tempo de depart et sa cible, `user_exercises`) ; sans exercice a tempo, la regularite seule ; jamais travaillee : 0.
@@ -1076,7 +1080,7 @@ get_practice_leaderboard(p_user_id UUID, p_period TEXT, p_limit INTEGER DEFAULT 
 | `goals.ts` | previewGoal, createGoal, updateGoal, extendGoal, setFreeGoalDone, deleteGoal (limite 2 free) |
 | `pro.ts` (ajout) | getBeforeAfterShare, shareBeforeAfter, unshareBeforeAfter |
 
-Lectures serveur hors actions : `getHomeProgress` (`src/lib/home-progress.ts`), `getMyLevels` / `getSessionLevelGain` (`src/lib/level-server.ts`), `getMySkillMaps` (`src/lib/skill-map-server.ts`), `getMyPaths` / `getTodayPath` (`src/lib/paths/server.ts`), `loadRecap` (`src/lib/recap-data.ts`).
+Lectures serveur hors actions : `getHomeProgress` (`src/lib/home-progress.ts`), `getMyGoals` / `getSessionGoalGains` (`src/lib/goals-server.ts`), `getMyLevels` / `getSessionLevelGain` (`src/lib/level-server.ts`), `getMySkillMaps` (`src/lib/skill-map-server.ts`), `getMyPaths` / `getTodayPath` (`src/lib/paths/server.ts`), `loadRecap` (`src/lib/recap-data.ts`).
 
 ---
 

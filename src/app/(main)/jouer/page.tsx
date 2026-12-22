@@ -1,4 +1,6 @@
 import { getMySkillMaps } from "@/lib/skill-map-server";
+import { getMyGoals } from "@/lib/goals-server";
+import { parisDay } from "@/lib/streak";
 import { getMyPaths, getPathSessionItems } from "@/lib/paths/server";
 import type { RoutineWithItems } from "@/types";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
@@ -59,6 +61,7 @@ export default async function JouerPage({
     agenda,
     calendarToken,
     skillMaps,
+    goals,
   ] = await Promise.all([
     getSongs(),
     getExercises(),
@@ -82,6 +85,7 @@ export default async function JouerPage({
     getAgenda(),
     getCalendarToken(),
     getMySkillMaps(),
+    getMyGoals(),
   ]);
 
   // `?parcours=<id>` : la seance du jour d'un parcours guide, chargee comme une routine.
@@ -109,6 +113,8 @@ export default async function JouerPage({
       initialExerciseId={initialExerciseId}
       initialSongId={initialSongId}
       weeklyPlan={weeklyPlan}
+      goals={goals}
+      today={parisDay()}
       practiceStats={practiceStats}
       calendar={calendar}
       recentSessions={recentSessions}

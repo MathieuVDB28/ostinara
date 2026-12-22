@@ -59,11 +59,11 @@ export async function loadGoalJournal(goals: MeasuredGoal[]): Promise<GoalJourna
         )
       : Promise.resolve([]),
     exerciseIds.length
-      ? fetchAllRows<{ id: string; exercise_id: string; bpm_achieved: number; session: { practiced_at: string } | { practiced_at: string }[] }>(
+      ? fetchAllRows<{ id: string; practice_session_id: string; exercise_id: string; bpm_achieved: number; session: { practiced_at: string } | { practiced_at: string }[] }>(
           (from, to) =>
             supabase
               .from("practice_session_exercises")
-              .select("id, exercise_id, bpm_achieved, session:practice_sessions!inner(practiced_at, user_id)")
+              .select("id, practice_session_id, exercise_id, bpm_achieved, session:practice_sessions!inner(practiced_at, user_id)")
               .eq("session.user_id", user.id)
               .in("exercise_id", exerciseIds)
               .not("bpm_achieved", "is", null)
@@ -121,6 +121,7 @@ export async function loadGoalJournal(goals: MeasuredGoal[]): Promise<GoalJourna
     primaryInstrument,
     sessions,
     exercises: exercises.map((e) => ({
+      session_id: e.practice_session_id,
       exercise_id: e.exercise_id,
       bpm: e.bpm_achieved,
       practiced_at: (Array.isArray(e.session) ? e.session[0] : e.session).practiced_at,
@@ -132,22 +133,27 @@ export async function loadGoalJournal(goals: MeasuredGoal[]): Promise<GoalJourna
   };
 }
 
-/** Mes objectifs, mesures. Ceux qui viennent d'etre atteints sont enregistres comme tels. */
-export const getMyGoals = cache(async (): Promise<GoalView[]> => {
+/** Les lignes et le journal, lus une fois par requete (page, plan de la semaine, bilan de session). */
+const loadMine = cache(async (): Promise<{ goals: Goal[]; journal: GoalJournal; paid: boolean } | null> => {
   const user = await getAuthenticatedUser();
-  if (!user) return [];
+  if (!user) return null;
   const supabase = await createClient();
   const { data, error } = await supabase.from("goals").select("*").eq("user_id", user.id).order("end_date").limit(500);
   if (error) {
     console.error("Error fetching goals:", error);
-    return [];
+    return null;
   }
   const goals = (data ?? []) as Goal[];
-  if (goals.length === 0) return [];
+  if (goals.length === 0) return null;
+  const [journal, plan] = await Promise.all([loadGoalJournal(goals), requirePaidPlan(), localizeItems(goals)]);
+  return journal && { goals, journal, paid: plan.allowed };
+});
 
-  const [journal, plan] = await Promise.all([loadGoalJournal(goals), requirePaidPlan()]);
-  if (!journal) return [];
-  await localizeItems(goals);
+/** Mes objectifs, mesures. Ceux qui viennent d'etre atteints sont enregistres comme tels. */
+export const getMyGoals = cache(async (): Promise<GoalView[]> => {
+  const [user, mine] = await Promise.all([getAuthenticatedUser(), loadMine()]);
+  if (!user || !mine) return [];
+  const { goals, journal, paid } = mine;
 
   const changes: { id: string; reached_at: string | null }[] = [];
   const views = goals.map((row): GoalView => {
@@ -167,13 +173,50 @@ export const getMyGoals = cache(async (): Promise<GoalView[]> => {
       status,
       current: measure.current,
       percent: status === "reached" ? 100 : Math.min(99, measure.percent),
-      pace: plan.allowed && status === "running" ? goalPace(goal, measure, journal) : null,
+      pace: paid && status === "running" ? goalPace(goal, measure, journal) : null,
     };
   });
 
   if (changes.length > 0) await saveReached(user.id, changes);
   return views;
 });
+
+/** Ce qu'une session vient de faire avancer, l'objectif atteint d'abord. */
+export interface SessionGoalGain {
+  goal: GoalView;
+  before: { current: number; percent: number };
+  reachedNow: boolean;
+}
+
+const MAX_GAINS = 3;
+
+export async function getSessionGoalGains(rowIds: string[], since: string): Promise<SessionGoalGain[]> {
+  const [mine, views] = await Promise.all([loadMine(), getMyGoals()]);
+  if (!mine) return [];
+  const { journal } = mine;
+  const ids = new Set(rowIds);
+  const masteredNow = new Set(
+    journal.mastered.filter((m) => m.at >= since).map((m) => `${m.songId}:${m.instrument ?? journal.primaryInstrument}`)
+  );
+  // Le meme journal, sans cette session ni ce qui a ete maitrise depuis son debut.
+  const without: GoalJournal = {
+    ...journal,
+    sessions: journal.sessions.filter((s) => !ids.has(s.id)),
+    exercises: journal.exercises.filter((e) => !ids.has(e.session_id)),
+    exerciseBest: new Map(),
+    mastered: journal.mastered.filter((m) => m.at < since),
+    parts: new Map([...journal.parts].map(([key, part]) => [key, masteredNow.has(key) ? { ...part, mastered: false } : part])),
+  };
+  return views
+    .filter((goal) => goal.kind !== "free" && (goal.status === "running" || (goal.reached_at && parisDay(goal.reached_at) >= parisDay(since))))
+    .map((goal) => {
+      const measure = measureGoal(goal, without);
+      return { goal, before: { current: measure.current, percent: measure.percent }, reachedNow: goal.status === "reached" && !measure.reachedAt };
+    })
+    .filter((gain) => gain.reachedNow || gain.goal.current > gain.before.current)
+    .sort((a, b) => Number(b.reachedNow) - Number(a.reachedNow) || b.goal.percent - a.goal.percent)
+    .slice(0, MAX_GAINS);
+}
 
 /** Le nom d'un exercice systeme dans la langue de la page. */
 async function localizeItems(goals: Goal[]): Promise<void> {

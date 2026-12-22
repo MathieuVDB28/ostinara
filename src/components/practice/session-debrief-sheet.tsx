@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Flame, Mic, Trophy, TrendingUp, X } from "lucide-react";
 import { useIntlLocale } from "@/i18n/intl-locale";
 import { BadgeMedal } from "@/components/badges/badge-medal";
+import { SessionGoals } from "@/components/goals/session-goals";
 import { LevelGainCard } from "@/components/level/level-card";
 import { ProUpsell } from "@/components/subscription/pro-upsell";
 import { badgeLabel } from "@/lib/badges/catalog";
@@ -154,6 +155,7 @@ function DebriefContent({ debrief, onClose }: { debrief: SessionDebrief; onClose
       <section aria-label={t("advancing")} className="flex flex-col gap-2.5">
         <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">{t("advancing")}</span>
         <WeekCard week={week} />
+        {debrief.goals.length > 0 && <SessionGoals gains={debrief.goals} />}
         {debrief.level && debrief.level.gained > 0 && (
           <LevelGainCard
             instrument={debrief.instrument}

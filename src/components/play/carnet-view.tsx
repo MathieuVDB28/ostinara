@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarPlus, ChevronRight, History, Play, RotateCcw, Users, X } from "lucide-react";
+import { CalendarPlus, History, Play, RotateCcw, Users, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useIntlLocale } from "@/i18n/intl-locale";
 import type { CommonT } from "@/i18n/types";
 import { Cover } from "@/components/ui/cover";
 import { Frets } from "@/components/ui/frets";
+import { GoalsBlock } from "@/components/goals/goals-block";
+import type { GoalView } from "@/lib/goals-server";
 import { WeeklyPlanCard } from "@/components/plan/weekly-plan-card";
 import { songTempoProgress } from "@/lib/song-progress";
 import { calendarDaysAgo } from "@/lib/streak";
@@ -26,6 +28,8 @@ interface CarnetViewProps {
   calendar: HeatmapData;
   recentSessions: PracticeSessionWithSong[];
   weeklyPlan: WeeklyPlan | null;
+  goals: GoalView[];
+  today: string;
   /** La carte « Reprendre », deja composee par PlayView. */
   resume: React.ReactNode;
   /** Le morceau en cours, quand il n'y a pas de derniere session a reprendre. */
@@ -77,6 +81,8 @@ export function CarnetView({
   calendar,
   recentSessions,
   weeklyPlan,
+  goals,
+  today,
   resume,
   focusSong,
   focusBestBpm,
@@ -96,7 +102,6 @@ export function CarnetView({
 }: CarnetViewProps) {
   const t = useTranslations("play.carnet");
   const tc = useTranslations("common");
-  const tg = useTranslations("goals");
   const intlLocale = useIntlLocale();
   const total = splitMinutes(stats.totalMinutes);
   const focusTempo = focusSong ? songTempoProgress(focusSong, focusBestBpm) : null;
@@ -241,16 +246,7 @@ export function CarnetView({
 
       <div className="min-w-0 space-y-6 lg:col-start-2 lg:row-start-2">
         {weeklyPlan && <WeeklyPlanCard plan={weeklyPlan} onWorkOnSong={onWorkOnSong} onPlanSong={onPlanSong} />}
-        <Link
-          href="/jouer/objectifs"
-          className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 transition-colors hover:bg-accent"
-        >
-          <span className="min-w-0">
-            <span className="block font-semibold">{tg("entry")}</span>
-            <span className="block text-xs text-muted-foreground">{tg("entryHint")}</span>
-          </span>
-          <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-        </Link>
+        <GoalsBlock goals={goals} today={today} />
       </div>
 
       {/* Routines + reprise de la derniere session montee */}
