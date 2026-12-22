@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarPlus, History, Play, RotateCcw, Users, X } from "lucide-react";
+import { CalendarPlus, ChevronRight, History, Play, RotateCcw, Users, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useIntlLocale } from "@/i18n/intl-locale";
 import type { CommonT } from "@/i18n/types";
@@ -96,6 +96,7 @@ export function CarnetView({
 }: CarnetViewProps) {
   const t = useTranslations("play.carnet");
   const tc = useTranslations("common");
+  const tg = useTranslations("goals");
   const intlLocale = useIntlLocale();
   const total = splitMinutes(stats.totalMinutes);
   const focusTempo = focusSong ? songTempoProgress(focusSong, focusBestBpm) : null;
@@ -238,11 +239,19 @@ export function CarnetView({
         </section>
       )}
 
-      {weeklyPlan && (
-        <div className="min-w-0 lg:col-start-2 lg:row-start-2">
-          <WeeklyPlanCard plan={weeklyPlan} onWorkOnSong={onWorkOnSong} onPlanSong={onPlanSong} />
-        </div>
-      )}
+      <div className="min-w-0 space-y-6 lg:col-start-2 lg:row-start-2">
+        {weeklyPlan && <WeeklyPlanCard plan={weeklyPlan} onWorkOnSong={onWorkOnSong} onPlanSong={onPlanSong} />}
+        <Link
+          href="/jouer/objectifs"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 transition-colors hover:bg-accent"
+        >
+          <span className="min-w-0">
+            <span className="block font-semibold">{tg("entry")}</span>
+            <span className="block text-xs text-muted-foreground">{tg("entryHint")}</span>
+          </span>
+          <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+        </Link>
+      </div>
 
       {/* Routines + reprise de la derniere session montee */}
       {(routines.length > 0 || lastSessionCount > 0) && (

@@ -17,6 +17,7 @@ import exercises from "./exercises.json";
 import forum from "./forum.json";
 import friends from "./friends.json";
 import gear from "./gear.json";
+import goals from "./goals.json";
 import home from "./home.json";
 import ics from "./ics.json";
 import install from "./install.json";
@@ -75,6 +76,7 @@ const messages = {
   "forum": forum,
   "friends": friends,
   "gear": gear,
+  "goals": goals,
   "home": home,
   "ics": ics,
   "install": install,

@@ -197,6 +197,13 @@ Les sections suivantes, jusqu'a « Dashboard », decrivent ce chantier ; les bil
 - Contenu dans le code : `src/lib/paths/catalog.ts` (5 parcours : guitare, basse, batterie, clavier, tous instruments ; 5 seances par semaine, puis des jours de bilan), textes dans `messages/*/paths.json` (`catalog.<id>`). Avancement deduit des sessions (`src/lib/paths/server.ts`) : un jour (Paris) depuis le debut avec un exercice du parcours = une seance faite, rien a cocher.
 - `?parcours=<id>` dans Jouer charge la seance du jour comme une routine (file). Tant qu'un parcours attend sa seance du jour, elle devient la session proposee de l'accueil. Entree dans Jouer > Exercices. Actions : `startPath` / `leavePath` (`src/lib/actions/paths.ts`), composants `src/components/paths/paths-view.tsx`.
 
+### Objectifs (`/jouer/objectifs`, `/<id>`, `/<id>/modifier`, `/nouveau`)
+- Migration `20261212_goals` : table `goals` (mesure `kind`, cible, instrument ou tous, morceau ou exercice, periode mois / trimestre / annee / dates libres). L'avancement n'est pas stocke : `measureGoal` (`src/lib/goals.ts`, calcul pur) le recompte depuis le debut de la periode, aux jours de Paris ; lecture `getMyGoals` (`src/lib/goals-server.ts`). `reached_at` est ecrit par le service role a la date ou la cible a ete passee, et retire si le journal change pendant la periode ; seul un objectif `free` se coche a la main.
+- Mesures : `minutes` (stockees en minutes, saisies en heures), `sessions`, `days`, `mastered`, `song`, `tempo`, `exercise_tempo`, `bpm` (`computeBpmGains`), `covers`, `free`. On modifie la cible, la periode et l'instrument, jamais la mesure. « Termine a X % », jamais « manque » : prolonger (garde la date de debut) ou recommencer (`?depuis=<id>`).
+- Free : 2 en cours ou a venir (`FREE_GOAL_LIMIT`), sans tempo ni « En avance / En retard » (`goalPace`). Les limites sont aussi tenues par le trigger `check_goal`.
+- **Objectif de tempo date** : la source est `goals` ; `song_parts.goal_bpm` / `goal_date` n'en sont que la copie (trigger `mirror_tempo_goal`), ne jamais les ecrire directement. Un seul ouvert par morceau et instrument.
+- Actions `src/lib/actions/goals.ts`, mise en mots `src/lib/goal-format.ts`, composants `src/components/goals/`, textes `messages/*/goals.json`. Entrees : lien dans le Carnet, fin du bilan de l'annee (`/jouer/objectifs/nouveau?annee=<annee>`). A venir : accueil, bilan de session et plan de la semaine (lot 2), push, feed, badge et bilans (lot 3).
+
 ### Carte des competences
 - Calcul pur dans `src/lib/skill-map.ts` (`buildSkillMap`), lecture dans `src/lib/skill-map-server.ts` (`getMySkillMaps`, une carte par instrument joue, le principal d'abord). Score sur 100 par categorie d'exercice de l'instrument (`EXERCISE_CATEGORIES`) : moyenne de la regularite (minutes des 8 dernieres semaines, `practice_session_exercises`, 120 min = plein) et du tempo (meilleur BPM de chaque exercice entre son tempo de depart et sa cible, `user_exercises`) ; sans exercice a tempo, la regularite seule ; jamais travaillee : 0.
 - Composant `SkillMapCard` / `ProfileSkillMaps` (`src/components/progress/skill-map-card.tsx`) : barres en 12 frettes triees, categorie la plus faible et un exercice a lancer. En tete de Jouer > Exercices (instrument principal, ouvre la fiche sur place) et dans Profil > Progression. Gratuit.
@@ -246,7 +253,7 @@ Les sections suivantes, jusqu'a « Dashboard », decrivent ce chantier ; les bil
 
 ### Fonctions Pro (progression)
 - **Montee de tempo** (`src/components/practice/metronome/tempo-ramp.tsx`) : sous le metronome de Jouer (`userPlan` passe a `Metronome`), depart, pas, toutes les N mesures (premiers temps via `onBeat`) ou N secondes, plafond ; relance repart du depart. Reglages dans le navigateur (`ostinara_tempo_ramp`). Free : `ProUpsell`.
-- **Objectif date** (migration `20261202_pro_tempo_goals_and_takes`) : `song_parts.goal_bpm` + `goal_date` (les deux ou aucun), par instrument, action `setTempoGoal` (`src/lib/actions/pro.ts`, poser = Pro, retirer = tous). Projection en avance / en retard : `projectTempoGoal` (`src/lib/tempo-goals.ts`, allure des 4 dernieres semaines). Rappel `tempo_goal_reminder` 7 jours avant si le tempo n'est pas atteint (cron `rehearsal-reminders`, `goal_reminded_at` remis a zero quand l'objectif change, rien si `practice_reminders` est coupe). Bloc `TempoGoalBlock` sous le tempo de la fiche morceau.
+- **Objectif date** (migration `20261202_pro_tempo_goals_and_takes`) : `song_parts.goal_bpm` + `goal_date` (les deux ou aucun), par instrument, copie de la table `goals` (voir **Objectifs**), action `setTempoGoal` (`src/lib/actions/pro.ts`, poser = Pro, retirer = tous). Projection en avance / en retard : `projectTempoGoal` (`src/lib/tempo-goals.ts`, allure des 4 dernieres semaines). Rappel `tempo_goal_reminder` 7 jours avant si le tempo n'est pas atteint (cron `rehearsal-reminders`, `goal_reminded_at` remis a zero quand l'objectif change, rien si `practice_reminders` est coupe). Bloc `TempoGoalBlock` sous le tempo de la fiche morceau.
 - **Prises privees et comparaison** : `song_takes` (soi seul, ajout reserve Pro/Band par RLS `has_paid_plan`, lecture et suppression gardees apres un retour en Free), fichiers dans le bucket `covers` au chemin `<moi>/takes/<morceau>/` (comptes dans les 20 Go, trigger `check_song_take`), envoi `uploadSongTakeFile`. Onglet « Prises » de la fiche : prises + covers du morceau, comparaison `TakeCompare` (cote a cote, ou bascule A / B au meme moment avec decalage).
 - **Avant / apres** (migration `20261210_before_after`) : bloc en tete de l'onglet Prises (premiere prise contre la derniere, `BeforeAfterBlock` dans `song-takes-panel.tsx`), « Comparer » et « Partager avec mes amis ». Le partage cree l'activite `before_after` (une par morceau, `shareBeforeAfter` / `unshareBeforeAfter` dans `src/lib/actions/pro.ts`, sans push) ; les prises restent privees, `attachBeforeAfter` (`src/lib/actions/activities.ts`) signe leurs liens au service role pour la carte du feed, seulement si elles sont a l'auteur. Supprimer une des prises retire la carte. Prise proposee : « Garder une prise de depart » dans le bilan de session si le morceau n'en a aucune, « Garder une prise d'arrivee » quand il vient d'etre maitrise (bilan de session et etape « morceau maitrise »).
 - **Export** (`/api/export`, Pro, Profil > Reglages > Mes stats et donnees) : ZIP sans compression (`src/lib/zip.ts`, CSV `;` + BOM, formules neutralisees) avec `stats/` (resume, temps par morceau, par mois, par instrument), sessions, morceaux, exercices en CSV et tout ce qui appartient a la personne en JSON, lu sous RLS. Un compte Free obtient une copie gratuite sur demande (politique de confidentialite, droits d'acces et de portabilite).
@@ -949,6 +956,20 @@ profile_private.recap_seen_month text           -- 'AAAA-MM' du dernier bilan de
 profile_private.recap_notified_week date
 profile_private.recap_notified_month text
 
+-- Objectifs personnels (20261212)
+goals (
+  id uuid PRIMARY KEY,
+  user_id uuid REFERENCES profiles,
+  kind text, target_value integer, title text,   -- title : objectif libre
+  instrument instrument,                         -- null : tous
+  song_id uuid REFERENCES songs, exercise_id uuid REFERENCES exercises,
+  item_title text, item_subtitle text, item_cover_url text, -- garde pour l'historique
+  period_kind text, start_date date, end_date date,
+  baseline_value integer,                        -- tempo : le meilleur a la creation
+  reached_at timestamptz,                        -- service role, sauf kind = 'free'
+  created_at timestamptz, updated_at timestamptz
+)
+
 -- Parcours guides (20261211)
 exercises.system_key text UNIQUE                -- cle stable des exercices systeme des parcours
 path_enrollments (
@@ -1052,6 +1073,7 @@ get_practice_leaderboard(p_user_id UUID, p_period TEXT, p_limit INTEGER DEFAULT 
 | `session-debrief.ts` | getSessionDebrief (bilan de fin de session) |
 | `self-versus.ts` | getSelfVersus (ce mois-ci contre le mois dernier) |
 | `paths.ts` | startPath (Free : un parcours a la fois), leavePath |
+| `goals.ts` | previewGoal, createGoal, updateGoal, extendGoal, setFreeGoalDone, deleteGoal (limite 2 free) |
 | `pro.ts` (ajout) | getBeforeAfterShare, shareBeforeAfter, unshareBeforeAfter |
 
 Lectures serveur hors actions : `getHomeProgress` (`src/lib/home-progress.ts`), `getMyLevels` / `getSessionLevelGain` (`src/lib/level-server.ts`), `getMySkillMaps` (`src/lib/skill-map-server.ts`), `getMyPaths` / `getTodayPath` (`src/lib/paths/server.ts`), `loadRecap` (`src/lib/recap-data.ts`).
@@ -1186,6 +1208,7 @@ EMAIL_FROM=                   # ex. "Ostinara <bonjour@mondomaine.fr>" (domaine 
 | Bilan du mois | non | oui | oui |
 | Avant / apres des prises | non | oui | oui |
 | Parcours guides | 1 a la fois | illimite | illimite |
+| Objectifs en cours ou a venir | 2, sans tempo ni allure | illimite | illimite |
 | Badge profil | non | Pro | Band |
 | Personnes sur le plan | 1 | 1 | 5 (titulaire + 4 places) |
 | Prix annuel | - | 86EUR/an (-20%) | 230EUR/an (-20%) |

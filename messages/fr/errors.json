@@ -217,5 +217,10 @@
   "plannedGuestFriend": "Tu ne peux inviter qu'un ami",
   "plannedPast": "Cette date est déjà passée",
   "plannedInvalid": "Il faut un titre, une date et une durée de 5 minutes à 12 heures",
-  "plannedSeriesTooLong": "La série est trop longue : 104 sessions au maximum"
+  "plannedSeriesTooLong": "La série est trop longue : 104 sessions au maximum",
+  "goalInvalid": "Vérifie la cible et les dates de ton objectif.",
+  "goalAlreadyReached": "Tu y es déjà : vise plus haut.",
+  "goalAlreadyMastered": "Ce morceau est déjà maîtrisé.",
+  "goalTempoExists": "Tu as déjà un objectif de tempo en cours là-dessus. Modifie-le plutôt.",
+  "goalLimit": "Tu as déjà 2 objectifs en cours ou à venir, le maximum du plan gratuit."
 }

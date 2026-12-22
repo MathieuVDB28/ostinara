@@ -65,6 +65,7 @@ export async function GET() {
     weeklyGoals,
     badges,
     plannedSessions,
+    goals,
   ] = await Promise.all([
     own("profiles", "id", "id, username, display_name, bio, avatar_url, plan, is_private, instagram_url, tiktok_url, twitter_url, facebook_url, created_at"),
     own("profile_private", "user_id", "subscription_status, subscription_period_end, locale, practice_reminders, share_sessions"),
@@ -89,6 +90,7 @@ export async function GET() {
     own("weekly_goals"),
     own("user_badges"),
     own("planned_sessions"),
+    own("goals"),
   ]);
 
   const songTitle = new Map(songs.map((song) => [song.id as string, `${song.title}${song.artist ? ` - ${song.artist}` : ""}`]));
@@ -114,6 +116,7 @@ export async function GET() {
     favorite_albums: favoriteAlbums,
     playlists,
     weekly_goals: weeklyGoals,
+    goals,
     planned_sessions: plannedSessions,
     badges,
   };

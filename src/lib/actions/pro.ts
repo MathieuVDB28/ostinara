@@ -4,9 +4,11 @@ import { revalidatePath } from "next/cache";
 import { createClient as createServiceRoleClient } from "@supabase/supabase-js";
 import { tErr } from "@/i18n/server";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
+import { createGoal, deleteGoal, updateGoal } from "@/lib/actions/goals";
 import { requirePaidPlan } from "@/lib/actions/plan";
 import { recordingMediaType } from "@/lib/band-recordings";
 import { signCoverMedia } from "@/lib/storage/cover-media";
+import { parisDay } from "@/lib/streak";
 import type { Instrument, SongTake } from "@/types";
 
 /*
@@ -34,31 +36,38 @@ export async function setTempoGoal(
     }
   }
 
+  // La source est `goals` (page Objectifs) ; song_parts en garde la copie
+  // (trigger mirror_tempo_goal, migration 20261212).
   const supabase = await createClient();
-  const { data: song } = await supabase.from("songs").select("id").eq("id", songId).eq("user_id", user.id).maybeSingle();
-  if (!song) return { success: false, error: await tErr("songNotFound") };
-
-  const values = { goal_bpm: goal?.bpm ?? null, goal_date: goal?.date ?? null };
-  const { data: updated, error } = await supabase
-    .from("song_parts")
-    .update(values)
+  const { data: rows, error } = await supabase
+    .from("goals")
+    .select("id, end_date")
+    .eq("user_id", user.id)
+    .eq("kind", "tempo")
     .eq("song_id", songId)
     .eq("instrument", instrument)
-    .select("id");
-
-  // Pas encore de partie pour cet instrument : on la cree avec l'objectif.
-  if (!error && (!updated || updated.length === 0) && goal) {
-    const { error: insertError } = await supabase
-      .from("song_parts")
-      .insert({ song_id: songId, user_id: user.id, instrument, ...values });
-    if (insertError) {
-      console.error("Error creating song part for goal:", insertError);
-      return { success: false, error: await tErr("updateFailed") };
-    }
-  } else if (error) {
-    console.error("Error setting tempo goal:", error);
+    .is("reached_at", null)
+    .order("end_date", { ascending: false });
+  if (error) {
+    console.error("Error reading tempo goals:", error);
     return { success: false, error: await tErr("updateFailed") };
   }
+
+  if (!goal) {
+    for (const row of rows ?? []) {
+      const result = await deleteGoal(row.id);
+      if (!result.success) return result;
+    }
+    revalidatePath("/biblio");
+    return { success: true };
+  }
+
+  // Un objectif encore ouvert se corrige ; une date passee reste dans l'historique.
+  const open = (rows ?? []).find((row) => row.end_date >= parisDay());
+  const result = open
+    ? await updateGoal(open.id, { target: goal.bpm, periodKind: "custom", end: goal.date })
+    : await createGoal({ kind: "tempo", target: goal.bpm, songId, instrument, periodKind: "custom", start: parisDay(), end: goal.date });
+  if (!result.success) return { success: false, error: result.error };
 
   revalidatePath("/biblio");
   return { success: true };

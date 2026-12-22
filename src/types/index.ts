@@ -53,6 +53,43 @@ export interface SongPart {
   goal_date?: string | null;
 }
 
+export type GoalKind =
+  | "minutes"
+  | "sessions"
+  | "days"
+  | "mastered"
+  | "song"
+  | "tempo"
+  | "exercise_tempo"
+  | "bpm"
+  | "covers"
+  | "free";
+
+export type GoalPeriodKind = "month" | "quarter" | "year" | "custom";
+
+/** Un objectif personnel. L'avancement se mesure a la lecture (lib/goals.ts). */
+export interface Goal {
+  id: string;
+  user_id: string;
+  kind: GoalKind;
+  target_value: number;
+  title: string | null;
+  /** null : tous les instruments. */
+  instrument: Instrument | null;
+  song_id: string | null;
+  exercise_id: string | null;
+  item_title: string | null;
+  item_subtitle: string | null;
+  item_cover_url: string | null;
+  period_kind: GoalPeriodKind;
+  start_date: string;
+  end_date: string;
+  baseline_value: number | null;
+  reached_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 /** Une prise privee d'un morceau (Pro), dans le bucket covers. */
 export interface SongTake {
   id: string;

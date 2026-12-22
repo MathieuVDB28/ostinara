@@ -217,5 +217,10 @@
   "plannedGuestFriend": "You can only invite a friend",
   "plannedPast": "This date is already in the past",
   "plannedInvalid": "A title, a date and a duration from 5 minutes to 12 hours are required",
-  "plannedSeriesTooLong": "This series is too long: 104 sessions at most"
+  "plannedSeriesTooLong": "This series is too long: 104 sessions at most",
+  "goalInvalid": "Check your goal's target and dates.",
+  "goalAlreadyReached": "You're already there: aim higher.",
+  "goalAlreadyMastered": "You've already mastered this song.",
+  "goalTempoExists": "You already have a tempo goal in progress for this one. Edit it instead.",
+  "goalLimit": "You already have 2 goals in progress or coming up, the most the free plan allows."
 }

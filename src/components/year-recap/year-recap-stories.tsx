@@ -535,7 +535,7 @@ function EndScreen({ recap, result, onRestart }: { recap: YearRecap; result: Yea
         >
           {t("end.restart")}
         </button>
-        <Link href="/jouer" className="p-2.5 text-center text-sm" style={{ color: AMBER_LIGHT }}>
+        <Link href={`/jouer/objectifs/nouveau?annee=${recap.year + 1}`} className="p-2.5 text-center text-sm" style={{ color: AMBER_LIGHT }}>
           {t("end.nextGoal", { year: recap.year + 1 })}
         </Link>
       </div>
