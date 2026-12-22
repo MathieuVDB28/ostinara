@@ -135,5 +135,16 @@
     "limitText": "Tu as 2 objectifs en cours ou à venir, le maximum du plan gratuit. Termine ou supprime l'un des deux, ou passe en Pro.",
     "tempo": "Tempo à une date",
     "tempoText": "Fixe un tempo et une échéance : l'app te dit si ton allure suffit pour y arriver."
+  },
+  "percent": "{percent} %",
+  "share": "Partager avec mes amis",
+  "unshare": "Retirer du feed",
+  "shareHint": "Une carte dans leur feed, sans notification.",
+  "story": {
+    "eyebrow": "Tes objectifs",
+    "outOf": "sur {count}",
+    "body": "{reached, plural, =0 {Aucun de tenu cette fois. Le prochain sera le bon.} one {Un objectif tenu. Parole de musicien.} other {# objectifs tenus. Parole de musicien.}}",
+    "reached": "Atteint",
+    "more": "{count, plural, one {et # autre} other {et # autres}}"
   }
 }

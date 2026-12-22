@@ -328,5 +328,20 @@
   "monthRecap": {
     "title": "Ton mois de {month} en musique est prêt",
     "body": "Tes morceaux du mois, ton tempo, tes records. Viens voir."
+  },
+  "goalReminder": {
+    "title": "Objectif : plus qu'une semaine",
+    "body": "{name} : tu en es à {percent} %. Une séance ?",
+    "bodyFree": "{name} : encore 7 jours.",
+    "bodyMany": "{count} de tes objectifs se terminent dans 7 jours. Où en es-tu ?"
+  },
+  "goalResult": {
+    "titleReached": "Objectif atteint, bravo",
+    "titleEnded": "Objectif terminé",
+    "bodyEnded": "{name} : terminé à {percent} %. Tu peux le prolonger ou repartir.",
+    "titleFree": "C'est fait ?",
+    "bodyFree": "{name}. Si c'est bon, coche-le.",
+    "titleMany": "{count} objectifs terminés",
+    "bodyMany": "{reached, plural, =0 {Vois où tu en es, et prolonge-les si tu veux.} other {# sur {count} atteints. Viens voir.}}"
   }
 }

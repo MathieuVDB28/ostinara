@@ -78,6 +78,19 @@ export function isValidDay(day: string): boolean {
 
 const periodDays = (period: { start: string; end: string }) => dayNumber(period.end) - dayNumber(period.start) + 1;
 
+/** Compte pour le badge « Parole tenue » : atteint, mesure par l'app, sur au moins une semaine. */
+export function countsAsKept(goal: Pick<Goal, "kind" | "reached_at" | "start_date" | "end_date">): boolean {
+  return Boolean(goal.reached_at) && goal.kind !== "free" && periodDays({ start: goal.start_date, end: goal.end_date }) >= 7;
+}
+
+/** Les objectifs qui se sont joues entre ces deux jours, pour les bilans : atteints, ou finis sans l'etre. */
+export function closedBetween<G extends { status: GoalStatus; reached_at: string | null; end_date: string }>(goals: G[], first: string, last: string): G[] {
+  const day = (goal: G) => (goal.reached_at ? parisDay(goal.reached_at) : goal.end_date);
+  return goals
+    .filter((goal) => (goal.status === "reached" || goal.status === "ended") && day(goal) >= first && day(goal) <= last)
+    .sort((a, b) => Number(b.status === "reached") - Number(a.status === "reached") || day(a).localeCompare(day(b)));
+}
+
 /** La cible proposee : ce qui est deja fait, plus une allure raisonnable sur le temps qui reste. */
 export function suggestTarget(kind: GoalKind, period: { start: string; end: string }, current: number, today: string = parisDay()): number {
   const perMonth = { minutes: 600, sessions: 12, days: 12, mastered: 1, bpm: 20, covers: 1 }[kind as "minutes"] ?? 1;

@@ -135,5 +135,16 @@
     "limitText": "You have 2 goals in progress or coming up, the most the free plan allows. Finish or delete one of them, or go Pro.",
     "tempo": "A tempo by a date",
     "tempoText": "Set a tempo and a deadline: the app tells you if your pace is enough to get there."
+  },
+  "percent": "{percent}%",
+  "share": "Share with my friends",
+  "unshare": "Remove from the feed",
+  "shareHint": "A card in their feed, no notification.",
+  "story": {
+    "eyebrow": "Your goals",
+    "outOf": "out of {count}",
+    "body": "{reached, plural, =0 {None kept this time. The next one will be it.} one {One goal kept. A musician's word.} other {# goals kept. A musician's word.}}",
+    "reached": "Reached",
+    "more": "{count, plural, one {and # more} other {and # more}}"
   }
 }

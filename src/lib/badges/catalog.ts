@@ -19,7 +19,7 @@ export type BadgesT = Translator<"badges">;
 
 export type BadgeId =
   | "repertoire" | "bibliotheque" | "tempo"
-  | "sessions" | "serie" | "heures" | "mois-varie" | "mois-assidu" | "semaine-bouclee"
+  | "sessions" | "serie" | "heures" | "mois-varie" | "mois-assidu" | "semaine-bouclee" | "parole"
   | "scene" | "melomane" | "entoure" | "competiteur" | "entraide" | "repete";
 
 export type BadgeFamily = "repertoire" | "pratique" | "commu";
@@ -39,7 +39,8 @@ export type BadgeIcon =
   | "calendar"
   | "circle_check"
   | "handshake"
-  | "speaker";
+  | "speaker"
+  | "target";
 
 interface BadgeBase {
   id: BadgeId;
@@ -133,6 +134,14 @@ export const BADGES: BadgeDef[] = [
     family: "pratique",
     icon: "circle_check",
     threshold: 1,
+  },
+  {
+    // Les objectifs tenus : mesures par l'app, sur au moins 7 jours.
+    id: "parole",
+    kind: "tiered",
+    family: "pratique",
+    icon: "target",
+    tiers: [1, 5, 15],
   },
 
   // Commu

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowRight } from "lucide-react";
+import { GoalsStory } from "@/components/goals/goals-story";
 import { Cover } from "@/components/ui/cover";
 import { useIntlLocale } from "@/i18n/intl-locale";
 import { badgeLabel } from "@/lib/badges/catalog";
@@ -41,6 +42,7 @@ const THEMES: Record<PeriodScreen, StoryTheme> = {
   progress: THEME_GREEN,
   song: THEME_PAPER,
   songs: THEME_INK,
+  goals: THEME_AMBER,
   badges: THEME_INK,
   end: THEME_INK,
 };
@@ -56,7 +58,7 @@ function monthLabel(key: string, locale: string) {
 export function PeriodRecapStories({ result, name }: { result: PeriodRecapResult; name: string }) {
   const t = useTranslations("periodRecap");
   const locale = useIntlLocale();
-  const screens = useMemo(() => periodScreens(result.recap, result.kind, result.songs), [result]);
+  const screens = useMemo(() => periodScreens(result.recap, result.kind, result.songs, result.goals.length), [result]);
   const [index, setIndex] = useState(0);
   const screen = screens[Math.min(index, screens.length - 1)];
   const month = result.kind === "month" ? monthLabel(result.key, locale) : "";
@@ -226,6 +228,9 @@ function Screen({
           </ul>
         </>
       );
+
+    case "goals":
+      return <GoalsStory goals={result.goals} />;
 
     case "badges":
       return (

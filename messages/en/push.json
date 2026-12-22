@@ -328,5 +328,20 @@
   "monthRecap": {
     "title": "Your {month} in music is ready",
     "body": "Your songs of the month, your tempo, your records. Come take a look."
+  },
+  "goalReminder": {
+    "title": "Goal: one week left",
+    "body": "{name}: you're at {percent}%. Time for a session?",
+    "bodyFree": "{name}: 7 days left.",
+    "bodyMany": "{count} of your goals end in 7 days. Where do you stand?"
+  },
+  "goalResult": {
+    "titleReached": "Goal reached, well done",
+    "titleEnded": "Goal finished",
+    "bodyEnded": "{name}: finished at {percent}%. You can extend it or start again.",
+    "titleFree": "All done?",
+    "bodyFree": "{name}. If so, tick it.",
+    "titleMany": "{count} goals finished",
+    "bodyMany": "{reached, plural, =0 {See where you stand, and extend them if you like.} other {# out of {count} reached. Come and see.}}"
   }
 }

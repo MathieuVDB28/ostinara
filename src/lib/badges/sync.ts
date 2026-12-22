@@ -6,6 +6,8 @@ import { unstable_rethrow } from "next/navigation";
 import { createClient as createServiceRoleClient } from "@supabase/supabase-js";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import { getMyPrimaryInstrument } from "@/lib/instruments-server";
+import { countsAsKept } from "@/lib/goals";
+import { getMyGoals } from "@/lib/goals-server";
 import { getWeeklyPlan } from "@/lib/actions/weekly-plan";
 import { sendPushNotification } from "@/lib/notifications";
 import { songTargetBpm } from "@/lib/song-progress";
@@ -118,6 +120,7 @@ async function evaluateBadges(userId: string): Promise<Evaluation> {
     { data: masteredActivities },
     { data: solvedTopics },
     weeklyPlan,
+    goals,
   ] = await Promise.all([
     supabase
       .from("songs")
@@ -151,6 +154,7 @@ async function evaluateBadges(userId: string): Promise<Evaluation> {
       .eq("reply.author_id", userId)
       .not("solved_at", "is", null),
     getWeeklyPlan(),
+    getMyGoals(),
   ]);
 
   const songRows = songs ?? [];
@@ -217,6 +221,7 @@ async function evaluateBadges(userId: string): Promise<Evaluation> {
     competiteur: countMetric((challenges ?? []).map((c) => c.updated_at)),
     entraide: countMetric([...helpedAt.values()]),
     repete: countMetric([...rehearsalDates.values()]),
+    parole: countMetric(goals.filter(countsAsKept).map((goal) => goal.reached_at!)),
   };
 
   const earned: UserBadgeRow[] = [];

@@ -90,6 +90,12 @@ export interface Goal {
   updated_at: string;
 }
 
+/** Ce que garde l'activite `goal_reached` : de quoi ecrire la carte dans la langue de qui la lit. */
+export type GoalActivityMetadata = Pick<
+  Goal,
+  "kind" | "target_value" | "title" | "item_title" | "item_cover_url" | "period_kind" | "start_date" | "end_date"
+> & { reached_on: string };
+
 /** Une prise privee d'un morceau (Pro), dans le bucket covers. */
 export interface SongTake {
   id: string;
@@ -742,7 +748,7 @@ export interface FriendRequest {
 }
 
 // Types pour les activités
-export type ActivityType = 'song_added' | 'song_learning' | 'song_mastered' | 'cover_posted' | 'friend_added' | 'song_wishlisted' | 'setlist_created' | 'band_created' | 'band_joined' | 'challenge_created' | 'challenge_accepted' | 'challenge_completed' | 'challenge_won' | 'album_reviewed' | 'exercise_shared' | 'gear_added' | 'gear_wishlisted' | 'album_wishlisted' | 'badge_unlocked' | 'session_completed' | 'rehearsal_logged' | 'artist_ranked' | 'year_recap' | 'before_after';
+export type ActivityType = 'song_added' | 'song_learning' | 'song_mastered' | 'cover_posted' | 'friend_added' | 'song_wishlisted' | 'setlist_created' | 'band_created' | 'band_joined' | 'challenge_created' | 'challenge_accepted' | 'challenge_completed' | 'challenge_won' | 'album_reviewed' | 'exercise_shared' | 'gear_added' | 'gear_wishlisted' | 'album_wishlisted' | 'badge_unlocked' | 'session_completed' | 'rehearsal_logged' | 'artist_ranked' | 'year_recap' | 'before_after' | 'goal_reached';
 
 export interface Activity {
   id: string;

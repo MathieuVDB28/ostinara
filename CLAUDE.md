@@ -206,7 +206,10 @@ Les sections suivantes, jusqu'a « Dashboard », decrivent ce chantier ; les bil
 - **Resume** : `GoalsBlock` (`goals-block.tsx`), les 2 qui finissent le plus tot ou l'invitation a en fixer un, sur l'accueil (sous la semaine), dans le Carnet (sous le plan) et dans Profil > Progression.
 - **Bilan de session** : `getSessionGoalGains` mesure chaque objectif avec et sans les lignes de la session (3 au plus, l'atteint d'abord), carte `SessionGoals`.
 - **Plan de la semaine** : `weeklyShares` (`src/lib/weekly-plan-goals.ts`, pur) donne la part hebdomadaire des objectifs, qui passent avant les idees du plan (« Pour ton objectif : … »). Un retard ne demande pas plus de 1,5 fois la semaine passee (180 min au moins). Pas de part pour un objectif sur un seul instrument, les BPM gagnes, les morceaux maitrises, un exercice ou un objectif libre. Un objectif cree en cours de semaine entre au plan suivant, ou en regenerant.
-- A venir (lot 3) : push, feed, badge et bilans.
+- **Push** (migration `20261213_goal_events`, `sendGoalPushes` dans `src/lib/notifications/goals.ts`, cron `rehearsal-reminders`) : `goal_reminder` 7 jours avant la fin (periodes d'au moins 28 jours, pas atteint ; le tempo d'un morceau garde `tempo_goal_reminder`), `goal_result` le lendemain de la fin. Un seul par personne meme si plusieurs finissent ensemble, coupes par « Rappels de pratique ». `reminded_at` / `result_notified_at` reserves avant l'envoi, remis a zero quand la date de fin change. Ne pas appeler le cron en local : il ecrit dans la vraie base.
+- **Feed** : activite `goal_reached` au choix (`setGoalShared`, sans push), carte `goal-feed-card.tsx` ; retiree par trigger si l'objectif est supprime ou n'est plus atteint.
+- **Badge** `parole` (« Parole tenue », 1 / 5 / 15) : `countsAsKept`, mesures par l'app, sur au moins 7 jours, hors objectifs libres. Aucun point de niveau.
+- **Bilans** : ecran « Tes objectifs » (`goals-story.tsx`) dans ceux du mois et de l'annee, `closedBetween` (atteints ou finis dans la periode) ; rien dans celui de la semaine.
 
 ### Carte des competences
 - Calcul pur dans `src/lib/skill-map.ts` (`buildSkillMap`), lecture dans `src/lib/skill-map-server.ts` (`getMySkillMaps`, une carte par instrument joue, le principal d'abord). Score sur 100 par categorie d'exercice de l'instrument (`EXERCISE_CATEGORIES`) : moyenne de la regularite (minutes des 8 dernieres semaines, `practice_session_exercises`, 120 min = plein) et du tempo (meilleur BPM de chaque exercice entre son tempo de depart et sa cible, `user_exercises`) ; sans exercice a tempo, la regularite seule ; jamais travaillee : 0.
@@ -971,6 +974,7 @@ goals (
   period_kind text, start_date date, end_date date,
   baseline_value integer,                        -- tempo : le meilleur a la creation
   reached_at timestamptz,                        -- service role, sauf kind = 'free'
+  reminded_at timestamptz, result_notified_at timestamptz, -- push (20261213)
   created_at timestamptz, updated_at timestamptz
 )
 
@@ -1027,7 +1031,7 @@ get_practice_leaderboard(p_user_id UUID, p_period TEXT, p_limit INTEGER DEFAULT 
 | gear_type | guitar, bass, amp, effect, drums, cymbals, keyboard, accessory, recording, other |
 | exercise_difficulty | beginner, intermediate, advanced, expert |
 | friendship_status | pending, accepted, blocked |
-| activity_type | song_added, song_learning, song_mastered, cover_posted, friend_added, song_wishlisted, setlist_created, band_created, band_joined, challenge_created, challenge_accepted, challenge_completed, challenge_won, album_reviewed, album_wishlisted, exercise_shared, gear_added, gear_wishlisted, badge_unlocked, session_completed, rehearsal_logged, artist_ranked, year_recap, before_after |
+| activity_type | song_added, song_learning, song_mastered, cover_posted, friend_added, song_wishlisted, setlist_created, band_created, band_joined, challenge_created, challenge_accepted, challenge_completed, challenge_won, album_reviewed, album_wishlisted, exercise_shared, gear_added, gear_wishlisted, badge_unlocked, session_completed, rehearsal_logged, artist_ranked, year_recap, before_after, goal_reached |
 | band_member_role | owner, admin, member |
 | band_invitation_status | pending, accepted, declined |
 | challenge_type | practice_time, streak, song_mastery |
@@ -1077,7 +1081,7 @@ get_practice_leaderboard(p_user_id UUID, p_period TEXT, p_limit INTEGER DEFAULT 
 | `session-debrief.ts` | getSessionDebrief (bilan de fin de session) |
 | `self-versus.ts` | getSelfVersus (ce mois-ci contre le mois dernier) |
 | `paths.ts` | startPath (Free : un parcours a la fois), leavePath |
-| `goals.ts` | previewGoal, createGoal, updateGoal, extendGoal, setFreeGoalDone, deleteGoal (limite 2 free) |
+| `goals.ts` | previewGoal, createGoal, updateGoal, extendGoal, setFreeGoalDone, setGoalShared, deleteGoal (limite 2 free) |
 | `pro.ts` (ajout) | getBeforeAfterShare, shareBeforeAfter, unshareBeforeAfter |
 
 Lectures serveur hors actions : `getHomeProgress` (`src/lib/home-progress.ts`), `getMyGoals` / `getSessionGoalGains` (`src/lib/goals-server.ts`), `getMyLevels` / `getSessionLevelGain` (`src/lib/level-server.ts`), `getMySkillMaps` (`src/lib/skill-map-server.ts`), `getMyPaths` / `getTodayPath` (`src/lib/paths/server.ts`), `loadRecap` (`src/lib/recap-data.ts`).
@@ -1136,7 +1140,7 @@ Lectures serveur hors actions : `getHomeProgress` (`src/lib/home-progress.ts`), 
 ## Notifications Push
 
 ### Types de notifications
-friend_request, friend_accepted, friend_playing, rehearsal_logged, rehearsal_task, song_added, song_mastered, cover_posted, song_wishlisted, setlist_created, band_setlist_created, band_setlist_updated, band_setlist_deleted, band_created, band_joined, band_invitation, challenge_created, challenge_accepted, challenge_completed, challenge_won, jam_session_started, album_reviewed, activity_reaction, activity_comment, exercise_shared, rehearsal_created, rehearsal_updated, rehearsal_moved, rehearsal_reminder, rehearsal_cancelled, rehearsal_deleted, rehearsal_declined, rehearsal_soon, rehearsal_unanswered, rehearsal_log_reminder, planned_reminder, planned_missed, planned_invited, planned_answered, planned_moved, planned_cancelled, rehearsal_poll, rehearsal_poll_reminder, band_message, jam_message, band_recording, band_recording_comment, band_recording_reply, band_concert, band_concert_reminder, tempo_goal_reminder, year_recap, week_recap, month_recap
+friend_request, friend_accepted, friend_playing, rehearsal_logged, rehearsal_task, song_added, song_mastered, cover_posted, song_wishlisted, setlist_created, band_setlist_created, band_setlist_updated, band_setlist_deleted, band_created, band_joined, band_invitation, challenge_created, challenge_accepted, challenge_completed, challenge_won, jam_session_started, album_reviewed, activity_reaction, activity_comment, exercise_shared, rehearsal_created, rehearsal_updated, rehearsal_moved, rehearsal_reminder, rehearsal_cancelled, rehearsal_deleted, rehearsal_declined, rehearsal_soon, rehearsal_unanswered, rehearsal_log_reminder, planned_reminder, planned_missed, planned_invited, planned_answered, planned_moved, planned_cancelled, rehearsal_poll, rehearsal_poll_reminder, band_message, jam_message, band_recording, band_recording_comment, band_recording_reply, band_concert, band_concert_reminder, tempo_goal_reminder, goal_reminder, goal_result, year_recap, week_recap, month_recap
 
 ### Infrastructure
 - Service worker custom (`sw-push-handler.js`)

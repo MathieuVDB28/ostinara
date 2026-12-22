@@ -5,6 +5,8 @@ import { createClient as createServiceRoleClient } from "@supabase/supabase-js";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import { requirePaidPlan } from "@/lib/actions/plan";
 import { getMyPrimaryInstrument } from "@/lib/instruments-server";
+import { closedBetween } from "@/lib/goals";
+import { getMyGoals } from "@/lib/goals-server";
 import { loadRecap } from "@/lib/recap-data";
 import { parisDay, shiftDay } from "@/lib/streak";
 import {
@@ -63,7 +65,7 @@ export async function getPeriodRecap(kind: PeriodKind, key: string): Promise<Per
 
   const { first, last } = periodDays(kind, key);
   const prev = periodDays(kind, previousKey(kind, key));
-  const [loaded, previous, primaryInstrument] = await Promise.all([
+  const [loaded, previous, primaryInstrument, goals] = await Promise.all([
     loadRecap(user.id, {
       start: parisMidnight(first),
       end: parisMidnight(shiftDay(last, 1)),
@@ -73,6 +75,7 @@ export async function getPeriodRecap(kind: PeriodKind, key: string): Promise<Per
     }),
     periodTotals(user.id, prev.first, prev.last),
     getMyPrimaryInstrument(),
+    kind === "month" ? getMyGoals() : [],
   ]);
 
   return {
@@ -85,6 +88,7 @@ export async function getPeriodRecap(kind: PeriodKind, key: string): Promise<Per
       recap: loaded.recap,
       previous,
       songs: periodSongs(loaded.sessions, loaded.songs),
+      goals: closedBetween(goals, first, last),
       primaryInstrument,
     },
   };

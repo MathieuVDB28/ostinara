@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { getLocale } from "next-intl/server";
-import { createClient as createServiceRoleClient } from "@supabase/supabase-js";
+import { createClient as createServiceRoleClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { Locale } from "@/i18n/config";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { getMyPrimaryInstrument } from "@/lib/instruments-server";
@@ -36,17 +37,26 @@ export interface GoalView extends Goal {
   pace: GoalPace;
 }
 
+/** Lire pour quelqu'un sans sa session : le cron, au service role. */
+export interface GoalReader {
+  supabase: SupabaseClient;
+  userId: string;
+  primaryInstrument: Instrument;
+  /** Le jour du cron, a Paris. */
+  today: string;
+}
+
 /** Tout ce qu'il faut pour mesurer ces objectifs, en une lecture chacun. */
-export async function loadGoalJournal(goals: MeasuredGoal[]): Promise<GoalJournal | null> {
-  const user = await getAuthenticatedUser();
+export async function loadGoalJournal(goals: MeasuredGoal[], reader?: GoalReader): Promise<GoalJournal | null> {
+  const user = reader ? { id: reader.userId } : await getAuthenticatedUser();
   if (!user) return null;
-  const supabase = await createClient();
+  const supabase = reader?.supabase ?? (await createClient());
   const songIds = [...new Set(goals.filter((g) => needsSong(g.kind)).map((g) => g.song_id).filter((id): id is string => !!id))];
   const exerciseIds = [...new Set(goals.map((g) => g.exercise_id).filter((id): id is string => !!id))];
   const has = (...kinds: string[]) => goals.some((g) => kinds.includes(g.kind));
 
   const [primaryInstrument, sessions, exercises, mastered, songs, covers, records] = await Promise.all([
-    getMyPrimaryInstrument(),
+    reader ? reader.primaryInstrument : getMyPrimaryInstrument(),
     // Tout l'historique : les records d'avant la periode comptent (BPM gagnes, tempo).
     has("minutes", "sessions", "days", "bpm", "tempo", "song")
       ? fetchAllRows<GoalSessionRow>((from, to) =>
@@ -117,7 +127,7 @@ export async function loadGoalJournal(goals: MeasuredGoal[]): Promise<GoalJourna
   }
 
   return {
-    today: parisDay(),
+    today: reader?.today ?? parisDay(),
     primaryInstrument,
     sessions,
     exercises: exercises.map((e) => ({
@@ -218,12 +228,19 @@ export async function getSessionGoalGains(rowIds: string[], since: string): Prom
     .slice(0, MAX_GAINS);
 }
 
+function serviceRole(): SupabaseClient | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  return url && key ? createServiceRoleClient(url, key, { auth: { persistSession: false } }) : null;
+}
+
 /** Le nom d'un exercice systeme dans la langue de la page. */
-async function localizeItems(goals: Goal[]): Promise<void> {
+export async function localizeItems(goals: Goal[], options?: { locale: Locale }): Promise<void> {
   const ids = [...new Set(goals.map((g) => g.exercise_id).filter((id): id is string => !!id))];
   if (ids.length === 0) return;
-  const supabase = await createClient();
-  const [{ data }, locale] = await Promise.all([supabase.from("exercises").select("*").in("id", ids), getLocale()]);
+  // Avec une langue imposee, on est dans le cron : pas de session a lire.
+  const supabase = (options && serviceRole()) || (await createClient());
+  const [{ data }, locale] = await Promise.all([supabase.from("exercises").select("*").in("id", ids), options?.locale ?? getLocale()]);
   const names = new Map(((data ?? []) as Exercise[]).map((e) => [e.id, localizeExercise(e, locale).name]));
   for (const goal of goals) {
     if (goal.exercise_id) goal.item_title = names.get(goal.exercise_id) ?? goal.item_title;
@@ -232,10 +249,8 @@ async function localizeItems(goals: Goal[]): Promise<void> {
 
 /** `reached_at` ne s'ecrit pas depuis le navigateur (check_goal) : service role. */
 async function saveReached(userId: string, changes: { id: string; reached_at: string | null }[]): Promise<void> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return;
-  const admin = createServiceRoleClient(url, key, { auth: { persistSession: false } });
+  const admin = serviceRole();
+  if (!admin) return;
   const results = await Promise.all(
     changes.map(({ id, reached_at }) => admin.from("goals").update({ reached_at }).eq("id", id).eq("user_id", userId))
   );

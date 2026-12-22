@@ -22,6 +22,7 @@ import {
   formatDay,
   type StoryTheme,
 } from "./stories-kit";
+import { GoalsStory } from "@/components/goals/goals-story";
 import { Cover } from "@/components/ui/cover";
 import { useIntlLocale } from "@/i18n/intl-locale";
 import { badgeLabel } from "@/lib/badges/catalog";
@@ -38,6 +39,7 @@ const THEMES: Record<RecapScreen, StoryTheme> = {
   progress: THEME_GREEN,
   mastered: THEME_PAPER,
   song: THEME_AMBER,
+  goals: THEME_GREEN,
   badges: THEME_INK,
   listening: THEME_PAPER,
   band: THEME_GREEN,
@@ -64,7 +66,7 @@ interface Props {
 export function YearRecapStories({ result }: Props) {
   const { recap, displayName } = result;
   const t = useTranslations("yearRecap");
-  const screens = useMemo(() => recapScreens(recap), [recap]);
+  const screens = useMemo(() => recapScreens(recap, result.goals.length), [recap, result.goals.length]);
   const [index, setIndex] = useState(0);
   const screen = screens[Math.min(index, screens.length - 1)];
 
@@ -275,6 +277,9 @@ function Screen({
         </>
       );
     }
+
+    case "goals":
+      return <GoalsStory goals={result.goals} />;
 
     case "badges":
       return (

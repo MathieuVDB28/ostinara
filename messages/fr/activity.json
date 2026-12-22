@@ -22,7 +22,8 @@
     "rehearsal_logged": "a répété en groupe",
     "artist_ranked": "a classé les albums d'un artiste",
     "year_recap": "a partagé son année en musique",
-    "before_after": "a partagé son avant / après"
+    "before_after": "a partagé son avant / après",
+    "goal_reached": "a atteint un objectif"
   },
   "typesSelf": {
     "song_added": "a ajouté un nouveau morceau",
@@ -47,7 +48,8 @@
     "rehearsal_logged": "a répété en groupe",
     "artist_ranked": "a classé les albums d'un artiste",
     "year_recap": "a partagé son année en musique",
-    "before_after": "a partagé son avant / après"
+    "before_after": "a partagé son avant / après",
+    "goal_reached": "a atteint un objectif"
   },
   "you": "Toi",
   "myProfile": "Mon profil",

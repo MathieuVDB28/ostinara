@@ -78,6 +78,10 @@
     "repete": {
       "title": "Rehearsal room",
       "goal": "{count, plural, one {Add your first rehearsal to your log} other {Add # rehearsals to your log}}"
+    },
+    "parole": {
+      "title": "True to your word",
+      "goal": "{count, plural, one {Keep your first goal} other {Keep # goals}}"
     }
   },
   "toast": {

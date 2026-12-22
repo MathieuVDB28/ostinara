@@ -37,6 +37,8 @@ import { FeedBridge } from "./feed-bridge";
 import { CoverGearLine } from "@/components/covers/cover-gear-line";
 import { TierListSummary, type TierSummaryAlbum } from "@/components/albums/tier-list-summary";
 import { YearRecapCard } from "@/components/year-recap/year-recap-card";
+import { GoalFeedCard } from "@/components/goals/goal-feed-card";
+import type { GoalActivityMetadata } from "@/types";
 import { BeforeAfterFeedCard, type BeforeAfterMeta } from "@/components/library/pro/before-after-card";
 import type { YearRecapActivityMetadata } from "@/lib/year-recap";
 import { isTier } from "@/lib/tier-list";
@@ -523,6 +525,8 @@ export function ActivityCard({ activity, currentUserId }: ActivityCardProps) {
       {activity.type === "before_after" && (
         <BeforeAfterFeedCard meta={meta as BeforeAfterMeta} media={activity.beforeAfter} />
       )}
+
+      {activity.type === "goal_reached" && <GoalFeedCard meta={meta as unknown as GoalActivityMetadata} />}
 
       {activity.type === "year_recap" && typeof meta.year === "number" && (
         <YearRecapCard meta={meta as unknown as YearRecapActivityMetadata} isOwn={isOwn} />

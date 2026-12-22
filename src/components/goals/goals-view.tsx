@@ -4,10 +4,10 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Check, ChevronLeft, Play, Plus } from "lucide-react";
+import { Check, ChevronLeft, Play, Plus, Share2 } from "lucide-react";
 import { ProUpsell } from "@/components/subscription/pro-upsell";
 import { useIntlLocale } from "@/i18n/intl-locale";
-import { deleteGoal, extendGoal, setFreeGoalDone } from "@/lib/actions/goals";
+import { deleteGoal, extendGoal, setFreeGoalDone, setGoalShared } from "@/lib/actions/goals";
 import { goalAmount, goalDate, goalDuration, goalName } from "@/lib/goal-format";
 import { FREE_GOAL_LIMIT, isTempoKind, needsSong, periodOptions, suggestTarget } from "@/lib/goals";
 import type { GoalView } from "@/lib/goals-server";
@@ -169,7 +169,7 @@ export function GoalRow({ goal, today }: { goal: GoalView; today: string }) {
   );
 }
 
-export function GoalDetail({ goal, isPaid, today }: { goal: GoalView; isPaid: boolean; today: string }) {
+export function GoalDetail({ goal, shared, isPaid, today }: { goal: GoalView; shared: boolean; isPaid: boolean; today: string }) {
   const t = useTranslations("goals");
   const te = useTranslations("enums");
   const locale = useIntlLocale();
@@ -262,7 +262,17 @@ export function GoalDetail({ goal, isPaid, today }: { goal: GoalView; isPaid: bo
       {open && kind === "tempo" && <p className="text-sm text-muted-foreground">{t("detail.onSong")}</p>}
 
       <div className="flex flex-col gap-2.5">
-        {open && kind === "free" && (
+        {status === "reached" && (
+          <div className="flex flex-col gap-1.5">
+            <button type="button" disabled={pending} onClick={() => run(() => setGoalShared(goal.id, !shared))} className={shared ? secondaryButton : primaryButton}>
+              <Share2 className="h-[18px] w-[18px]" aria-hidden="true" />
+              {t(shared ? "unshare" : "share")}
+            </button>
+            {!shared && <span className="text-center text-xs text-muted-foreground">{t("shareHint")}</span>}
+          </div>
+        )}
+        {/* Fait a temps mais pas coche : on peut encore le dire apres la fin. */}
+        {(open || status === "ended") && kind === "free" && (
           <button type="button" disabled={pending} onClick={() => run(() => setFreeGoalDone(goal.id, true))} className={primaryButton}>
             <Check className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
             {t("detail.done")}
@@ -275,7 +285,7 @@ export function GoalDetail({ goal, isPaid, today }: { goal: GoalView; isPaid: bo
           </Link>
         )}
         {status === "ended" && !itemGone && (
-          <button type="button" disabled={pending} onClick={() => run(() => extendGoal(goal.id))} className={primaryButton}>
+          <button type="button" disabled={pending} onClick={() => run(() => extendGoal(goal.id))} className={kind === "free" ? secondaryButton : primaryButton}>
             {t("detail.extend")}
           </button>
         )}

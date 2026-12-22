@@ -152,10 +152,10 @@ export interface YearRecap {
 /** Les ecrans des stories, dans l'ordre ; un ecran sans matiere est saute. */
 export type RecapScreen =
   | "intro" | "time" | "streak" | "instruments" | "progress" | "mastered"
-  | "song" | "badges" | "listening" | "band" | "end"
+  | "song" | "goals" | "badges" | "listening" | "band" | "end"
   | "shortTime" | "shortEnd";
 
-export function recapScreens(recap: YearRecap): RecapScreen[] {
+export function recapScreens(recap: YearRecap, goalCount = 0): RecapScreen[] {
   if (recap.short) return ["intro", "shortTime", "shortEnd"];
   const screens: RecapScreen[] = ["intro", "time"];
   if ((recap.practice.longestStreak?.days ?? 0) >= 2) screens.push("streak");
@@ -163,6 +163,7 @@ export function recapScreens(recap: YearRecap): RecapScreen[] {
   if (recap.progress.bpmGained > 0) screens.push("progress");
   if (recap.mastered.count > 0) screens.push("mastered");
   if (recap.songOfYear) screens.push("song");
+  if (goalCount > 0) screens.push("goals");
   if (recap.badges.count > 0) screens.push("badges");
   if (recap.listening.count > 0) screens.push("listening");
   const { band, community } = recap;

@@ -22,7 +22,8 @@
     "rehearsal_logged": "rehearsed with the band",
     "artist_ranked": "ranked an artist's albums",
     "year_recap": "shared their year in music",
-    "before_after": "shared a before / after"
+    "before_after": "shared a before / after",
+    "goal_reached": "reached a goal"
   },
   "typesSelf": {
     "song_added": "added a new song",
@@ -47,7 +48,8 @@
     "rehearsal_logged": "rehearsed with the band",
     "artist_ranked": "ranked an artist's albums",
     "year_recap": "shared your year in music",
-    "before_after": "shared a before / after"
+    "before_after": "shared a before / after",
+    "goal_reached": "reached a goal"
   },
   "you": "You",
   "myProfile": "My profile",

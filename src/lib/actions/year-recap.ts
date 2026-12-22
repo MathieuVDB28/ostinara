@@ -6,6 +6,8 @@ import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import { getMyStaffRole } from "@/lib/actions/staff";
 import { tErr } from "@/i18n/server";
 import { parisDay } from "@/lib/streak";
+import { closedBetween } from "@/lib/goals";
+import { getMyGoals, type GoalView } from "@/lib/goals-server";
 import { loadRecap } from "@/lib/recap-data";
 import {
   RECAP_YEAR,
@@ -58,6 +60,8 @@ export interface YearRecapResult {
   recap: YearRecap;
   displayName: string;
   username: string | null;
+  /** Objectifs atteints ou termines dans l'annee. */
+  goals: GoalView[];
   /** L'activite du feed existe deja. */
   shared: boolean;
 }
@@ -75,7 +79,7 @@ export async function getYearRecap(year: number = RECAP_YEAR): Promise<YearRecap
 
   const { start, end } = recapYearBounds(year);
   const supabase = await createClient();
-  const [{ recap, profile }, sharedRes] = await Promise.all([
+  const [{ recap, profile }, sharedRes, goals] = await Promise.all([
     loadRecap(user.id, {
       start,
       end,
@@ -90,12 +94,14 @@ export async function getYearRecap(year: number = RECAP_YEAR): Promise<YearRecap
       .eq("type", "year_recap")
       .eq("metadata->>year", String(year))
       .limit(1),
+    getMyGoals(),
   ]);
 
   return {
     recap,
     displayName: profile?.display_name || profile?.username || "",
     username: profile?.username ?? null,
+    goals: closedBetween(goals, `${year}-01-01`, `${year}-12-31`),
     shared: (sharedRes.data ?? []).length > 0,
   };
 }

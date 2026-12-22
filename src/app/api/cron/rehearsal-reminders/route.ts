@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { sendPushNotificationToMultipleUsers, type PushT } from "@/lib/notifications";
+import { sendGoalPushes } from "@/lib/notifications/goals";
 import { rehearsalRecipients } from "@/lib/notifications/rehearsals";
 import { safeTimeZone, toWallTime, wallDaysBetween } from "@/lib/time-zone";
 import { INTL_LOCALE, type Locale } from "@/i18n/config";
@@ -269,7 +270,7 @@ export async function GET(request: NextRequest) {
   }
 
   const now = new Date();
-  const results = { reminders: 0, polls: 0, concerts: 0, tempoGoals: 0, errors: 0 };
+  const results = { reminders: 0, polls: 0, concerts: 0, tempoGoals: 0, goals: 0, errors: 0 };
 
   // Demain se lit dans le fuseau de la repete. Le jour meme, le rappel part
   // une heure avant (/api/cron/planning).
@@ -311,6 +312,11 @@ export async function GET(request: NextRequest) {
   const goalResults = await sendTempoGoalReminders(now);
   results.tempoGoals = goalResults.sent;
   results.errors += goalResults.errors;
+
+  // Objectifs : une semaine avant la fin, puis le resultat.
+  const goalPushes = await sendGoalPushes(supabaseAdmin, now);
+  results.goals = goalPushes.sent;
+  results.errors += goalPushes.errors;
 
   return NextResponse.json({
     success: true,

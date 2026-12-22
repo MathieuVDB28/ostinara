@@ -4,10 +4,10 @@ import { revalidatePath } from "next/cache";
 import { tErr } from "@/i18n/server";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import { requirePaidPlan } from "@/lib/actions/plan";
-import { loadGoalJournal } from "@/lib/goals-server";
+import { getMyGoals, loadGoalJournal } from "@/lib/goals-server";
 import { GOAL_KINDS, addMonth, hasInstrumentChoice, isSingleKind, isTempoKind, isValidDay, measureGoal, needsSong, type MeasuredGoal } from "@/lib/goals";
 import { parisDay } from "@/lib/streak";
-import type { Goal, GoalKind, GoalPeriodKind, Instrument } from "@/types";
+import type { Goal, GoalActivityMetadata, GoalKind, GoalPeriodKind, Instrument } from "@/types";
 
 /*
  * Creer, modifier, terminer et supprimer ses objectifs. La base tient les
@@ -209,6 +209,43 @@ export async function setFreeGoalDone(id: string, done: boolean): Promise<GoalRe
     .select("id");
   if (error) return failure(error, "updateFailed");
   if (!data || data.length === 0) return { success: false, error: await tErr("goalNotFound") };
+  refresh(id);
+  return { success: true, id };
+}
+
+/** Montrer un objectif atteint a ses amis, ou le retirer. Sans push. */
+export async function setGoalShared(id: string, shared: boolean): Promise<GoalResult> {
+  const user = await getAuthenticatedUser();
+  if (!user) return { success: false, error: await tErr("notAuthenticated") };
+  const goal = (await getMyGoals()).find((g) => g.id === id);
+  if (!goal?.reached_at) return { success: false, error: await tErr("goalNotFound") };
+
+  const supabase = await createClient();
+  // Une carte par objectif : repartager remplace.
+  const { error: removeError } = await supabase.from("activities").delete().eq("user_id", user.id).eq("type", "goal_reached").eq("reference_id", id);
+  if (removeError) {
+    console.error("Error unsharing goal:", removeError);
+    return { success: false, error: await tErr("deleteFailed") };
+  }
+  if (shared) {
+    const metadata: GoalActivityMetadata = {
+      kind: goal.kind,
+      target_value: goal.target_value,
+      title: goal.title,
+      item_title: goal.item_title,
+      item_cover_url: goal.item_cover_url,
+      period_kind: goal.period_kind,
+      start_date: goal.start_date,
+      end_date: goal.end_date,
+      reached_on: parisDay(goal.reached_at),
+    };
+    const { error } = await supabase.from("activities").insert({ user_id: user.id, type: "goal_reached", reference_id: id, metadata });
+    if (error) {
+      console.error("Error sharing goal:", error);
+      return { success: false, error: await tErr("activityCreateFailed") };
+    }
+  }
+  revalidatePath("/feed");
   refresh(id);
   return { success: true, id };
 }

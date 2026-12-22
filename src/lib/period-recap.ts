@@ -12,6 +12,7 @@
  */
 
 import { mondayOf, parisDay, shiftDay } from "@/lib/streak";
+import type { GoalView } from "@/lib/goals-server";
 import type { YearRecap } from "@/lib/year-recap";
 import type { Instrument } from "@/types";
 
@@ -92,13 +93,15 @@ export function isFeatured(kind: PeriodKind, key: string, today: string = parisD
   return today >= ready && today <= shiftDay(ready, kind === "week" ? 2 : 6);
 }
 
-export type PeriodScreen = "intro" | "time" | "progress" | "song" | "songs" | "badges" | "end";
+export type PeriodScreen = "intro" | "time" | "progress" | "song" | "songs" | "goals" | "badges" | "end";
 
-export function periodScreens(recap: YearRecap, kind: PeriodKind, songs: PeriodSong[]): PeriodScreen[] {
+export function periodScreens(recap: YearRecap, kind: PeriodKind, songs: PeriodSong[], goalCount = 0): PeriodScreen[] {
   const screens: PeriodScreen[] = ["intro", "time"];
   if (recap.progress.bpmGained > 0 || recap.mastered.count > 0) screens.push("progress");
   if (recap.songOfYear) screens.push("song");
   if (kind === "month" && songs.length > 1) screens.push("songs");
+  // La semaine a deja son plan : les objectifs sont pour le mois.
+  if (kind === "month" && goalCount > 0) screens.push("goals");
   if (recap.badges.count > 0) screens.push("badges");
   screens.push("end");
   return screens;
@@ -144,5 +147,7 @@ export interface PeriodRecapResult {
   recap: YearRecap;
   previous: { minutes: number; sessions: number };
   songs: PeriodSong[];
+  /** Objectifs atteints ou termines dans le mois. */
+  goals: GoalView[];
   primaryInstrument: Instrument;
 }

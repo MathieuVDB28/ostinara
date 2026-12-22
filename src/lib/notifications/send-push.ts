@@ -122,6 +122,8 @@ export type NotificationType =
   | 'band_concert'
   | 'band_concert_reminder'
   | 'tempo_goal_reminder'
+  | 'goal_reminder'
+  | 'goal_result'
   | 'year_recap'
   | 'week_recap'
   | 'month_recap'

@@ -11,6 +11,7 @@ import {
   Library,
   Shuffle,
   Speaker,
+  Target,
   Trophy,
   Users,
   Video,
@@ -34,6 +35,7 @@ const ICONS: Record<BadgeIcon, LucideIcon> = {
   circle_check: CircleCheck,
   handshake: Handshake,
   speaker: Speaker,
+  target: Target,
 };
 
 interface BadgeMedalProps {
