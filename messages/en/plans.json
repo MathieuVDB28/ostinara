@@ -26,7 +26,6 @@
     "coverStorage20": "20 GB of covers",
     "unlimitedFriends": "Unlimited friends",
     "advancedStats": "Advanced stats: tempo curve, moods, time per song",
-    "deezerTabs": "Deezer player & tabs",
     "audioRecognition": "Audio recognition (30 attempts a day)",
     "proBadge": "Pro badge",
     "everythingPro": "Everything in Pro",
@@ -50,7 +49,12 @@
     "bandRepertoire": "Shared repertoire: key, tempo and structure of every song",
     "datePoll": "Date poll that creates the rehearsal",
     "bandReady": "“Ready for rehearsal”: where everyone stands",
-    "concertsPage": "Gig calendar and a public page for the band"
+    "concertsPage": "Gig calendar and a public page for the band",
+    "tabs": "Tab search and structure",
+    "deezerPlayer": "Deezer player",
+    "slowDown": "Slow down a recording without changing the pitch",
+    "loops": "Loop a passage, with the speed coming back up on its own",
+    "oneBeforeAfter": "One before / after, on one song"
   },
   "upsell": {
     "proTag": "Pro",

@@ -26,7 +26,6 @@
     "coverStorage20": "20 Go de covers",
     "unlimitedFriends": "Amis illimités",
     "advancedStats": "Stats avancées : courbe de tempo, humeurs, temps par morceau",
-    "deezerTabs": "Lecteur Deezer & tablatures",
     "audioRecognition": "Reconnaissance audio (30 essais par jour)",
     "proBadge": "Badge Pro",
     "everythingPro": "Tout ce qui est dans Pro",
@@ -50,7 +49,12 @@
     "bandRepertoire": "Répertoire commun : tonalité, tempo et structure de chaque morceau",
     "datePoll": "Sondage de dates qui crée la répète",
     "bandReady": "« Prêts pour la répète » : où en est chacun",
-    "concertsPage": "Agenda des concerts et page publique du groupe"
+    "concertsPage": "Agenda des concerts et page publique du groupe",
+    "tabs": "Recherche et structure des tablatures",
+    "deezerPlayer": "Lecteur Deezer",
+    "slowDown": "Ralentir un enregistrement sans changer la note",
+    "loops": "Boucler un passage, avec la vitesse qui remonte toute seule",
+    "oneBeforeAfter": "Un avant / après, sur un morceau"
   },
   "upsell": {
     "proTag": "Pro",

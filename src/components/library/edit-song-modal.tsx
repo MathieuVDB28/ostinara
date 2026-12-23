@@ -8,7 +8,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useIntlLocale } from "@/i18n/intl-locale";
-import { CalendarPlus, ListPlus, Music, Play, X } from "lucide-react";
+import { CalendarPlus, ListPlus, Music, Play, Repeat, X } from "lucide-react";
 import { updateSong, deleteSong } from "@/lib/actions/songs";
 import { getCoversBySong, canUploadCover } from "@/lib/actions/covers";
 // AddCoverModal entraine video-upload → tus-js-client, et video-upload
@@ -445,8 +445,16 @@ export function EditSongModal({
           </div>
         </div>
 
+        <Link
+          href={`/jouer?song=${song.id}&lecteur=1`}
+          className="mx-5 mt-3 flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-border text-sm font-semibold transition-colors hover:bg-accent sm:mx-6"
+        >
+          <Repeat className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+          {t("practicePassage")}
+        </Link>
+
         {/* Lecteur Deezer */}
-        {song.deezer_id && userPlan !== "free" && (
+        {song.deezer_id && (
           <div className="mx-5 mt-4 sm:mx-6">
             <DeezerPlayer trackId={song.deezer_id} title={song.title} />
           </div>

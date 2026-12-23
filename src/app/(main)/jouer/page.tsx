@@ -32,9 +32,9 @@ export async function generateMetadata() {
 export default async function JouerPage({
   searchParams,
 }: {
-  searchParams: Promise<{ exercise?: string; song?: string; planned?: string; plan?: string; vue?: string; routine?: string; parcours?: string }>;
+  searchParams: Promise<{ exercise?: string; song?: string; planned?: string; plan?: string; vue?: string; routine?: string; parcours?: string; lecteur?: string }>;
 }) {
-  const { exercise: initialExerciseId, song: initialSongId, planned: initialPlannedId, plan: planSongId, vue, routine: initialRoutineId, parcours: pathId } = await searchParams;
+  const { exercise: initialExerciseId, song: initialSongId, planned: initialPlannedId, plan: planSongId, vue, routine: initialRoutineId, parcours: pathId, lecteur } = await searchParams;
   const user = await getAuthenticatedUser();
 
   if (!user) {
@@ -136,6 +136,7 @@ export default async function JouerPage({
       openAgenda={vue === "agenda"}
       userPlan={planCheck.plan}
       isPaid={planCheck.allowed}
+      openPlayer={lecteur === "1"}
     />
   );
 }

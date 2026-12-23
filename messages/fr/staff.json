@@ -73,7 +73,8 @@
       "band": "Groupe",
       "offer": "Fin d'une offre",
       "account": "Réglages et abonnement",
-      "direct": "Accès direct"
+      "direct": "Accès direct",
+      "loops": "Boucles"
     }
   }
 }

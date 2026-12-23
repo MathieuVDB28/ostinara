@@ -139,7 +139,8 @@
     "timeSignature": "Mesure",
     "measures": "Mesures",
     "sections": "{count, plural, one {# section} other {# sections}}",
-    "useAsTarget": "Prendre {bpm} BPM comme cible"
+    "useAsTarget": "Prendre {bpm} BPM comme cible",
+    "practicePassage": "Travailler un passage"
   },
   "goal": {
     "title": "Objectif daté",
@@ -218,6 +219,7 @@
       "unshare": "Retirer du feed",
       "shareFailed": "Impossible de partager. Réessaie.",
       "needTwo": "Garde une deuxième prise plus tard pour voir ton avant / après."
-    }
+    },
+    "freeHint": "Avec le plan Free, tu peux garder 2 prises sur un morceau : une de départ, une d'arrivée."
   }
 }

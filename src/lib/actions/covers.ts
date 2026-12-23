@@ -71,7 +71,7 @@ export async function getCoversBySong(songId: string): Promise<Cover[]> {
 }
 
 /** `fileSize` : la taille du fichier sur le point d'etre envoye, pour le plafond de stockage. */
-export async function canUploadCover(fileSize?: number): Promise<{
+export async function canUploadCover(fileSize?: number, options: { take?: boolean } = {}): Promise<{
   allowed: boolean;
   reason?: string;
   limit?: number;
@@ -102,7 +102,8 @@ export async function canUploadCover(fileSize?: number): Promise<{
     }
   }
 
-  if (profile?.plan !== "free") {
+  // Une prise privee ne compte pas parmi les 3 covers : seule la place compte.
+  if (profile?.plan !== "free" || options.take) {
     return { allowed: true };
   }
 

@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { ChevronLeft, ChevronRight, History, Timer } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { BpmTargetIndicator } from "@/components/practice/song-practice/bpm-target-indicator";
+import { PracticePlayerSection } from "@/components/practice/practice-player-section";
 import { SongTabPanel } from "@/components/practice/song-practice/song-tab-panel";
 import { usePracticeSession, type SessionExercise } from "@/components/providers/practice-session-provider";
 import type { SaveSessionItemInput } from "@/lib/actions/setlists";
@@ -209,8 +210,8 @@ export function PlayStepper({
                 song={current.song}
                 currentBpm={currentBpm}
                 onRequestBpm={onRequestBpm}
-                userPlan={userPlan}
               />
+              <PracticePlayerSection key={current.song.id} song={current.song} isPro={userPlan !== "free"} />
             </div>
           ) : (
             <div className="flex items-center gap-3 rounded-xl border border-border p-4">

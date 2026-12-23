@@ -73,7 +73,8 @@
       "band": "Band",
       "offer": "End of an offer",
       "account": "Settings and subscription",
-      "direct": "Direct visit"
+      "direct": "Direct visit",
+      "loops": "Loops"
     }
   }
 }

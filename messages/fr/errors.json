@@ -228,5 +228,6 @@
   "accountUsernameMismatch": "Le pseudo ne correspond pas.",
   "accountHasPosts": "Tu as des articles sur le blog. Confie-les d'abord à un autre membre de l'équipe.",
   "accountBandTransfer": "Choisis qui reprend chacun de tes groupes.",
-  "accountStripeFailed": "Ton abonnement n'a pas pu être arrêté, donc rien n'a été supprimé. Réessaie dans un moment."
+  "accountStripeFailed": "Ton abonnement n'a pas pu être arrêté, donc rien n'a été supprimé. Réessaie dans un moment.",
+  "takeLimit": "Le plan Free garde 2 prises, sur un seul morceau. Passe en Pro pour en garder plus."
 }

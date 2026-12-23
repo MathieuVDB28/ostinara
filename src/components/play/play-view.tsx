@@ -48,6 +48,7 @@ import type {
   UserPlan,
   WeeklyPlan,
 } from "@/types";
+import { PracticePlayerSection } from "@/components/practice/practice-player-section";
 
 type PlayTab = "carnet" | "agenda" | "song" | "exercises" | "file" | "setlist";
 
@@ -132,6 +133,8 @@ interface PlayViewProps {
   openAgenda?: boolean;
   userPlan: UserPlan;
   isPaid: boolean;
+  /** Arrive par « Travailler un passage » : le lecteur s'ouvre deplie. */
+  openPlayer?: boolean;
 }
 
 function formatDuration(seconds: number) {
@@ -180,6 +183,7 @@ export function PlayView({
   routines,
   userPlan,
   isPaid,
+  openPlayer = false,
   hasBand,
   plannedSessions,
   friends,
@@ -644,7 +648,12 @@ export function PlayView({
                     song={selectedSong}
                     currentBpm={currentBpm}
                     onRequestBpm={handleRequestBpm}
-                    userPlan={userPlan}
+                  />
+                  <PracticePlayerSection
+                    key={selectedSong.id}
+                    song={selectedSong}
+                    isPro={isPaid}
+                    initiallyOpen={openPlayer}
                   />
                 </>
               ) : (

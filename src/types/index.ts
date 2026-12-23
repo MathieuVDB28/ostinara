@@ -385,6 +385,28 @@ export interface Profile {
   staff_role?: StaffRole | null;
 }
 
+/** Ce qu'on peut boucler et ralentir sur un morceau, en plus de son fichier. */
+export interface PracticeSource {
+  /** `take:<id>`, `cover:<id>` ou `recording:<id>`, comme song_loops.source. */
+  key: string;
+  kind: 'take' | 'cover' | 'recording';
+  label: string | null;
+  date: string;
+  url: string;
+  mediaType: 'audio' | 'video';
+  durationSeconds: number | null;
+}
+
+/** Un passage garde (table song_loops). Secondes, et vitesse en %. */
+export interface SongLoop {
+  id: string;
+  source: string;
+  name: string;
+  start: number;
+  end: number;
+  speed: number;
+}
+
 /** Un plan offert, avec une date de fin (table plan_grants). */
 export interface PlanGrant {
   plan: Exclude<UserPlan, 'free'>;

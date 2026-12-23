@@ -268,10 +268,16 @@ Les sections suivantes, jusqu'a « Dashboard », decrivent ce chantier ; les bil
   - Gratuit : heatmap, resume, serie. Pro/Band : courbes de tempo, humeurs, temps par morceau et par instrument (filtre serveur dans `getChartData`)
   - Serie : `computeStreak` (`src/lib/streak.ts`), seule regle de l'app, jours de Paris. Un jour manque ne la casse pas et ne l'augmente pas, deux la cassent. Stats, profil public, badges, rappels et defis passent par la.
 
+### Boucle et ralenti (« Travailler un passage »)
+- Migration `20261216_practice_loops`. Dans Jouer, sous la tab du morceau choisi (`practice-player-section.tsx`, `/jouer?song=<id>&lecteur=1` l'ouvre deplie, bouton sur la fiche du morceau). Lecteur : `src/components/practice/practice-player.tsx`, regles pures dans `src/lib/practice-loop.ts`.
+- **Le fichier du musicien reste sur son appareil** (`src/lib/offline/practice-files.ts`, base IndexedDB `ostinara-practice`, cle `<compte>:<morceau>`, 300 Mo) : jamais envoye, c'est souvent l'enregistrement du commerce. Les autres sources viennent du compte (`getPracticeSetup`) : prises, covers, et enregistrements de ses groupes relies a la fiche du morceau. Deezer ne permet ni boucle ni ralenti.
+- Ralenti (40 a 120 %, `playbackRate` + `preservesPitch`) gratuit ; boucle, montee de vitesse (+ step % toutes les N boucles, reglages dans `ostinara_speed_ramp`) et boucles gardees (`song_loops`, liees a leur `source`) Pro / Band.
+- BPM affiche seulement pour son fichier (tempo de la tab, sinon de l'enregistrement, sinon la cible) : celui d'une prise n'est pas connu. Chrono en cours, le plus haut tempo tenu (une boucle finie, ou 20 s d'ecoute) preremplit la modale de fin de session.
+
 ### Fonctions Pro (progression)
 - **Montee de tempo** (`src/components/practice/metronome/tempo-ramp.tsx`) : sous le metronome de Jouer (`userPlan` passe a `Metronome`), depart, pas, toutes les N mesures (premiers temps via `onBeat`) ou N secondes, plafond ; relance repart du depart. Reglages dans le navigateur (`ostinara_tempo_ramp`). Free : `ProUpsell`.
 - **Objectif date** (migration `20261202_pro_tempo_goals_and_takes`) : `song_parts.goal_bpm` + `goal_date` (les deux ou aucun), par instrument, copie de la table `goals` (voir **Objectifs**), action `setTempoGoal` (`src/lib/actions/pro.ts`, poser = Pro, retirer = tous). Projection en avance / en retard : `projectTempoGoal` (`src/lib/tempo-goals.ts`, allure des 4 dernieres semaines). Rappel `tempo_goal_reminder` 7 jours avant si le tempo n'est pas atteint (cron `rehearsal-reminders`, `goal_reminded_at` remis a zero quand l'objectif change, rien si `practice_reminders` est coupe). Bloc `TempoGoalBlock` sous le tempo de la fiche morceau.
-- **Prises privees et comparaison** : `song_takes` (soi seul, ajout reserve Pro/Band par RLS `has_paid_plan`, lecture et suppression gardees apres un retour en Free), fichiers dans le bucket `covers` au chemin `<moi>/takes/<morceau>/` (comptes dans les 20 Go, trigger `check_song_take`), envoi `uploadSongTakeFile`. Onglet « Prises » de la fiche : prises + covers du morceau, comparaison `TakeCompare` (cote a cote, ou bascule A / B au meme moment avec decalage).
+- **Prises privees et comparaison** : `song_takes` (soi seul, ajout selon le plan par RLS `can_add_take` : Free en garde 2, sur un seul morceau, lecture et suppression gardees apres un retour en Free), fichiers dans le bucket `covers` au chemin `<moi>/takes/<morceau>/` (comptes dans les 20 Go, trigger `check_song_take`), envoi `uploadSongTakeFile`. Onglet « Prises » de la fiche : prises + covers du morceau, comparaison `TakeCompare` (cote a cote, ou bascule A / B au meme moment avec decalage).
 - **Avant / apres** (migration `20261210_before_after`) : bloc en tete de l'onglet Prises (premiere prise contre la derniere, `BeforeAfterBlock` dans `song-takes-panel.tsx`), « Comparer » et « Partager avec mes amis ». Le partage cree l'activite `before_after` (une par morceau, `shareBeforeAfter` / `unshareBeforeAfter` dans `src/lib/actions/pro.ts`, sans push) ; les prises restent privees, `attachBeforeAfter` (`src/lib/actions/activities.ts`) signe leurs liens au service role pour la carte du feed, seulement si elles sont a l'auteur. Supprimer une des prises retire la carte. Prise proposee : « Garder une prise de depart » dans le bilan de session si le morceau n'en a aucune, « Garder une prise d'arrivee » quand il vient d'etre maitrise (bilan de session et etape « morceau maitrise »).
 - **Export** (`/api/export`, Pro, Profil > Reglages > Mes stats et donnees) : ZIP sans compression (`src/lib/zip.ts`, CSV `;` + BOM, formules neutralisees) avec `stats/` (resume, temps par morceau, par mois, par instrument), sessions, morceaux, exercices en CSV et tout ce qui appartient a la personne en JSON, lu sous RLS. Un compte Free obtient une copie gratuite sur demande (politique de confidentialite, droits d'acces et de portabilite).
 
@@ -1214,7 +1220,8 @@ EMAIL_FROM=                   # ex. "Ostinara <bonjour@mondomaine.fr>" (domaine 
 | Sessions planifiees a venir | 3 | illimite, recurrence, un ami invite | idem |
 | Matos (equipements / setups / envies) | 5 / 1 / 10 | illimite | illimite |
 | Stats avancees | non | oui | oui |
-| Lecteur Deezer & tablatures | non | oui | oui |
+| Lecteur Deezer | oui | oui | oui |
+| Tablatures | non | oui | oui |
 | Identification audio | non | 30 essais par jour | 30 essais par jour |
 | Accordeur | oui | oui | oui |
 | Recommandations d'albums | non | oui | oui |
@@ -1225,7 +1232,9 @@ EMAIL_FROM=                   # ex. "Ostinara <bonjour@mondomaine.fr>" (domaine 
 | Bilan de session | oui (sans courbe du tempo) | oui | oui |
 | Bilans de la semaine et de l'annee | oui | oui | oui |
 | Bilan du mois | non | oui | oui |
-| Avant / apres des prises | non | oui | oui |
+| Avant / apres des prises | 2 prises, sur un seul morceau | oui | oui |
+| Ralentir un enregistrement | oui | oui | oui |
+| Boucle, montee de vitesse, boucles gardees | non | oui | oui |
 | Parcours guides | 1 a la fois | illimite | illimite |
 | Objectifs en cours ou a venir | 2, sans tempo ni allure | illimite | illimite |
 | Badge profil | non | Pro | Band |

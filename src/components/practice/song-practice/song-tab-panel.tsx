@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ExternalLink, Gauge, Search } from "lucide-react";
 import { isSongsterrUrl } from "@/lib/songsterr-url";
-import type { PlayedSection, Song, UserPlan } from "@/types";
+import type { PlayedSection, Song } from "@/types";
 import { DeezerPlayer } from "@/components/ui/deezer-player";
 
 /**
@@ -28,7 +28,6 @@ interface SongTabPanelProps {
   currentBpm: number;
   /** Regler le metronome depuis le panneau. */
   onRequestBpm: (bpm: number) => void;
-  userPlan: UserPlan;
   className?: string;
 }
 
@@ -53,7 +52,6 @@ export function SongTabPanel({
   song,
   currentBpm,
   onRequestBpm,
-  userPlan,
   className = "",
 }: SongTabPanelProps) {
   const t = useTranslations("practice.tab");
@@ -170,10 +168,10 @@ export function SongTabPanel({
       )}
 
       {/*
-        L'original, pour l'oreille. Le lecteur est reserve aux plans
-        payants comme partout ailleurs dans l'app.
+        L'original, pour l'oreille : le lecteur public de Deezer, ouvert a
+        tous. Il ne sait ni boucler ni ralentir (cf. practice-player.tsx).
       */}
-      {song.deezer_id && userPlan !== "free" && (
+      {song.deezer_id && (
         <DeezerPlayer trackId={song.deezer_id} title={song.title} className="mt-4" />
       )}
     </div>

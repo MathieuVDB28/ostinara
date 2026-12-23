@@ -70,5 +70,10 @@
   "fileSize": {
     "kb": "{size} KB",
     "mb": "{size} MB"
+  },
+  "notFound": {
+    "title": "This page doesn't exist",
+    "body": "The link may be old, or the page was removed.",
+    "home": "Back to home"
   }
 }

@@ -31,7 +31,11 @@ export type PlanFeature =
   | 'unlimitedGear'
   | 'audioRecognition'
   | 'albumRecommendations'
-  | 'deezerTabs'
+  | 'tabs'
+  | 'deezerPlayer'
+  | 'slowDown'
+  | 'loops'
+  | 'oneBeforeAfter'
   | 'unlimitedFriends'
   | 'coverStorage20'
   | 'liveSessions'
@@ -89,8 +93,8 @@ export const PLANS: Record<UserPlan, PlanConfig> = {
   free: {
     name: 'Free',
     groups: [
-      { key: 'practice', features: ['metronomeNotebook', 'levelRecaps', 'path1', 'goals2', 'planned3'] },
-      { key: 'library', features: ['songs10', 'wishlist20', 'instruments2', 'albums20', 'gear5'] },
+      { key: 'practice', features: ['metronomeNotebook', 'slowDown', 'levelRecaps', 'path1', 'goals2', 'planned3', 'oneBeforeAfter'] },
+      { key: 'library', features: ['songs10', 'wishlist20', 'instruments2', 'albums20', 'gear5', 'deezerPlayer'] },
       { key: 'share', features: ['friends5', 'covers3', 'challengesForum', 'joinBands'] },
     ],
     limits: {
@@ -108,8 +112,8 @@ export const PLANS: Record<UserPlan, PlanConfig> = {
   pro: {
     name: 'Pro',
     groups: [
-      { key: 'progress', features: ['autoTempo', 'tempoGoals', 'allPaths', 'compareTakes', 'monthRecap', 'advancedStats', 'recurringSessions'] },
-      { key: 'library', features: ['unlimitedSongs', 'unlimitedInstruments', 'unlimitedGear', 'audioRecognition', 'albumRecommendations', 'deezerTabs'] },
+      { key: 'progress', features: ['loops', 'autoTempo', 'tempoGoals', 'allPaths', 'compareTakes', 'monthRecap', 'advancedStats', 'recurringSessions'] },
+      { key: 'library', features: ['unlimitedSongs', 'unlimitedInstruments', 'unlimitedGear', 'audioRecognition', 'albumRecommendations', 'tabs'] },
       { key: 'share', features: ['unlimitedFriends', 'coverStorage20', 'liveSessions', 'dataExport', 'proBadge'] },
     ],
     monthly: {

@@ -139,7 +139,8 @@
     "timeSignature": "Time signature",
     "measures": "Bars",
     "sections": "{count, plural, one {# section} other {# sections}}",
-    "useAsTarget": "Use {bpm} BPM as target"
+    "useAsTarget": "Use {bpm} BPM as target",
+    "practicePassage": "Work on a passage"
   },
   "goal": {
     "title": "Dated goal",
@@ -218,6 +219,7 @@
       "unshare": "Remove from the feed",
       "shareFailed": "Couldn't share. Try again.",
       "needTwo": "Keep a second take later to see your before / after."
-    }
+    },
+    "freeHint": "With the Free plan, you can keep 2 takes on one song: one at the start, one at the end."
   }
 }

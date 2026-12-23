@@ -3,9 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Icon } from "@/components/ui/icon";
+import { announcePlanLimit } from "@/components/subscription/plan-limit-notice";
 import { ProUpsell } from "@/components/subscription/pro-upsell";
 import { useIntlLocale } from "@/i18n/intl-locale";
 import {
+  canAddSongTake,
   createSongTake,
   deleteSongTake,
   getBeforeAfterShare,
@@ -35,6 +37,9 @@ export function SongTakesPanel({ songId, songTitle, instrument, covers, points, 
   const locale = useIntlLocale();
   const isPro = userPlan !== "free";
   const [takes, setTakes] = useState<SongTake[] | null>(null);
+  // Free : 2 prises, sur un seul morceau. La base tranche.
+  const [canAdd, setCanAdd] = useState(isPro);
+  const takeCount = takes?.length ?? null;
   const [selected, setSelected] = useState<string[]>([]);
   const [comparing, setComparing] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -49,6 +54,17 @@ export function SongTakesPanel({ songId, songTitle, instrument, covers, points, 
       cancelled = true;
     };
   }, [songId]);
+
+  useEffect(() => {
+    if (isPro || takeCount === null) return;
+    let cancelled = false;
+    canAddSongTake(songId).then((allowed) => {
+      if (!cancelled) setCanAdd(allowed);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isPro, songId, takeCount]);
 
   // Le meilleur tempo tenu en session, jour par jour.
   const bpmByDay = useMemo(() => {
@@ -117,7 +133,7 @@ export function SongTakesPanel({ songId, songTitle, instrument, covers, points, 
     <div className="space-y-4 p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">{t("intro")}</p>
-        {isPro && !adding && (
+        {canAdd && !adding && (
           <button
             type="button"
             onClick={() => setAdding(true)}
@@ -129,7 +145,8 @@ export function SongTakesPanel({ songId, songTitle, instrument, covers, points, 
         )}
       </div>
 
-      {!isPro && <ProUpsell source="takes" compact feature={t("upsell")} description="" />}
+      {!isPro && canAdd && <p className="text-xs text-muted-foreground">{t("freeHint")}</p>}
+      {!isPro && takes !== null && !canAdd && <ProUpsell source="takes" compact feature={t("upsell")} description="" />}
 
       {adding && (
         <AddTakeForm
@@ -144,7 +161,7 @@ export function SongTakesPanel({ songId, songTitle, instrument, covers, points, 
         />
       )}
 
-      {isPro && takes !== null && (
+      {(isPro || canAdd || (takeCount ?? 0) > 0) && takes !== null && (
         <BeforeAfterBlock
           songId={songId}
           takes={items.filter((item) => item.kind === "take")}
@@ -205,7 +222,7 @@ export function SongTakesPanel({ songId, songTitle, instrument, covers, points, 
             <p className="text-xs text-muted-foreground">{t("selectHint", { count: selected.length })}</p>
             <button
               type="button"
-              disabled={pair.length !== 2 || !isPro}
+              disabled={pair.length !== 2 || (!isPro && pair.some((item) => item.kind === "cover"))}
               onClick={() => setComparing(true)}
               className="min-h-[40px] rounded-full bg-foreground px-4 text-sm font-semibold text-background disabled:opacity-40"
             >
@@ -275,7 +292,7 @@ function AddTakeForm({
           mimeType = blob.type || "video/mp4";
         }
       }
-      const quota = await canUploadCover(blob.size);
+      const quota = await canUploadCover(blob.size, { take: true });
       if (!quota.allowed) {
         setError(quota.reason ?? t("failed"));
         return;
@@ -295,6 +312,7 @@ function AddTakeForm({
         fileSizeBytes: blob.size,
       });
       if (!result.success || !result.take) {
+        announcePlanLimit(result);
         setError(result.error ?? t("failed"));
         return;
       }

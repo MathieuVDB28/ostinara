@@ -70,5 +70,10 @@
   "fileSize": {
     "kb": "{size} Ko",
     "mb": "{size} Mo"
+  },
+  "notFound": {
+    "title": "Cette page n'existe pas",
+    "body": "Le lien est peut-être ancien, ou la page a été retirée.",
+    "home": "Retour à l'accueil"
   }
 }

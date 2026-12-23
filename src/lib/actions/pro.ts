@@ -10,6 +10,8 @@ import { recordingMediaType } from "@/lib/band-recordings";
 import { signCoverMedia } from "@/lib/storage/cover-media";
 import { parisDay } from "@/lib/streak";
 import type { Instrument, SongTake } from "@/types";
+import { limitReached } from "@/lib/usage-server";
+import type { UsageFeature } from "@/lib/usage-features";
 
 /*
  * Fonctions Pro : objectif de tempo date (par morceau et par instrument) et
@@ -103,6 +105,14 @@ export async function getSongTakes(songId: string): Promise<SongTake[]> {
   return signed.map(({ media_url, ...take }) => ({ ...take, media_url: media_url ?? null }));
 }
 
+/** Puis-je ajouter une prise a ce morceau ? Free : 2, sur un seul morceau. */
+export async function canAddSongTake(songId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("can_add_take", { p_song: songId });
+  if (error) console.error("Error checking take allowance:", error);
+  return data === true;
+}
+
 /** Enregistre la ligne d'une prise deja envoyee dans <moi>/takes/<morceau>/. */
 export async function createSongTake(input: {
   songId: string;
@@ -112,12 +122,9 @@ export async function createSongTake(input: {
   mimeType: string;
   durationSeconds: number | null;
   fileSizeBytes: number;
-}): Promise<{ success: boolean; error?: string; take?: SongTake }> {
+}): Promise<{ success: boolean; error?: string; limit?: UsageFeature; take?: SongTake }> {
   const user = await getAuthenticatedUser();
   if (!user) return { success: false, error: await tErr("notAuthenticated") };
-  const plan = await requirePaidPlan();
-  if (!plan.allowed) return { success: false, error: plan.error };
-
   const mediaType = recordingMediaType(input.mimeType);
   if (!mediaType) return { success: false, error: await tErr("createFailed") };
 
@@ -145,6 +152,8 @@ export async function createSongTake(input: {
     console.error("Error creating song take:", error);
     // Ligne refusee : le fichier envoye ne doit pas rester compter dans les 20 Go.
     await serviceRole().storage.from("covers").remove([input.mediaPath]);
+    // Free : 2 prises sur un seul morceau (RLS, `can_add_take`).
+    if (error?.code === "42501") return limitReached(await tErr("takeLimit"), "takes");
     return {
       success: false,
       error: error?.code === "53100" ? await tErr("coverStorageFull", { limit: 20 }) : await tErr("createFailed"),
@@ -226,8 +235,6 @@ export async function shareBeforeAfter(input: {
 }): Promise<{ success: boolean; error?: string }> {
   const user = await getAuthenticatedUser();
   if (!user) return { success: false, error: await tErr("notAuthenticated") };
-  const plan = await requirePaidPlan();
-  if (!plan.allowed) return { success: false, error: plan.error };
 
   const supabase = await createClient();
   const [{ data: takes }, { data: song }] = await Promise.all([
