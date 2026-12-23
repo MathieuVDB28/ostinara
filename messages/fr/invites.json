@@ -1,0 +1,50 @@
+{
+  "panel": {
+    "bandTitle": "Inviter par lien",
+    "friendTitle": "Mon lien d'ami",
+    "bandHint": "À envoyer à ton groupe, même à ceux qui n'ont pas encore de compte. Il marche 7 jours, tant qu'il reste de la place.",
+    "friendHint": "Qui ouvre ce lien et accepte devient ton ami tout de suite, même sans compte au départ.",
+    "create": "Créer un lien",
+    "creating": "Création…",
+    "url": "Lien d'invitation",
+    "copy": "Copier",
+    "copied": "Copié",
+    "copyFailed": "Le lien n'a pas pu être copié. Sélectionne-le pour le copier à la main.",
+    "share": "Partager",
+    "shareBand": "Rejoins {band} sur Ostinara",
+    "shareFriend": "Retrouve-moi sur Ostinara",
+    "expires": "Valable jusqu'au {date}.",
+    "renew": "Nouveau lien",
+    "renewHint": "Un nouveau lien coupe l'ancien.",
+    "disable": "Désactiver"
+  },
+  "page": {
+    "bandTitle": "Rejoins {band}",
+    "friendTitle": "{name} veut jouer avec toi",
+    "bandLead": "{name} t'invite dans son groupe. {count, plural, one {# membre} other {# membres}} pour l'instant.",
+    "bandLeadNoName": "Tu es invité dans ce groupe. {count, plural, one {# membre} other {# membres}} pour l'instant.",
+    "friendLead": "Devenez amis pour suivre vos sessions, vos covers et vos progrès.",
+    "join": "Rejoindre le groupe",
+    "joining": "Un instant…",
+    "befriend": "Devenir amis",
+    "notNow": "Pas maintenant",
+    "register": "Créer mon compte",
+    "login": "J'ai déjà un compte",
+    "pitch": "Ostinara, l'app des musiciens : ton répertoire, tes progrès et ton groupe au même endroit.",
+    "home": "Aller à l'accueil",
+    "openBand": "Ouvrir le groupe",
+    "seePlans": "Voir les plans",
+    "failed": "Ça n'a pas marché. Réessaie dans un instant.",
+    "invalidTitle": "Ce lien ne marche plus",
+    "invalidHint": "Il a peut-être été remplacé ou désactivé. Demande un nouveau lien à la personne qui te l'a envoyé.",
+    "status": {
+      "expired": "Ce lien a expiré. Demande un nouveau lien au groupe.",
+      "inactive": "Ce groupe est en lecture seule pour l'instant : personne ne peut le rejoindre.",
+      "full": "Ce groupe est complet.",
+      "already": "{kind, select, band {Tu fais déjà partie de ce groupe.} other {Vous êtes déjà amis.}}",
+      "self": "C'est ton propre lien. Envoie-le à quelqu'un !",
+      "my_limit": "Tu as déjà 5 amis, la limite du plan Free. Passe Pro pour en ajouter d'autres.",
+      "inviter_limit": "{name} ne peut plus ajouter d'ami pour l'instant."
+    }
+  }
+}

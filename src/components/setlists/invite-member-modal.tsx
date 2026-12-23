@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { searchUsersForBandInvite, inviteToBand } from "@/lib/actions/bands";
+import { InviteLinkPanel } from "@/components/invites/invite-link-panel";
 import type { Profile } from "@/types";
 
 interface InviteMemberModalProps {
@@ -111,7 +112,7 @@ export function InviteMemberModal({
       />
 
       {/* Modal */}
-      <div className="relative z-10 w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-md">
+      <div className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-md">
         {/* Header */}
         <div className="mb-6 flex items-center justify-between">
           <div>
@@ -238,6 +239,8 @@ export function InviteMemberModal({
             </div>
           ))}
         </div>
+
+        <InviteLinkPanel band={{ id: bandId, name: bandName }} />
 
         {/* Close button */}
         <button

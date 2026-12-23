@@ -2,11 +2,13 @@
 
 import { Mail } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { use, useState } from "react";
 import { useTranslations } from "next-intl";
 import { signup } from "@/lib/actions/auth";
+import { toInviteToken, withInvite } from "@/lib/invites";
 
-export default function RegisterPage() {
+export default function RegisterPage({ searchParams }: { searchParams: Promise<{ invite?: string }> }) {
+  const invite = toInviteToken(use(searchParams).invite);
   const t = useTranslations("auth.register");
   const tl = useTranslations("auth.login");
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +42,7 @@ export default function RegisterPage() {
           {t("confirmationSent")}
         </p>
         <Link
-          href="/login"
+          href={withInvite("/login", invite)}
           className="inline-block text-sm font-semibold text-foreground underline underline-offset-2"
         >
           {t("backToLogin")}
@@ -132,6 +134,7 @@ export default function RegisterPage() {
             </button>
           </div>
           <input type="hidden" name="is_private" value={isPrivate.toString()} />
+          {invite && <input type="hidden" name="invite" value={invite} />}
         </div>
 
         {error && (
@@ -151,7 +154,7 @@ export default function RegisterPage() {
 
       <p className="text-center text-sm text-muted-foreground">
         {t("haveAccount")}{" "}
-        <Link href="/login" className="font-semibold text-foreground underline underline-offset-2">
+        <Link href={withInvite("/login", invite)} className="font-semibold text-foreground underline underline-offset-2">
           {t("login")}
         </Link>
       </p>

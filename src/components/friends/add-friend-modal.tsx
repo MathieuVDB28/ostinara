@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState, useEffect, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { searchUsers, sendFriendRequest } from "@/lib/actions/friends";
+import { InviteLinkPanel } from "@/components/invites/invite-link-panel";
 import type { UserSearchResult } from "@/types";
 import { announcePlanLimit } from "@/components/subscription/plan-limit-notice";
 
@@ -113,7 +114,7 @@ export function AddFriendModal({ isOpen, onClose, onSuccess }: AddFriendModalPro
       />
 
       {/* Modal */}
-      <div className="relative z-10 w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-md">
+      <div className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-md">
         {/* Header */}
         <div className="mb-6 flex items-center justify-between">
           <h2 className="font-display text-3xl font-extrabold uppercase leading-none">{t("title")}</h2>
@@ -226,6 +227,8 @@ export function AddFriendModal({ isOpen, onClose, onSuccess }: AddFriendModalPro
             </div>
           )}
         </div>
+
+        <InviteLinkPanel />
       </div>
     </div>
   );

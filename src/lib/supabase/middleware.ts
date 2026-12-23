@@ -27,6 +27,8 @@ const PUBLIC_PREFIXES = [
   '/groupe',
   // Le tuto d'installation : le lien qu'on envoie avant meme d'avoir un compte.
   '/installer',
+  // Un lien d'invitation (groupe ou ami) : il s'ouvre avant d'avoir un compte.
+  '/invitation',
 ]
 
 const AUTH_ROUTES = ['/login', '/register']

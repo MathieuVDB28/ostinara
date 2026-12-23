@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { use, useState } from "react";
 import { useTranslations } from "next-intl";
 import { login } from "@/lib/actions/auth";
+import { invitePath, toInviteToken, withInvite } from "@/lib/invites";
 
-export default function LoginPage() {
+export default function LoginPage({ searchParams }: { searchParams: Promise<{ invite?: string }> }) {
+  // Venu d'un lien d'invitation : on y retourne une fois connecte.
+  const invite = toInviteToken(use(searchParams).invite);
   const t = useTranslations("auth.login");
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -24,7 +27,7 @@ export default function LoginPage() {
       setError(result.error);
       setLoading(false);
     } else {
-      router.push("/accueil");
+      router.push(invite ? invitePath(invite) : "/accueil");
       router.refresh();
     }
   }
@@ -92,7 +95,7 @@ export default function LoginPage() {
 
       <p className="text-center text-sm text-muted-foreground">
         {t("noAccount")}{" "}
-        <Link href="/register" className="font-semibold text-foreground underline underline-offset-2">
+        <Link href={withInvite("/register", invite)} className="font-semibold text-foreground underline underline-offset-2">
           {t("createAccount")}
         </Link>
       </p>

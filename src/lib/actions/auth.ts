@@ -6,6 +6,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { applyProfileLocale } from "@/lib/actions/locale";
 import { claimLaunchOffer } from "@/lib/plan-grants";
+import { toInviteToken } from "@/lib/invites";
 
 export async function signup(formData: FormData) {
   const supabase = await createClient();
@@ -39,6 +40,10 @@ export async function signup(formData: FormData) {
         // Lu par le modele d'email de confirmation Supabase
         // ({{ if eq .Data.locale "en" }}…) et recopie sur le profil.
         locale,
+        // Venu d'un lien d'invitation. Garde sur le compte plutot que dans
+        // l'URL : l'email de confirmation s'ouvre souvent sur un autre
+        // appareil. Lu une fois, a la fin de /bienvenue.
+        invite: toInviteToken(formData.get("invite")) ?? undefined,
       },
       emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/callback`,
     },

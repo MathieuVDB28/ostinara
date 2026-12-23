@@ -101,6 +101,14 @@
     "title": "Invitation à un groupe",
     "body": "{name} t'invite à rejoindre {band}"
   },
+  "inviteBandJoined": {
+    "title": "Nouveau membre",
+    "body": "{name} a rejoint {band} par le lien d'invitation"
+  },
+  "inviteFriendJoined": {
+    "title": "Nouvel ami",
+    "body": "{name} a accepté ton lien d'ami"
+  },
   "jamStarted": {
     "title": "Jam Session démarrée !",
     "body": "{name} a démarré une Jam Session dans {band}"

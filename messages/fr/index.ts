@@ -22,6 +22,7 @@ import home from "./home.json";
 import ics from "./ics.json";
 import install from "./install.json";
 import instruments from "./instruments.json";
+import invites from "./invites.json";
 import jam from "./jam.json";
 import landing from "./landing.json";
 import legal from "./legal.json";
@@ -82,6 +83,7 @@ const messages = {
   "ics": ics,
   "install": install,
   "instruments": instruments,
+  "invites": invites,
   "jam": jam,
   "landing": landing,
   "legal": legal,

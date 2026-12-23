@@ -1,0 +1,50 @@
+{
+  "panel": {
+    "bandTitle": "Invite with a link",
+    "friendTitle": "My friend link",
+    "bandHint": "Send it to your band, even to people who don't have an account yet. It works for 7 days, as long as there is room.",
+    "friendHint": "Anyone who opens this link and accepts becomes your friend right away, even if they start without an account.",
+    "create": "Create a link",
+    "creating": "Creating…",
+    "url": "Invitation link",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "The link couldn't be copied. Select it to copy it yourself.",
+    "share": "Share",
+    "shareBand": "Join {band} on Ostinara",
+    "shareFriend": "Find me on Ostinara",
+    "expires": "Valid until {date}.",
+    "renew": "New link",
+    "renewHint": "A new link turns off the old one.",
+    "disable": "Turn off"
+  },
+  "page": {
+    "bandTitle": "Join {band}",
+    "friendTitle": "{name} wants to play with you",
+    "bandLead": "{name} is inviting you to their band. {count, plural, one {# member} other {# members}} so far.",
+    "bandLeadNoName": "You're invited to this band. {count, plural, one {# member} other {# members}} so far.",
+    "friendLead": "Become friends to follow each other's sessions, covers and progress.",
+    "join": "Join the band",
+    "joining": "One moment…",
+    "befriend": "Become friends",
+    "notNow": "Not now",
+    "register": "Create my account",
+    "login": "I already have an account",
+    "pitch": "Ostinara, the app for musicians: your repertoire, your progress and your band in one place.",
+    "home": "Go to the home page",
+    "openBand": "Open the band",
+    "seePlans": "See the plans",
+    "failed": "That didn't work. Try again in a moment.",
+    "invalidTitle": "This link no longer works",
+    "invalidHint": "It may have been replaced or turned off. Ask the person who sent it for a new one.",
+    "status": {
+      "expired": "This link has expired. Ask the band for a new one.",
+      "inactive": "This band is read-only for now: nobody can join it.",
+      "full": "This band is full.",
+      "already": "{kind, select, band {You're already in this band.} other {You're already friends.}}",
+      "self": "This is your own link. Send it to someone!",
+      "my_limit": "You already have 5 friends, the Free plan limit. Go Pro to add more.",
+      "inviter_limit": "{name} can't add any more friends for now."
+    }
+  }
+}

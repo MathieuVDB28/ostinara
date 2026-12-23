@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { InstrumentPicker } from "@/components/instruments/instrument-picker";
 
-export function WelcomeInstruments({ limit }: { limit: number | null }) {
+export function WelcomeInstruments({ limit, next }: { limit: number | null; next: string }) {
   const t = useTranslations("instruments.welcome");
   const router = useRouter();
 
@@ -26,7 +26,7 @@ export function WelcomeInstruments({ limit }: { limit: number | null }) {
         initial={[]}
         limit={limit}
         submitLabel={t("submit")}
-        onSaved={() => router.replace("/accueil")}
+        onSaved={() => router.replace(next)}
       />
     </div>
   );

@@ -101,6 +101,14 @@
     "title": "Band invitation",
     "body": "{name} invited you to join {band}"
   },
+  "inviteBandJoined": {
+    "title": "New member",
+    "body": "{name} joined {band} through the invitation link"
+  },
+  "inviteFriendJoined": {
+    "title": "New friend",
+    "body": "{name} accepted your friend link"
+  },
   "jamStarted": {
     "title": "Jam session started!",
     "body": "{name} started a jam session in {band}"
