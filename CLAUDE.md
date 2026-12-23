@@ -204,7 +204,8 @@ Les sections suivantes, jusqu'a « Dashboard », decrivent ce chantier ; les bil
 
 ### Parcours guides (`/jouer/parcours`, `/jouer/parcours/<id>`)
 - Migration `20261211_guided_paths` : `exercises.system_key` (cle stable des exercices systeme utilises) et `path_enrollments` (un par parcours et par personne ; recommencer remet `started_at`). RLS : Free peut commencer un parcours s'il n'en suit aucun, Pro / Band sans limite (`has_paid_plan`).
-- Contenu dans le code : `src/lib/paths/catalog.ts` (5 parcours : guitare, basse, batterie, clavier, tous instruments ; 5 seances par semaine, puis des jours de bilan), textes dans `messages/*/paths.json` (`catalog.<id>`). Avancement deduit des sessions (`src/lib/paths/server.ts`) : un jour (Paris) depuis le debut avec un exercice du parcours = une seance faite, rien a cocher.
+- Contenu dans le code : `src/lib/paths/catalog.ts` (14 parcours : niveaux 1 a 3 pour guitare, basse, batterie et clavier, 1 et 2 pour tous ; 5 seances par semaine, puis des jours de bilan), textes dans `messages/*/paths.json` (`catalog.<id>`). Avancement deduit des sessions (`src/lib/paths/server.ts`) : un jour (Paris) depuis le debut avec un exercice du parcours = une seance faite, rien a cocher.
+- Niveaux (migration `20261217_paths_levels` : 15 exercices systeme en plus, 34 `system_key` posees en tout par elle) : `level` et `pathNeighbour` dans le catalogue. Rien n'est verrouille, la carte conseille « A faire apres ». Parcours termine : `moveToNextPath` passe au niveau suivant ; Pro / Band gardent le termine, en Free il est quitte (un seul a la fois, meme termine). Un exercice commun fait avancer tous les parcours suivis qui le contiennent.
 - `?parcours=<id>` dans Jouer charge la seance du jour comme une routine (file). Tant qu'un parcours attend sa seance du jour, elle devient la session proposee de l'accueil. Entree dans Jouer > Exercices. Actions : `startPath` / `leavePath` (`src/lib/actions/paths.ts`), composants `src/components/paths/paths-view.tsx`.
 
 ### Objectifs (`/jouer/objectifs`, `/<id>`, `/<id>/modifier`, `/nouveau`)
@@ -1096,7 +1097,7 @@ get_practice_leaderboard(p_user_id UUID, p_period TEXT, p_limit INTEGER DEFAULT 
 | `period-recap.ts` | getPeriodRecap (semaine / mois), markPeriodRecapSeen, getPeriodRecapBanner |
 | `session-debrief.ts` | getSessionDebrief (bilan de fin de session) |
 | `self-versus.ts` | getSelfVersus (ce mois-ci contre le mois dernier) |
-| `paths.ts` | startPath (Free : un parcours a la fois), leavePath |
+| `paths.ts` | startPath (Free : un parcours a la fois), leavePath, moveToNextPath |
 | `goals.ts` | previewGoal, createGoal, updateGoal, extendGoal, setFreeGoalDone, setGoalShared, deleteGoal (limite 2 free) |
 | `pro.ts` (ajout) | getBeforeAfterShare, shareBeforeAfter, unshareBeforeAfter |
 

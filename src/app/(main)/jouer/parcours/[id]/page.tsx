@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getMyPaths, getPathExercises } from "@/lib/paths/server";
 import { PATHS_BY_ID, pathKeys } from "@/lib/paths/catalog";
+import { requirePaidPlan } from "@/lib/actions/plan";
 import { PathDetail } from "@/components/paths/paths-view";
 
 interface Props {
@@ -20,8 +21,16 @@ export default async function ParcoursDetailPage({ params }: Props) {
   const path = PATHS_BY_ID[id];
   if (!path) notFound();
 
-  const [progress, exercises] = await Promise.all([getMyPaths(), getPathExercises()]);
+  const [progress, exercises, plan] = await Promise.all([getMyPaths(), getPathExercises(), requirePaidPlan()]);
   const exerciseNames = Object.fromEntries(pathKeys(path).map((key) => [key, exercises.get(key)?.name ?? key]));
 
-  return <PathDetail pathId={id} progress={progress.find((p) => p.pathId === id) ?? null} exerciseNames={exerciseNames} />;
+  return (
+    <PathDetail
+      pathId={id}
+      progress={progress.find((p) => p.pathId === id) ?? null}
+      others={progress.filter((p) => p.pathId !== id)}
+      exerciseNames={exerciseNames}
+      isPaid={plan.allowed}
+    />
+  );
 }

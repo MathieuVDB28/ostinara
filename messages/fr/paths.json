@@ -30,6 +30,12 @@
   "entry": "Parcours guidés",
   "entryHint": "Des programmes jour par jour pour progresser",
   "homeSource": "Ton parcours « {name} », séance {day} sur {total}",
+  "level": "Niveau {level}",
+  "after": "À faire après : {name}",
+  "next": "Passer au niveau {level} : {name}",
+  "leaveNext": "Quitter et passer au niveau {level}",
+  "leaveNextHint": "En Free, tu suis un parcours à la fois : celui-ci sera retiré de ta liste. Tes sessions restent dans ton Carnet.",
+  "nextConfirm": "Quitter ce parcours terminé et commencer « {name} » ?",
   "catalog": {
     "guitar-first-solo": {
       "name": "30 jours pour ton premier solo",
@@ -79,6 +85,112 @@
         "0": "Subdiviser",
         "1": "Porter le temps",
         "2": "Sans filet"
+      }
+    },
+    "guitar-solid-rhythm": {
+      "name": "La rythmique qui tient",
+      "tagline": "Les barrés, le palm mute et un bras droit qui ne s'arrête jamais : de quoi accompagner un morceau du début à la fin.",
+      "weeks": {
+        "0": "Accords ouverts",
+        "1": "Les barrés",
+        "2": "Tenir le temps",
+        "3": "Le bras qui ne s'arrête pas",
+        "4": "Assembler"
+      },
+      "note": "Puis 5 min de rythmique sur un morceau de ta biblio."
+    },
+    "guitar-whole-neck-solo": {
+      "name": "Solo sur tout le manche",
+      "tagline": "Sortir de la première position, viser les notes de l'accord et poser tes premiers sweeps.",
+      "weeks": {
+        "0": "Voir le manche",
+        "1": "La gamme majeure",
+        "2": "Changer de corde",
+        "3": "Viser juste",
+        "4": "Le sweep",
+        "5": "Phraser"
+      },
+      "note": "Puis 5 min d'improvisation libre sur un morceau de ta biblio."
+    },
+    "bass-chord-lines": {
+      "name": "Des lignes qui suivent les accords",
+      "tagline": "Gammes, arpèges et approches, jusqu'à ta première walking bass sur un blues.",
+      "weeks": {
+        "0": "Gamme et accords",
+        "1": "Les arpèges",
+        "2": "Relier",
+        "3": "Marcher",
+        "4": "Assembler"
+      }
+    },
+    "bass-slap-funk": {
+      "name": "Slap et funk",
+      "tagline": "Le pouce, le pop, puis des lignes en doubles croches qui groovent sans se crisper.",
+      "weeks": {
+        "0": "Le pouce",
+        "1": "Le pop",
+        "2": "La syncope",
+        "3": "Doubles croches",
+        "4": "Monter le tempo",
+        "5": "Le groove"
+      }
+    },
+    "drums-grooves-fills": {
+      "name": "Grooves et breaks",
+      "tagline": "Des breaks qui retombent sur le 1, un pied qui se libère, le shuffle et les notes fantômes.",
+      "weeks": {
+        "0": "Retomber sur le 1",
+        "1": "Libérer le pied",
+        "2": "Le shuffle",
+        "3": "Les notes fantômes",
+        "4": "Assembler"
+      }
+    },
+    "drums-linear-speed": {
+      "name": "Jeu linéaire et vitesse",
+      "tagline": "Des mains plus rapides, le charleston en doubles croches et des grooves où rien ne tombe ensemble.",
+      "weeks": {
+        "0": "Les mains",
+        "1": "Le charleston",
+        "2": "Linéaire",
+        "3": "Les triolets",
+        "4": "Monter le tempo",
+        "5": "Assembler"
+      }
+    },
+    "keys-song-accompaniment": {
+      "name": "Accompagner une chanson",
+      "tagline": "Les renversements, d'autres tonalités et une main gauche qui fait vivre les accords.",
+      "weeks": {
+        "0": "Moins bouger",
+        "1": "Changer de tonalité",
+        "2": "La main gauche",
+        "3": "Lire et jouer",
+        "4": "Assembler"
+      },
+      "note": "Puis 5 min d'accompagnement sur un morceau de ta biblio."
+    },
+    "keys-blues-jazz": {
+      "name": "Blues et jazz",
+      "tagline": "Le II-V-I, l'accompagnement swing et la gamme blues : de quoi improviser sur une grille.",
+      "weeks": {
+        "0": "Le II-V-I",
+        "1": "Trois contre deux",
+        "2": "Accompagner",
+        "3": "Le blues",
+        "4": "Improviser",
+        "5": "Assembler"
+      },
+      "note": "Puis 5 min d'improvisation libre sur un blues."
+    },
+    "all-bulletproof-tempo": {
+      "name": "30 jours de tempo à toute épreuve",
+      "tagline": "Contretemps, mesures muettes et accents déplacés : le tempo reste là même quand tout pousse à le perdre.",
+      "weeks": {
+        "0": "Les contretemps",
+        "1": "Sans appui",
+        "2": "Déplacer les accents",
+        "3": "Assembler"
       }
     }
   }

@@ -7,8 +7,8 @@ import { useTranslations } from "next-intl";
 import { ChevronLeft, Play } from "lucide-react";
 import { ProUpsell } from "@/components/subscription/pro-upsell";
 import { instrumentLabel } from "@/lib/instruments";
-import { leavePath, startPath } from "@/lib/actions/paths";
-import { PATHS_BY_ID, SESSIONS_PER_WEEK, pathLength, pathSession, sessionMinutes, type PathDef } from "@/lib/paths/catalog";
+import { leavePath, moveToNextPath, startPath } from "@/lib/actions/paths";
+import { PATHS_BY_ID, SESSIONS_PER_WEEK, pathLength, pathNeighbour, pathSession, sessionMinutes, type PathDef } from "@/lib/paths/catalog";
 import type { PathProgress } from "@/lib/paths/server";
 import type { Instrument } from "@/types";
 
@@ -41,16 +41,18 @@ function useStart() {
   const [pending, startTransition] = useTransition();
   const [locked, setLocked] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const start = (id: string, then?: string) =>
+  const run = (action: () => ReturnType<typeof startPath>, then?: string) =>
     startTransition(async () => {
       setError(null);
-      const result = await startPath(id);
+      const result = await action();
       if (result.locked) setLocked(true);
       else if (!result.success) setError(result.error ?? t("failed"));
       else if (then) router.push(then);
       else router.refresh();
     });
-  return { start, pending, locked, error };
+  const start = (id: string, then?: string) => run(() => startPath(id), then);
+  const moveOn = (id: string, then: string) => run(() => moveToNextPath(id), then);
+  return { start, moveOn, pending, locked, error };
 }
 
 function Meta({ path }: { path: PathDef }) {
@@ -61,6 +63,14 @@ function Meta({ path }: { path: PathDef }) {
       {t("meta", { weeks: path.weeks.length, minutes, sessions: pathLength(path) })}
     </span>
   );
+}
+
+/** « A faire apres : … » : le niveau d'avant, conseille mais pas impose. */
+function PreviousHint({ path, progress }: { path: PathDef; progress: PathProgress[] }) {
+  const t = useTranslations("paths");
+  const previous = pathNeighbour(path, -1);
+  if (!previous || progress.some((p) => p.pathId === previous.id && p.finished)) return null;
+  return <span className="text-xs text-muted-foreground">{t("after", { name: pathName(previous.id, t) })}</span>;
 }
 
 export function PathsList({
@@ -75,7 +85,7 @@ export function PathsList({
   const tn = useTranslations("nav");
   const { start, pending, locked, error } = useStart();
   const byId = new Map(progress.map((p) => [p.pathId, p]));
-  const all = Object.values(PATHS_BY_ID).filter((p): p is PathDef => Boolean(p));
+  const all = Object.values(PATHS_BY_ID).filter((p): p is PathDef => Boolean(p)).sort((a, b) => a.level - b.level);
   const mine = all.filter((p) => byId.has(p.id));
   const forYou = all.filter((p) => !byId.has(p.id) && (p.instrument === primaryInstrument || p.instrument === null));
   const others = all.filter((p) => !byId.has(p.id) && !forYou.includes(p));
@@ -86,13 +96,14 @@ export function PathsList({
       <li key={path.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
         <div className="flex flex-col gap-1">
           <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
-            {path.instrument ? instrumentLabel({ instrument: path.instrument, custom_label: null }, te) : t("forAll")}
+            {path.instrument ? instrumentLabel({ instrument: path.instrument, custom_label: null }, te) : t("forAll")} · {t("level", { level: path.level })}
           </span>
           <Link href={`/jouer/parcours/${path.id}`} className="font-display text-2xl font-bold uppercase leading-tight hover:underline">
             {pathName(path.id, t)}
           </Link>
           <p className="text-sm text-secondary-foreground">{t(`catalog.${path.id}.tagline` as Parameters<PathsT>[0])}</p>
           <Meta path={path} />
+          {!state && <PreviousHint path={path} progress={progress} />}
         </div>
         {state ? (
           <>
@@ -161,22 +172,36 @@ export function PathsList({
 export function PathDetail({
   pathId,
   progress,
+  others,
   exerciseNames,
+  isPaid,
 }: {
   pathId: string;
   progress: PathProgress | null;
+  /** Mes autres parcours commences. */
+  others: PathProgress[];
   /** Nom (traduit) de chaque exercice, par cle. */
   exerciseNames: Record<string, string>;
+  isPaid: boolean;
 }) {
   const t = useTranslations("paths");
   const te = useTranslations("enums");
   const router = useRouter();
-  const { start, pending, locked, error } = useStart();
+  const { start, moveOn, pending, locked, error } = useStart();
   const [leaving, startLeaving] = useTransition();
   const path = PATHS_BY_ID[pathId]!;
   const total = pathLength(path);
   const day = progress?.nextDay ?? null;
   const today = day ? pathSession(path, day) : null;
+
+  // Termine : le niveau suivant, s'il n'est pas deja commence.
+  const next = progress?.finished ? pathNeighbour(path, 1) : null;
+  const offerNext = next && !others.some((p) => p.pathId === next.id) ? next : null;
+
+  const goNext = (to: PathDef) => {
+    if (!isPaid && !window.confirm(t("nextConfirm", { name: pathName(to.id, t) }))) return;
+    moveOn(pathId, `/jouer/parcours/${to.id}`);
+  };
 
   const leave = () => {
     if (!window.confirm(t("leaveConfirm"))) return;
@@ -194,11 +219,12 @@ export function PathDetail({
       </Link>
       <header className="flex flex-col gap-1.5">
         <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
-          {path.instrument ? instrumentLabel({ instrument: path.instrument, custom_label: null }, te) : t("forAll")}
+          {path.instrument ? instrumentLabel({ instrument: path.instrument, custom_label: null }, te) : t("forAll")} · {t("level", { level: path.level })}
         </span>
         <h1 className="font-display text-4xl font-bold uppercase leading-none">{pathName(pathId, t)}</h1>
         <p className="text-sm text-secondary-foreground">{t(`catalog.${pathId}.tagline` as Parameters<PathsT>[0])}</p>
         <Meta path={path} />
+        {!progress && <PreviousHint path={path} progress={others} />}
       </header>
 
       {locked && <ProUpsell source="paths" feature={t("locked.feature")} description={t("locked.description")} />}
@@ -241,7 +267,23 @@ export function PathDetail({
             </>
           )}
           {progress.todayDone && !progress.finished && <p className="text-sm">{t("todayDone")}</p>}
-          <p className="text-xs opacity-70">{t("validateHint")}</p>
+          {offerNext ? (
+            <>
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => goNext(offerNext)}
+                className="min-h-[52px] rounded-full bg-background px-5 py-2.5 text-base font-bold text-foreground hover:opacity-90 disabled:opacity-50"
+              >
+                {isPaid
+                  ? t("next", { level: offerNext.level, name: pathName(offerNext.id, t) })
+                  : t("leaveNext", { level: offerNext.level })}
+              </button>
+              {!isPaid && <p className="text-xs opacity-80">{t("leaveNextHint")}</p>}
+            </>
+          ) : (
+            <p className="text-xs opacity-70">{t("validateHint")}</p>
+          )}
         </section>
       ) : (
         <button

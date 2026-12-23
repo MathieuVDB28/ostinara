@@ -30,6 +30,12 @@
   "entry": "Guided paths",
   "entryHint": "Day-by-day programs to improve",
   "homeSource": "Your path “{name}”, session {day} of {total}",
+  "level": "Level {level}",
+  "after": "Best after: {name}",
+  "next": "Move on to level {level}: {name}",
+  "leaveNext": "Leave and move on to level {level}",
+  "leaveNextHint": "On Free, you follow one path at a time: this one will be removed from your list. Your sessions stay in your Logbook.",
+  "nextConfirm": "Leave this finished path and start “{name}”?",
   "catalog": {
     "guitar-first-solo": {
       "name": "30 days to your first solo",
@@ -79,6 +85,112 @@
         "0": "Subdividing",
         "1": "Carrying the beat",
         "2": "No safety net"
+      }
+    },
+    "guitar-solid-rhythm": {
+      "name": "Rock-solid rhythm guitar",
+      "tagline": "Barre chords, palm muting and a strumming arm that never stops: what it takes to back a song from start to finish.",
+      "weeks": {
+        "0": "Open chords",
+        "1": "Barre chords",
+        "2": "Holding the beat",
+        "3": "The arm that never stops",
+        "4": "Putting it together"
+      },
+      "note": "Then 5 min of rhythm playing on a song from your library."
+    },
+    "guitar-whole-neck-solo": {
+      "name": "Soloing across the whole neck",
+      "tagline": "Leave the first position, aim for the chord tones and play your first sweeps.",
+      "weeks": {
+        "0": "Seeing the neck",
+        "1": "The major scale",
+        "2": "Crossing strings",
+        "3": "Aiming true",
+        "4": "Sweeping",
+        "5": "Phrasing"
+      },
+      "note": "Then 5 min of free improvisation over a song from your library."
+    },
+    "bass-chord-lines": {
+      "name": "Lines that follow the chords",
+      "tagline": "Scales, arpeggios and approach notes, up to your first walking bass on a blues.",
+      "weeks": {
+        "0": "Scale and chords",
+        "1": "Arpeggios",
+        "2": "Connecting",
+        "3": "Walking",
+        "4": "Putting it together"
+      }
+    },
+    "bass-slap-funk": {
+      "name": "Slap and funk",
+      "tagline": "The thumb, the pop, then sixteenth-note lines that groove without tensing up.",
+      "weeks": {
+        "0": "The thumb",
+        "1": "The pop",
+        "2": "Syncopation",
+        "3": "Sixteenth notes",
+        "4": "Raising the tempo",
+        "5": "The groove"
+      }
+    },
+    "drums-grooves-fills": {
+      "name": "Grooves and fills",
+      "tagline": "Fills that land on the 1, a freer foot, the shuffle and ghost notes.",
+      "weeks": {
+        "0": "Landing on the 1",
+        "1": "Freeing the foot",
+        "2": "The shuffle",
+        "3": "Ghost notes",
+        "4": "Putting it together"
+      }
+    },
+    "drums-linear-speed": {
+      "name": "Linear playing and speed",
+      "tagline": "Faster hands, sixteenth notes on the hi-hat and grooves where nothing lands together.",
+      "weeks": {
+        "0": "The hands",
+        "1": "The hi-hat",
+        "2": "Linear",
+        "3": "Triplets",
+        "4": "Raising the tempo",
+        "5": "Putting it together"
+      }
+    },
+    "keys-song-accompaniment": {
+      "name": "Accompanying a song",
+      "tagline": "Inversions, new keys and a left hand that brings the chords to life.",
+      "weeks": {
+        "0": "Moving less",
+        "1": "Changing keys",
+        "2": "The left hand",
+        "3": "Reading and playing",
+        "4": "Putting it together"
+      },
+      "note": "Then 5 min of accompaniment on a song from your library."
+    },
+    "keys-blues-jazz": {
+      "name": "Blues and jazz",
+      "tagline": "The II-V-I, swing comping and the blues scale: what you need to improvise over changes.",
+      "weeks": {
+        "0": "The II-V-I",
+        "1": "Three against two",
+        "2": "Comping",
+        "3": "The blues",
+        "4": "Improvising",
+        "5": "Putting it together"
+      },
+      "note": "Then 5 min of free improvisation over a blues."
+    },
+    "all-bulletproof-tempo": {
+      "name": "30 days to a bulletproof tempo",
+      "tagline": "Offbeats, silent bars and moving accents: the tempo stays put even when everything pulls you off it.",
+      "weeks": {
+        "0": "Offbeats",
+        "1": "No support",
+        "2": "Moving the accents",
+        "3": "Putting it together"
       }
     }
   }
