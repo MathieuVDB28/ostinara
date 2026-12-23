@@ -151,6 +151,9 @@ export async function myAction(input: InputType) {
 - **Band Chat** : postgres_changes (INSERT/DELETE) via `useBandChat` hook
 - **Channels** : Pattern `{feature}:{id}` (ex: `band-chat:abc123`, `jam:xyz789`)
 
+### Polices
+Servies par l'app : `src/app/fonts.css` et `public/fonts` (memes fichiers que Google Fonts, licence OFL). Ne pas revenir a `next/font/google` avec Next 16.1 : il telecharge les polices a chaque build, et des adresses Google sans extension ont fait echouer les deploiements Vercel le 2026-12-23 (corrige dans Next 16.4). Une nouvelle graisse s'ajoute dans `fonts.css`, avec une empreinte dans le nom du fichier.
+
 ### Instruments (multi-instrument)
 Chaque musicien declare ses instruments a l'onboarding (`/bienvenue`, impose par `(main)/layout.tsx` tant que `profile_instruments` est vide) et les modifie dans Profil > Reglages > Mes instruments.
 - **Valeurs** : enum `instrument` = `guitar | bass | drums | keys | other` (+ `custom_label` pour « autre »). Pas de chant comme instrument d'app ; dans un groupe, le chant passe par le poste « autre » nomme.

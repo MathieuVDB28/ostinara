@@ -1,56 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, JetBrains_Mono, Barlow_Condensed, Bitter } from "next/font/google";
+import "./fonts.css";
 import "./globals.css";
 import { ServiceWorkerRegistration } from "@/components/pwa";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 
-const plusJakarta = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta",
-  subsets: ["latin"],
-  weight: ["400", "500", "700", "800"],
-});
-
 /*
- * globals.css declarait --font-mono: var(--font-jetbrains-mono) sans que
- * personne ne charge la police : la variable n'existait pas, la famille
- * etait invalide, et les six usages de font-mono — chrono de session,
- * BPM, numeros de serie — retombaient sur la police proportionnelle, ou
- * les chiffres n'ont pas la meme largeur et sautent a chaque seconde.
- *
- * preload: false — deux graisses latines pour six endroits, inutile de
- * les mettre sur le chemin critique de chaque page.
+ * Quatre voix (src/app/fonts.css) : Plus Jakarta Sans pour le texte, Barlow
+ * Condensed pour les titres et les chiffres (docs/refonte-ui.md), Bitter pour
+ * ce que les gens ecrivent eux-memes, JetBrains Mono pour le chrono et le BPM,
+ * dont les chiffres ne doivent pas sauter. Seules les deux premieres sont sur
+ * le chemin critique de chaque page.
  */
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  weight: ["400", "600"],
-  display: "swap",
-  preload: false,
-});
-
-/*
- * Les deux voix ajoutees par la refonte (docs/refonte-ui.md) :
- * Barlow Condensed pour les titres et les chiffres — BPM, durees,
- * classements, titres poses sur les pochettes — et Bitter pour ce que
- * les gens ecrivent eux-memes : avis d'album, notes de session, bio.
- */
-const barlowCondensed = Barlow_Condensed({
-  variable: "--font-barlow-condensed",
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  display: "swap",
-});
-
-const bitter = Bitter({
-  variable: "--font-bitter",
-  subsets: ["latin"],
-  weight: ["400", "600"],
-  style: ["normal", "italic"],
-  display: "swap",
-  preload: false,
-});
+const PRELOADED_FONTS = [
+  "/fonts/barlow-condensed-600-latin.5fb5c05f.woff2",
+  "/fonts/barlow-condensed-700-latin.437e5f23.woff2",
+  "/fonts/barlow-condensed-800-latin.79f0f365.woff2",
+  "/fonts/plus-jakarta-sans-latin.636a5ac9.woff2",
+];
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
@@ -97,12 +65,15 @@ export default async function RootLayout({
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         {/*
           Plus de police d'icones : les icones sont des SVG Lucide, inclus
-          dans le bundle (docs/refonte-ui.md). Les polices de texte passent
-          par next/font, auto-hebergees : rien a precharger chez Google.
+          dans le bundle (docs/refonte-ui.md). Les polices de texte sont
+          servies par l'app : rien a demander a Google.
         */}
+        {PRELOADED_FONTS.map((href) => (
+          <link key={href} rel="preload" href={href} as="font" type="font/woff2" crossOrigin="anonymous" />
+        ))}
       </head>
       <body
-        className={`${plusJakarta.variable} ${jetbrainsMono.variable} ${barlowCondensed.variable} ${bitter.variable} font-sans antialiased bg-background text-foreground overflow-x-hidden`}
+        className="font-sans antialiased bg-background text-foreground overflow-x-hidden"
       >
         {/* Sans props : la langue et les messages viennent de src/i18n/request.ts. */}
         <NextIntlClientProvider>

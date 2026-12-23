@@ -18,6 +18,15 @@ const nextConfig = {
       static: 300,
     },
   },
+  // Les polices portent une empreinte dans leur nom (src/app/fonts.css).
+  async headers() {
+    return [
+      {
+        source: "/fonts/:file*.woff2",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {
@@ -49,7 +58,7 @@ export default withNextIntl(withPWA({
   buildExcludes: [/app-build-manifest\.json$/, /pdf\.worker.*\.mjs$/],
   // Les videos (public/videos) ne partent pas dans le precache : plusieurs
   // Mo telecharges a l'installation du service worker, pour rien.
-  publicExcludes: ['!robots.txt', '!sitemap.xml', '!videos/**/*'],
+  publicExcludes: ['!robots.txt', '!sitemap.xml', '!videos/**/*', '!fonts/*.txt'],
   /*
    * Le repli hors ligne.
    *
