@@ -140,7 +140,8 @@
     "measures": "Bars",
     "sections": "{count, plural, one {# section} other {# sections}}",
     "useAsTarget": "Use {bpm} BPM as target",
-    "practicePassage": "Work on a passage"
+    "practicePassage": "Work on a passage",
+    "sheets": "Sheet music"
   },
   "goal": {
     "title": "Dated goal",

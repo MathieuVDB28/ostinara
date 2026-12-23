@@ -8,7 +8,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useIntlLocale } from "@/i18n/intl-locale";
-import { CalendarPlus, ListPlus, Music, Play, Repeat, X } from "lucide-react";
+import { FileText, CalendarPlus, ListPlus, Music, Play, Repeat, X } from "lucide-react";
 import { updateSong, deleteSong } from "@/lib/actions/songs";
 import { getCoversBySong, canUploadCover } from "@/lib/actions/covers";
 // AddCoverModal entraine video-upload → tus-js-client, et video-upload
@@ -451,6 +451,13 @@ export function EditSongModal({
         >
           <Repeat className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           {t("practicePassage")}
+        </Link>
+        <Link
+          href={`/jouer?song=${song.id}&partition=1`}
+          className="mx-5 mt-2 flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-border text-sm font-semibold transition-colors hover:bg-accent sm:mx-6"
+        >
+          <FileText className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+          {t("sheets")}
         </Link>
 
         {/* Lecteur Deezer */}

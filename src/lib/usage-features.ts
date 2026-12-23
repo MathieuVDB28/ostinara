@@ -1,7 +1,7 @@
 /**
  * Ce que l'on compte (table `usage_counters`, page admin) : des totaux par
  * jour, sans personne derriere. Memes listes que la fonction SQL
- * `track_usage` (migration 20261216_practice_loops) : un nom absent la-bas est
+ * `track_usage` (migration 20261218_sheets_usage) : un nom absent la-bas est
  * ignore.
  */
 export const USAGE_EVENTS = ["limit", "upsell_view", "upsell_click", "pricing", "checkout", "subscribed"] as const;
@@ -10,7 +10,7 @@ export type UsageEvent = (typeof USAGE_EVENTS)[number];
 export const USAGE_FEATURES = [
   "songs", "learn", "instruments", "covers", "friends", "albums", "gear", "setups", "gear_wishlist",
   "goals", "goal_tempo", "paths", "planned", "recurrence", "agenda", "stats", "tempo_curve", "tempo_ramp",
-  "loops", "takes", "tabs", "audio", "album_reco", "live", "live_chat", "month_recap", "export", "band", "offer",
+  "loops", "sheets", "takes", "tabs", "audio", "album_reco", "live", "live_chat", "month_recap", "export", "band", "offer",
   "account", "direct",
 ] as const;
 export type UsageFeature = (typeof USAGE_FEATURES)[number];

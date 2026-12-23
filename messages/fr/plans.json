@@ -54,6 +54,7 @@
     "deezerPlayer": "Lecteur Deezer",
     "slowDown": "Ralentir un enregistrement sans changer la note",
     "loops": "Boucler un passage, avec la vitesse qui remonte toute seule",
+    "pdfSheets": "Tes partitions PDF sur chaque morceau, gardées sur ton appareil",
     "oneBeforeAfter": "Un avant / après, sur un morceau"
   },
   "upsell": {

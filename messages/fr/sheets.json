@@ -1,0 +1,33 @@
+{
+  "title": "Partitions",
+  "mine": "Mes partitions",
+  "subtitle": "Tes PDF, à côté du métronome",
+  "loading": "Chargement…",
+  "add": "Ajouter un PDF",
+  "adding": "Ajout…",
+  "hint": "Il reste sur cet appareil, visible par toi seul, et n'est jamais envoyé. Sur un autre appareil, il faudra l'ajouter à nouveau.",
+  "full": "{count} PDF par morceau au plus. Retires-en un pour en ajouter un autre.",
+  "defaultName": "Partition",
+  "name": "Nom de la partition",
+  "rename": "Renommer",
+  "save": "Enregistrer",
+  "cancel": "Annuler",
+  "remove": "Retirer",
+  "removeConfirm": "Retirer ce PDF de cet appareil ?",
+  "fullscreen": "Plein écran",
+  "close": "Fermer",
+  "previous": "Page précédente",
+  "next": "Page suivante",
+  "pageOf": "Page {page} sur {pages}",
+  "fitWidth": "Toute la largeur",
+  "fitPage": "Page entière",
+  "upsell": "Garder tes partitions PDF sur un morceau",
+  "errors": {
+    "wrongType": "Choisis un fichier PDF.",
+    "tooLarge": "Ce PDF dépasse 25 Mo.",
+    "unreadable": "Ce PDF ne s'ouvre pas. Il est peut-être abîmé ou protégé par un mot de passe.",
+    "deviceFull": "Cet appareil n'a pas pu garder le PDF. Libère un peu de place, puis réessaie.",
+    "saveFailed": "Le changement n'a pas pu être enregistré.",
+    "missing": "Ce PDF n'est plus sur cet appareil. Retire-le, puis ajoute-le à nouveau."
+  }
+}

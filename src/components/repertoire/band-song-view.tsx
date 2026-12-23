@@ -11,6 +11,7 @@ import { BAND_SONG_MEMBER_NOTE_MAX, formatMusicalKey, partsFromSections } from "
 import { instrumentLabel } from "@/lib/instruments";
 import { formatTimeAgo } from "@/lib/setlist-changes";
 import { useIntlLocale } from "@/i18n/intl-locale";
+import { SongSheets } from "@/components/sheets/song-sheets";
 import { BandSongForm } from "./band-song-form";
 import { BandRecordingsSection } from "@/components/recordings/band-recordings-section";
 import type { BandRecordingListItem, BandSongDetails, BandSongMember } from "@/types";
@@ -25,15 +26,18 @@ interface BandSongViewProps {
   details: BandSongDetails;
   currentUserId: string;
   readOnly: boolean;
+  /** Mon plan a moi : mes partitions sont les miennes, pas celles du groupe. */
+  isPaid: boolean;
   /** Les enregistrements relies a ce morceau. */
   recordings: BandRecordingListItem[];
 }
 
 /** La fiche d'un morceau du repertoire : ce que le groupe joue, et ou en est chacun. */
-export function BandSongView({ bandId, bandName, details, currentUserId, readOnly, recordings }: BandSongViewProps) {
+export function BandSongView({ bandId, bandName, details, currentUserId, readOnly, isPaid, recordings }: BandSongViewProps) {
   const t = useTranslations("repertoire.fiche");
   const tr = useTranslations("repertoire");
   const tv = useTranslations("rehearsals.verdict");
+  const ts = useTranslations("sheets");
   const intlLocale = useIntlLocale();
   const router = useRouter();
   const { song, members, lastVerdict, setlists, updatedBy } = details;
@@ -152,6 +156,13 @@ export function BandSongView({ bandId, bandName, details, currentUserId, readOnl
           )}
         </>
       )}
+
+      <section>
+        <h2 className={SECTION_TITLE}>{ts("mine")}</h2>
+        <div className="pt-3">
+          <SongSheets title={song.title} artist={song.artist} isPro={isPaid} />
+        </div>
+      </section>
 
       <section>
         <h2 className={SECTION_TITLE}>{t("state")}</h2>

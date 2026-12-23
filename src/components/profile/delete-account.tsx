@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { deleteMyAccount, type OwnedBandToHandOver } from "@/lib/actions/account";
 import { purgeOfflineData } from "@/lib/offline/purge";
 import { purgePracticeFiles } from "@/lib/offline/practice-files";
+import { purgeSheets } from "@/lib/offline/song-sheets";
 
 interface Props {
   username: string;
@@ -43,7 +44,7 @@ export function DeleteAccount({ username, bands, soloBands, hasPosts }: Props) {
       return;
     }
     // La copie hors ligne part aussi ; un vrai chargement vide l'app en memoire.
-    await Promise.all([purgeOfflineData(), purgePracticeFiles()]).catch(console.error);
+    await Promise.all([purgeOfflineData(), purgePracticeFiles(), purgeSheets()]).catch(console.error);
     window.location.href = "/";
   };
 

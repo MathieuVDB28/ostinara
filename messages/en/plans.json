@@ -54,6 +54,7 @@
     "deezerPlayer": "Deezer player",
     "slowDown": "Slow down a recording without changing the pitch",
     "loops": "Loop a passage, with the speed coming back up on its own",
+    "pdfSheets": "Your PDF sheet music on every song, kept on your device",
     "oneBeforeAfter": "One before / after, on one song"
   },
   "upsell": {

@@ -140,7 +140,8 @@
     "measures": "Mesures",
     "sections": "{count, plural, one {# section} other {# sections}}",
     "useAsTarget": "Prendre {bpm} BPM comme cible",
-    "practicePassage": "Travailler un passage"
+    "practicePassage": "Travailler un passage",
+    "sheets": "Partitions"
   },
   "goal": {
     "title": "Objectif daté",

@@ -1,0 +1,33 @@
+{
+  "title": "Sheet music",
+  "mine": "My sheet music",
+  "subtitle": "Your PDFs, next to the metronome",
+  "loading": "Loading…",
+  "add": "Add a PDF",
+  "adding": "Adding…",
+  "hint": "It stays on this device, visible only to you, and is never uploaded. On another device, you'll need to add it again.",
+  "full": "{count} PDFs per song at most. Remove one to add another.",
+  "defaultName": "Sheet music",
+  "name": "Sheet name",
+  "rename": "Rename",
+  "save": "Save",
+  "cancel": "Cancel",
+  "remove": "Remove",
+  "removeConfirm": "Remove this PDF from this device?",
+  "fullscreen": "Full screen",
+  "close": "Close",
+  "previous": "Previous page",
+  "next": "Next page",
+  "pageOf": "Page {page} of {pages}",
+  "fitWidth": "Full width",
+  "fitPage": "Whole page",
+  "upsell": "Keep your PDF sheet music on a song",
+  "errors": {
+    "wrongType": "Choose a PDF file.",
+    "tooLarge": "This PDF is larger than 25 MB.",
+    "unreadable": "This PDF won't open. It may be damaged or password-protected.",
+    "deviceFull": "This device couldn't keep the PDF. Free up some space, then try again.",
+    "saveFailed": "The change couldn't be saved.",
+    "missing": "This PDF is no longer on this device. Remove it, then add it again."
+  }
+}

@@ -74,7 +74,8 @@
       "offer": "End of an offer",
       "account": "Settings and subscription",
       "direct": "Direct visit",
-      "loops": "Loops"
+      "loops": "Loops",
+      "sheets": "PDF sheet music"
     }
   }
 }

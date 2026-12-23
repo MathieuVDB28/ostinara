@@ -275,6 +275,13 @@ Les sections suivantes, jusqu'a « Dashboard », decrivent ce chantier ; les bil
 - Ralenti (40 a 120 %, `playbackRate` + `preservesPitch`) gratuit ; boucle, montee de vitesse (+ step % toutes les N boucles, reglages dans `ostinara_speed_ramp`) et boucles gardees (`song_loops`, liees a leur `source`) Pro / Band.
 - BPM affiche seulement pour son fichier (tempo de la tab, sinon de l'enregistrement, sinon la cible) : celui d'une prise n'est pas connu. Chrono en cours, le plus haut tempo tenu (une boucle finie, ou 20 s d'ecoute) preremplit la modale de fin de session.
 
+### Partitions PDF
+- Pro / Band, 5 par morceau, 25 Mo chacune. **Gardees sur l'appareil, jamais envoyees** (droits d'auteur, comme les fichiers du lecteur) : `src/lib/offline/song-sheets.ts`, base IndexedDB `ostinara-sheets` (fiches et fichiers separes), effacee a la suppression du compte. La limite de plan ne se tient donc que dans l'app ; qui repasse en Free garde la lecture.
+- Une partition se retrouve par l'id du morceau ou par titre + artiste (`rehearsalSongKey`) : la meme s'ouvre dans Jouer et sur la fiche du repertoire d'un groupe (« Mes partitions », jamais partagees avec le groupe ; c'est le plan de la personne qui compte).
+- Composants `src/components/sheets/` : `SongSheetsSection` sous la tab dans Jouer (`/jouer?song=<id>&partition=1` l'ouvre, bouton sur la fiche du morceau), `SongSheets`, `SheetFullscreen` (toucher a droite / a gauche, fleches et Page suivante pour les pedales Bluetooth, page entiere ou pleine largeur, ecran allume), a reprendre pour le mode scene.
+- pdf.js en version `legacy` (`src/lib/pdf.ts`), charge au premier usage ; son worker est exclu du precache et garde par la regle `pdf-worker` de `next.config.mjs`. Installer un paquet avec `--legacy-peer-deps=false` : sinon npm retire `webpack` du lockfile.
+- Usage : fonction `sheets` (migration `20261218_sheets_usage`, qui ne change que `track_usage`).
+
 ### Fonctions Pro (progression)
 - **Montee de tempo** (`src/components/practice/metronome/tempo-ramp.tsx`) : sous le metronome de Jouer (`userPlan` passe a `Metronome`), depart, pas, toutes les N mesures (premiers temps via `onBeat`) ou N secondes, plafond ; relance repart du depart. Reglages dans le navigateur (`ostinara_tempo_ramp`). Free : `ProUpsell`.
 - **Objectif date** (migration `20261202_pro_tempo_goals_and_takes`) : `song_parts.goal_bpm` + `goal_date` (les deux ou aucun), par instrument, copie de la table `goals` (voir **Objectifs**), action `setTempoGoal` (`src/lib/actions/pro.ts`, poser = Pro, retirer = tous). Projection en avance / en retard : `projectTempoGoal` (`src/lib/tempo-goals.ts`, allure des 4 dernieres semaines). Rappel `tempo_goal_reminder` 7 jours avant si le tempo n'est pas atteint (cron `rehearsal-reminders`, `goal_reminded_at` remis a zero quand l'objectif change, rien si `practice_reminders` est coupe). Bloc `TempoGoalBlock` sous le tempo de la fiche morceau.
@@ -1236,6 +1243,7 @@ EMAIL_FROM=                   # ex. "Ostinara <bonjour@mondomaine.fr>" (domaine 
 | Avant / apres des prises | 2 prises, sur un seul morceau | oui | oui |
 | Ralentir un enregistrement | oui | oui | oui |
 | Boucle, montee de vitesse, boucles gardees | non | oui | oui |
+| Partitions PDF (sur l'appareil) | non | 5 par morceau | 5 par morceau |
 | Parcours guides | 1 a la fois | illimite | illimite |
 | Objectifs en cours ou a venir | 2, sans tempo ni allure | illimite | illimite |
 | Badge profil | non | Pro | Band |

@@ -49,6 +49,7 @@ import type {
   WeeklyPlan,
 } from "@/types";
 import { PracticePlayerSection } from "@/components/practice/practice-player-section";
+import { SongSheetsSection } from "@/components/sheets/song-sheets-section";
 
 type PlayTab = "carnet" | "agenda" | "song" | "exercises" | "file" | "setlist";
 
@@ -135,6 +136,8 @@ interface PlayViewProps {
   isPaid: boolean;
   /** Arrive par « Travailler un passage » : le lecteur s'ouvre deplie. */
   openPlayer?: boolean;
+  /** `?partition=1` : les partitions du morceau deja depliees. */
+  openSheets?: boolean;
 }
 
 function formatDuration(seconds: number) {
@@ -184,6 +187,7 @@ export function PlayView({
   userPlan,
   isPaid,
   openPlayer = false,
+  openSheets = false,
   hasBand,
   plannedSessions,
   friends,
@@ -648,6 +652,12 @@ export function PlayView({
                     song={selectedSong}
                     currentBpm={currentBpm}
                     onRequestBpm={handleRequestBpm}
+                  />
+                  <SongSheetsSection
+                    key={`sheets:${selectedSong.id}`}
+                    song={selectedSong}
+                    isPro={isPaid}
+                    initiallyOpen={openSheets}
                   />
                   <PracticePlayerSection
                     key={selectedSong.id}

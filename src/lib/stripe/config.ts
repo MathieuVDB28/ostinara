@@ -35,6 +35,7 @@ export type PlanFeature =
   | 'deezerPlayer'
   | 'slowDown'
   | 'loops'
+  | 'pdfSheets'
   | 'oneBeforeAfter'
   | 'unlimitedFriends'
   | 'coverStorage20'
@@ -113,7 +114,7 @@ export const PLANS: Record<UserPlan, PlanConfig> = {
     name: 'Pro',
     groups: [
       { key: 'progress', features: ['loops', 'autoTempo', 'tempoGoals', 'allPaths', 'compareTakes', 'monthRecap', 'advancedStats', 'recurringSessions'] },
-      { key: 'library', features: ['unlimitedSongs', 'unlimitedInstruments', 'unlimitedGear', 'audioRecognition', 'albumRecommendations', 'tabs'] },
+      { key: 'library', features: ['unlimitedSongs', 'unlimitedInstruments', 'unlimitedGear', 'audioRecognition', 'albumRecommendations', 'pdfSheets', 'tabs'] },
       { key: 'share', features: ['unlimitedFriends', 'coverStorage20', 'liveSessions', 'dataExport', 'proBadge'] },
     ],
     monthly: {

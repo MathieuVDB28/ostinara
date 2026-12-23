@@ -49,6 +49,7 @@ import search from "./search.json";
 import selfVersus from "./selfVersus.json";
 import sessionDebrief from "./sessionDebrief.json";
 import setlists from "./setlists.json";
+import sheets from "./sheets.json";
 import skillMap from "./skillMap.json";
 import social from "./social.json";
 import staff from "./staff.json";
@@ -108,6 +109,7 @@ const messages = {
   "selfVersus": selfVersus,
   "sessionDebrief": sessionDebrief,
   "setlists": setlists,
+  "sheets": sheets,
   "skillMap": skillMap,
   "social": social,
   "staff": staff,

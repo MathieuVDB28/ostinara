@@ -44,7 +44,9 @@ export default withNextIntl(withPWA({
   skipWaiting: true,
   disable: process.env.NODE_ENV === 'development', // Disable in dev, enable in production
   importScripts: ['/sw-push-handler.js'],
-  buildExcludes: [/app-build-manifest\.json$/],
+  // Le moteur PDF (1,3 Mo) ne sert qu'aux partitions : mis en cache au premier
+  // usage (regle pdf-worker), pas a l'installation de l'app.
+  buildExcludes: [/app-build-manifest\.json$/, /pdf\.worker.*\.mjs$/],
   // Les videos (public/videos) ne partent pas dans le precache : plusieurs
   // Mo telecharges a l'installation du service worker, pour rien.
   publicExcludes: ['!robots.txt', '!sitemap.xml', '!videos/**/*'],
@@ -210,6 +212,21 @@ export default withNextIntl(withPWA({
         expiration: {
           maxEntries: 100,
           maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days
+        },
+      },
+    },
+    {
+      // Nom avec empreinte : le contenu ne change jamais pour une meme adresse.
+      urlPattern: /\/pdf\.worker[^/]*\.mjs$/i,
+      handler: 'CacheFirst',
+      options: {
+        cacheName: 'pdf-worker',
+        expiration: {
+          maxEntries: 2,
+          maxAgeSeconds: 60 * 60 * 24 * 365, // 1 year
+        },
+        cacheableResponse: {
+          statuses: [200],
         },
       },
     },
