@@ -7,6 +7,7 @@ import badges from "./badges.json";
 import bandPublic from "./bandPublic.json";
 import blog from "./blog.json";
 import challenges from "./challenges.json";
+import charts from "./charts.json";
 import common from "./common.json";
 import concerts from "./concerts.json";
 import covers from "./covers.json";
@@ -68,6 +69,7 @@ const messages = {
   "bandPublic": bandPublic,
   "blog": blog,
   "challenges": challenges,
+  "charts": charts,
   "common": common,
   "concerts": concerts,
   "covers": covers,

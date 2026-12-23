@@ -1366,6 +1366,20 @@ export interface BandSongInput {
   reference_url?: string | null;
 }
 
+// === Paroles et accords ===
+/** Ma feuille sur un morceau de ma biblio, ou celle du groupe sur une fiche. */
+export type ChartTarget = { songId: string } | { bandSongId: string };
+
+export interface Chart {
+  /** Vide : pas encore de feuille. Format : src/lib/chart.ts. */
+  content: string;
+  updatedAt: string | null;
+  /** Feuille de groupe : qui l'a modifiee en dernier. */
+  updatedBy: string | null;
+  /** Ma transposition de lecture, en demi-tons. */
+  transpose: number;
+}
+
 // === Demos et enregistrements du groupe (F6) ===
 export type BandRecordingKind = "demo" | "rehearsal" | "concert" | "other";
 

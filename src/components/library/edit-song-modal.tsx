@@ -29,6 +29,7 @@ const AddToPlaylistModal = dynamic(() =>
 );
 import { DeezerPlayer } from "@/components/ui/deezer-player";
 import { ProUpsell } from "@/components/subscription/pro-upsell";
+const ChartPanel = dynamic(() => import("@/components/charts/chart-panel").then((m) => m.ChartPanel), { ssr: false });
 import { TabsSearchPanel } from "./tabs-search-panel";
 import { TempoLadder } from "@/components/ui/tempo-ladder";
 import { TempoGoalBlock } from "./pro/tempo-goal-block";
@@ -101,7 +102,7 @@ export function EditSongModal({
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"details" | "tablatures" | "covers" | "takes" | "sessions">("details");
+  const [activeTab, setActiveTab] = useState<"details" | "tablatures" | "chart" | "covers" | "takes" | "sessions">("details");
 
   // Covers state
   const [covers, setCovers] = useState<Cover[]>([]);
@@ -477,6 +478,7 @@ export function EditSongModal({
             [
               ["details", t("tabDetails")],
               ["tablatures", t("tabTabs")],
+              ["chart", t("tabChart")],
               ["covers", t("tabCovers")],
               ["takes", t("tabTakes")],
               ["sessions", t("tabSessions")],
@@ -757,6 +759,13 @@ export function EditSongModal({
               syncedAt={song.tab_synced_at}
               onUseAsTarget={(bpm) => setTargetBpm(String(bpm))}
             />
+          </div>
+        )}
+
+        {/* Paroles et accords : enregistres par leur propre bouton, pas avec la fiche */}
+        {activeTab === "chart" && (
+          <div className="p-6">
+            <ChartPanel key={song.id} target={{ songId: song.id }} />
           </div>
         )}
 

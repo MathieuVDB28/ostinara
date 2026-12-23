@@ -11,6 +11,7 @@ import { BAND_SONG_MEMBER_NOTE_MAX, formatMusicalKey, partsFromSections } from "
 import { instrumentLabel } from "@/lib/instruments";
 import { formatTimeAgo } from "@/lib/setlist-changes";
 import { useIntlLocale } from "@/i18n/intl-locale";
+import { ChartPanel } from "@/components/charts/chart-panel";
 import { SongSheets } from "@/components/sheets/song-sheets";
 import { BandSongForm } from "./band-song-form";
 import { BandRecordingsSection } from "@/components/recordings/band-recordings-section";
@@ -38,6 +39,7 @@ export function BandSongView({ bandId, bandName, details, currentUserId, readOnl
   const tr = useTranslations("repertoire");
   const tv = useTranslations("rehearsals.verdict");
   const ts = useTranslations("sheets");
+  const tch = useTranslations("charts");
   const intlLocale = useIntlLocale();
   const router = useRouter();
   const { song, members, lastVerdict, setlists, updatedBy } = details;
@@ -156,6 +158,13 @@ export function BandSongView({ bandId, bandName, details, currentUserId, readOnl
           )}
         </>
       )}
+
+      <section>
+        <h2 className={SECTION_TITLE}>{tch("title")}</h2>
+        <div className="pt-3">
+          <ChartPanel key={song.id} target={{ bandSongId: song.id }} readOnly={readOnly} />
+        </div>
+      </section>
 
       <section>
         <h2 className={SECTION_TITLE}>{ts("mine")}</h2>

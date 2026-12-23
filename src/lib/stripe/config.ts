@@ -33,6 +33,7 @@ export type PlanFeature =
   | 'albumRecommendations'
   | 'tabs'
   | 'deezerPlayer'
+  | 'charts'
   | 'slowDown'
   | 'loops'
   | 'pdfSheets'
@@ -95,7 +96,7 @@ export const PLANS: Record<UserPlan, PlanConfig> = {
     name: 'Free',
     groups: [
       { key: 'practice', features: ['metronomeNotebook', 'slowDown', 'levelRecaps', 'path1', 'goals2', 'planned3', 'oneBeforeAfter'] },
-      { key: 'library', features: ['songs10', 'wishlist20', 'instruments2', 'albums20', 'gear5', 'deezerPlayer'] },
+      { key: 'library', features: ['songs10', 'wishlist20', 'instruments2', 'albums20', 'gear5', 'deezerPlayer', 'charts'] },
       { key: 'share', features: ['friends5', 'covers3', 'challengesForum', 'joinBands'] },
     ],
     limits: {

@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, History, Timer } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { BpmTargetIndicator } from "@/components/practice/song-practice/bpm-target-indicator";
 import { PracticePlayerSection } from "@/components/practice/practice-player-section";
+import { ChartSection } from "@/components/charts/chart-section";
 import { SongSheetsSection } from "@/components/sheets/song-sheets-section";
 import { SongTabPanel } from "@/components/practice/song-practice/song-tab-panel";
 import { usePracticeSession, type SessionExercise } from "@/components/providers/practice-session-provider";
@@ -212,6 +213,7 @@ export function PlayStepper({
                 currentBpm={currentBpm}
                 onRequestBpm={onRequestBpm}
               />
+              <ChartSection key={`chart:${current.song.id}`} songId={current.song.id} />
               <SongSheetsSection key={`sheets:${current.song.id}`} song={current.song} isPro={userPlan !== "free"} />
               <PracticePlayerSection key={current.song.id} song={current.song} isPro={userPlan !== "free"} />
             </div>

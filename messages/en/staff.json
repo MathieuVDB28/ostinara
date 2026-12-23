@@ -75,7 +75,8 @@
       "account": "Settings and subscription",
       "direct": "Direct visit",
       "loops": "Loops",
-      "sheets": "PDF sheet music"
+      "sheets": "PDF sheet music",
+      "stage": "Stage mode"
     }
   }
 }

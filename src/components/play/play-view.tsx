@@ -49,6 +49,7 @@ import type {
   WeeklyPlan,
 } from "@/types";
 import { PracticePlayerSection } from "@/components/practice/practice-player-section";
+import { ChartSection } from "@/components/charts/chart-section";
 import { SongSheetsSection } from "@/components/sheets/song-sheets-section";
 
 type PlayTab = "carnet" | "agenda" | "song" | "exercises" | "file" | "setlist";
@@ -653,6 +654,7 @@ export function PlayView({
                     currentBpm={currentBpm}
                     onRequestBpm={handleRequestBpm}
                   />
+                  <ChartSection key={`chart:${selectedSong.id}`} songId={selectedSong.id} />
                   <SongSheetsSection
                     key={`sheets:${selectedSong.id}`}
                     song={selectedSong}
