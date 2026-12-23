@@ -50,7 +50,7 @@ export function TempoGoalBlock({ songId, instrument, goal, points, suggestedBpm,
   };
 
   if (!isPro && !current) {
-    return <ProUpsell compact feature={t("upsell")} description="" />;
+    return <ProUpsell source="goal_tempo" compact feature={t("upsell")} description="" />;
   }
 
   const projection = current ? projectTempoGoal(points ?? [], current.bpm, current.date, today) : null;
@@ -94,7 +94,7 @@ export function TempoGoalBlock({ songId, instrument, goal, points, suggestedBpm,
                 ? t("needed", { needed: projection.neededPerWeek })
                 : t("unknown"))}
           </p>
-          {!isPro && <ProUpsell compact feature={t("lapsed")} description="" />}
+          {!isPro && <ProUpsell source="goal_tempo" compact feature={t("lapsed")} description="" />}
         </div>
       )}
 

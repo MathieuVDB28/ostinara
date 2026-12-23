@@ -109,7 +109,7 @@ export function TunerSheet({ isOpen, onClose, isPaid, showTuner = true }: TunerS
               <SongIdentifier />
             </div>
           ) : (
-            <ProUpsell
+            <ProUpsell source="audio"
               feature={t("upsell")}
               description={t("upsellHint")}
             />

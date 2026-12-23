@@ -15,6 +15,7 @@ import { instrumentLabel } from "@/lib/instruments";
 import { dayNumber, parisDay } from "@/lib/streak";
 import { GOAL_ICONS, GoalFrets, backLink, eyebrow, primaryButton, secondaryButton } from "./goal-parts";
 import type { GoalKind } from "@/types";
+import { pricingHref } from "@/lib/usage-features";
 
 /*
  * Mes objectifs (/jouer/objectifs) : la liste, et la fiche d'un objectif.
@@ -99,7 +100,7 @@ export function GoalsList({ goals, isPaid, today }: { goals: GoalView[]; isPaid:
 
       {section(t("section.running"), running)}
       {section(t("section.upcoming"), upcoming)}
-      {full && <ProUpsell feature={t("pro.limit")} description={t("pro.limitText")} />}
+      {full && <ProUpsell source="goals" feature={t("pro.limit")} description={t("pro.limitText")} />}
       {section(t("section.done"), done)}
     </div>
   );
@@ -246,7 +247,7 @@ export function GoalDetail({ goal, shared, isPaid, today }: { goal: GoalView; sh
             ) : isPaid ? (
               <span className="text-[13px] text-muted-foreground">{t("detail.paceUnknown")}</span>
             ) : (
-              <Link href="/pricing" className="flex flex-col items-start gap-1.5 text-[13px] text-muted-foreground hover:text-foreground">
+              <Link href={pricingHref("goals")} className="flex flex-col items-start gap-1.5 text-[13px] text-muted-foreground hover:text-foreground">
                 <span className="rounded bg-foreground px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-background">{t("pro.tag")}</span>
                 {t("detail.pacePro")}
               </Link>

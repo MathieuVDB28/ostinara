@@ -129,7 +129,7 @@ export function SongTakesPanel({ songId, songTitle, instrument, covers, points, 
         )}
       </div>
 
-      {!isPro && <ProUpsell compact feature={t("upsell")} description="" />}
+      {!isPro && <ProUpsell source="takes" compact feature={t("upsell")} description="" />}
 
       {adding && (
         <AddTakeForm

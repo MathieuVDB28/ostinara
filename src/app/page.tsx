@@ -5,6 +5,7 @@ import { LocaleSwitcher } from "@/components/ui/locale-switcher";
 import { Icon } from "@/components/ui/icon";
 import { BandSection, HeroFragment } from "@/components/landing/band-section";
 import { DemoVideoSection } from "@/components/landing/demo-video";
+import { PricingSection } from "@/components/landing/pricing-section";
 
 /*
  * Les trois onglets de l'app, dans leurs mots (cf. src/lib/navigation.ts).
@@ -30,6 +31,7 @@ export default function Home() {
       title: t("early.footer.product"),
       links: [
         { label: t("early.footer.features"), href: "#features" },
+        { label: t("home.pricing"), href: "/pricing" },
         { label: t("early.footer.blog"), href: "/blog" },
         { label: t("early.footer.forum"), href: "/forum" },
       ],
@@ -57,6 +59,12 @@ export default function Home() {
           </Link>
           <div className="flex items-center gap-2">
             <LocaleSwitcher className="hidden sm:flex" />
+            <Link
+              href="/pricing"
+              className="hidden rounded-full px-3.5 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground sm:block"
+            >
+              {t("home.pricing")}
+            </Link>
             <Link
               href="/login"
               className="rounded-full px-3.5 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
@@ -138,6 +146,8 @@ export default function Home() {
       </section>
 
       <BandSection />
+
+      <PricingSection />
 
       {/* Appel final */}
       <section className="border-t border-border bg-secondary">

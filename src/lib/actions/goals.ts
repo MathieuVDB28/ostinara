@@ -8,6 +8,7 @@ import { getMyGoals, loadGoalJournal } from "@/lib/goals-server";
 import { GOAL_KINDS, addMonth, hasInstrumentChoice, isSingleKind, isTempoKind, isValidDay, measureGoal, needsSong, type MeasuredGoal } from "@/lib/goals";
 import { parisDay } from "@/lib/streak";
 import type { Goal, GoalActivityMetadata, GoalKind, GoalPeriodKind, Instrument } from "@/types";
+import { limitReached } from "@/lib/usage-server";
 
 /*
  * Creer, modifier, terminer et supprimer ses objectifs. La base tient les
@@ -35,7 +36,7 @@ function refresh(id?: string) {
 }
 
 async function failure(error: { code?: string; message?: string }, fallback: "createFailed" | "updateFailed"): Promise<GoalResult> {
-  if (error.message?.includes("goal_limit")) return { success: false, error: await tErr("goalLimit") };
+  if (error.message?.includes("goal_limit")) return limitReached(await tErr("goalLimit"), "goals");
   if (error.message?.includes("goal_pro")) return { success: false, error: await tErr("proOnly") };
   if (error.code === "22023" || error.code === "23514") return { success: false, error: await tErr("goalInvalid") };
   console.error("Error saving goal:", error);

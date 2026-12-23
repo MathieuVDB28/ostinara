@@ -33,6 +33,19 @@
     "friendAria": "Friend — remove from friends",
     "friend": "Friend",
     "sent": "Request sent",
-    "add": "Add"
+    "add": "Add",
+    "unblock": "Unblock"
+  },
+  "block": {
+    "action": "Block {name}",
+    "title": "Block {name}?",
+    "explain": "You will no longer be friends, and this person won't be able to see your profile, add you or invite you to a band. They won't be told. Their messages on the forum and in the bands you share stay visible.",
+    "confirm": "Block"
+  },
+  "blockedList": {
+    "title": "Blocked people",
+    "back": "Settings",
+    "empty": "You haven't blocked anyone.",
+    "unblock": "Unblock"
   }
 }

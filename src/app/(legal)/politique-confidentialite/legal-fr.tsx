@@ -516,7 +516,10 @@ export function PolitiqueConfidentialiteFr() {
               </div>
               <p>
                 Ostinara n&apos;utilise actuellement aucun cookie publicitaire
-                ou de traçage tiers.
+                ou de traçage tiers. Pour savoir quelles fonctions sont
+                demandées, nous comptons des totaux par jour (par exemple le
+                nombre de fois où une limite est atteinte), sans cookie et sans
+                les relier à un compte.
               </p>
             </div>
           </section>

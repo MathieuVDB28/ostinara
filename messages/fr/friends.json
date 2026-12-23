@@ -33,6 +33,19 @@
     "friendAria": "Ami·e — retirer des amis",
     "friend": "Ami·e",
     "sent": "Demande envoyée",
-    "add": "Ajouter"
+    "add": "Ajouter",
+    "unblock": "Débloquer"
+  },
+  "block": {
+    "action": "Bloquer {name}",
+    "title": "Bloquer {name} ?",
+    "explain": "Vous ne serez plus amis, et cette personne ne pourra plus voir ton profil, t'ajouter ni t'inviter dans un groupe. Elle ne sera pas prévenue. Ses messages du forum et de vos groupes en commun restent visibles.",
+    "confirm": "Bloquer"
+  },
+  "blockedList": {
+    "title": "Personnes bloquées",
+    "back": "Réglages",
+    "empty": "Tu n'as bloqué personne.",
+    "unblock": "Débloquer"
   }
 }

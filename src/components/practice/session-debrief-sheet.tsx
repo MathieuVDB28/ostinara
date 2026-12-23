@@ -14,6 +14,7 @@ import { instrumentLabel } from "@/lib/instruments";
 import { getSessionDebrief } from "@/lib/actions/session-debrief";
 import { createPlannedSession } from "@/lib/actions/planned-sessions";
 import { tempoGain, type DebriefTempo, type SessionDebrief } from "@/lib/session-debrief";
+import { announcePlanLimit } from "@/components/subscription/plan-limit-notice";
 
 interface Props {
   sessionKey: string;
@@ -138,7 +139,7 @@ function DebriefContent({ debrief, onClose }: { debrief: SessionDebrief; onClose
             <TempoCurve curve={debrief.curve} locale={locale} />
           ) : (
             top.kind === "song" && !debrief.isPaid && (
-              <ProUpsell compact feature={t("curveUpsell")} description={t("curveUpsellBody")} />
+              <ProUpsell source="tempo_curve" compact feature={t("curveUpsell")} description={t("curveUpsellBody")} />
             )
           )}
         </section>
@@ -401,7 +402,10 @@ function NextTime({ debrief }: { debrief: SessionDebrief }) {
         remind_minutes: 15,
       });
       if (result.success) setPlanned(true);
-      else setError(result.error ?? t("planFailed"));
+      else {
+        setError(result.error ?? t("planFailed"));
+        announcePlanLimit(result);
+      }
     });
   };
 

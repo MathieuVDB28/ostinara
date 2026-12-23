@@ -195,7 +195,7 @@ export function GoalForm({ songs, exercises, isPaid, full, today, from = null, e
       </div>
 
       {full && !editing ? (
-        <ProUpsell feature={t("pro.limit")} description={t("pro.limitText")} />
+        <ProUpsell source="goals" feature={t("pro.limit")} description={t("pro.limitText")} />
       ) : (
         <>
           {!editing && (
@@ -227,7 +227,7 @@ export function GoalForm({ songs, exercises, isPaid, full, today, from = null, e
           )}
 
           {locked ? (
-            <ProUpsell feature={t("pro.tempo")} description={t("pro.tempoText")} />
+            <ProUpsell source="goal_tempo" feature={t("pro.tempo")} description={t("pro.tempoText")} />
           ) : (
             <>
               {usesItem && !editing && (

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { addToAlbumWishlist } from "@/lib/actions/album-wishlist";
 import type { CatalogAlbum, CreateAlbumWishlistInput } from "@/types";
 import { Icon } from "@/components/ui/icon";
+import { announcePlanLimit } from "@/components/subscription/plan-limit-notice";
 
 interface AddToAlbumWishlistModalProps {
   isOpen: boolean;
@@ -95,6 +96,7 @@ export function AddToAlbumWishlistModal({ isOpen, onClose, onSuccess }: AddToAlb
       onClose();
     } else {
       setError(result.error || tc("genericError"));
+      announcePlanLimit(result);
     }
 
     setSaving(false);

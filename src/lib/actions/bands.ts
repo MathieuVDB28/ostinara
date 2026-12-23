@@ -18,6 +18,7 @@ import type {
   Profile,
   Song,
 } from "@/types";
+import { blockedEitherWay } from "@/lib/blocks";
 
 // === Check if user has Band plan ===
 async function hasBandPlan(): Promise<boolean> {
@@ -653,7 +654,9 @@ export async function searchUsersForBandInvite(
     return [];
   }
 
-  return users as Profile[];
+  // Ni qui je bloque, ni qui me bloque.
+  const hidden = await blockedEitherWay(user.id);
+  return (users as Profile[]).filter((candidate) => !hidden.has(candidate.id));
 }
 
 // === Changer le poste d'un membre (soi-meme, ou proprietaire / admin) ===

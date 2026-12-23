@@ -14,6 +14,8 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { resizeImage } from "@/lib/image-resize";
 import { announcePlanLimit } from "@/components/subscription/plan-limit-notice";
+import { PlanFeatures } from "@/components/subscription/plan-features";
+import { pricingHref } from "@/lib/usage-features";
 
 type Tab = "profile" | "favorites" | "privacy" | "subscription";
 
@@ -27,7 +29,6 @@ const TABS: Tab[] = [
 function EditProfilePageContent() {
   const t = useTranslations("profile.edit");
   const tc = useTranslations("common");
-  const tp = useTranslations("plans");
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -615,26 +616,7 @@ function EditProfilePageContent() {
               <h3 className="mb-4 text-lg font-semibold">
                 {t("planFeatures")}
               </h3>
-              <ul className="space-y-3">
-                {PLANS[profile.plan].features.map((feature, index) => (
-                  <li key={index} className="flex items-start gap-2 text-sm">
-                    <svg
-                      className="mt-0.5 h-4 w-4 shrink-0 text-success"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M5 13l4 4L19 7"
-                      />
-                    </svg>
-                    <span className="text-muted-foreground">{tp(`features.${feature}`)}</span>
-                  </li>
-                ))}
-              </ul>
+              <PlanFeatures plan={profile.plan} />
 
               {profile.plan === "free" && (
                 <div className="mt-6 rounded-lg bg-primary/10 p-4">
@@ -648,7 +630,7 @@ function EditProfilePageContent() {
             {/* Comparaison des plans */}
             <div className="text-center">
               <Link
-                href="/pricing"
+                href={pricingHref("account")}
                 className="text-sm text-primary hover:underline"
               >
                 {t("compare")}

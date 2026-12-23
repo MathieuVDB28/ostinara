@@ -208,7 +208,7 @@ export function TempoRampPanel({
 
       {open && !isPro && (
         <div className="pt-2">
-          <ProUpsell compact feature={t("upsell")} description="" />
+          <ProUpsell source="tempo_ramp" compact feature={t("upsell")} description="" />
         </div>
       )}
 

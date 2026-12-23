@@ -19,11 +19,15 @@ import type {
   Friendship,
 } from "@/types";
 import { syncBadges } from "@/lib/badges/sync";
+import { blockedEitherWay } from "@/lib/blocks";
+import { limitReached } from "@/lib/usage-server";
+import type { UsageFeature } from "@/lib/usage-features";
+import type { BlockedUser } from "@/components/profile/blocked-users";
 
 const FREE_PLAN_FRIENDS_LIMIT = 5;
 
 // === HELPER: Vérifier la limite d'amis pour le plan free ===
-async function canAddFriend(): Promise<{ allowed: boolean; reason?: string }> {
+async function canAddFriend(): Promise<{ allowed: boolean; reason?: string; limited?: boolean }> {
   const supabase = await createClient();
   const user = await getAuthenticatedUser();
 
@@ -51,6 +55,7 @@ async function canAddFriend(): Promise<{ allowed: boolean; reason?: string }> {
   if (count !== null && count >= FREE_PLAN_FRIENDS_LIMIT) {
     return {
       allowed: false,
+      limited: true,
       reason: await tErr("friendLimit", { limit: FREE_PLAN_FRIENDS_LIMIT }),
     };
   }
@@ -79,8 +84,13 @@ export async function searchUsers(query: string): Promise<UserSearchResult[]> {
     return [];
   }
 
+  // Qui m'a bloque n'apparait pas ; qui je bloque se retrouve dans les reglages.
+  const hidden = await blockedEitherWay(user.id);
+  const visible = profiles.filter((p) => !hidden.has(p.id));
+  if (visible.length === 0) return [];
+
   // Récupérer les relations existantes avec ces profils
-  const profileIds = profiles.map((p) => p.id);
+  const profileIds = visible.map((p) => p.id);
 
   const { data: friendships } = await supabase
     .from("friendships")
@@ -90,7 +100,7 @@ export async function searchUsers(query: string): Promise<UserSearchResult[]> {
     );
 
   // Mapper les résultats avec le statut d'amitié
-  return profiles.map((profile) => {
+  return visible.map((profile) => {
     if (profile.id === user.id) {
       return { ...profile, friendshipStatus: "self" as const };
     }
@@ -111,7 +121,7 @@ export async function searchUsers(query: string): Promise<UserSearchResult[]> {
 // === Envoyer une demande d'ami ===
 export async function sendFriendRequest(
   addresseeId: string
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; limit?: UsageFeature }> {
   const supabase = await createClient();
   const user = await getAuthenticatedUser();
 
@@ -126,7 +136,9 @@ export async function sendFriendRequest(
   // Vérifier la limite d'amis
   const limitCheck = await canAddFriend();
   if (!limitCheck.allowed) {
-    return { success: false, error: limitCheck.reason };
+    return limitCheck.limited
+      ? limitReached(limitCheck.reason ?? "", "friends")
+      : { success: false, error: limitCheck.reason };
   }
 
   // Vérifier si une relation existe déjà
@@ -165,6 +177,7 @@ export async function sendFriendRequest(
   });
 
   if (error) {
+    // Bloque dans un sens ou dans l'autre : on ne dit pas lequel.
     console.error("Error sending friend request:", error);
     return { success: false, error: await tErr("requestSendFailed") };
   }
@@ -188,7 +201,7 @@ export async function sendFriendRequest(
 // === Accepter une demande d'ami ===
 export async function acceptFriendRequest(
   friendshipId: string
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; limit?: UsageFeature }> {
   const supabase = await createClient();
   const user = await getAuthenticatedUser();
 
@@ -199,7 +212,9 @@ export async function acceptFriendRequest(
   // Vérifier la limite d'amis
   const limitCheck = await canAddFriend();
   if (!limitCheck.allowed) {
-    return { success: false, error: limitCheck.reason };
+    return limitCheck.limited
+      ? limitReached(limitCheck.reason ?? "", "friends")
+      : { success: false, error: limitCheck.reason };
   }
 
   // Vérifier que la demande existe et est adressée à l'utilisateur
@@ -317,45 +332,55 @@ export async function removeFriend(
   return { success: true };
 }
 
-// === Bloquer un utilisateur ===
-export async function blockUser(
-  userId: string
-): Promise<{ success: boolean; error?: string }> {
+// === Bloquer quelqu'un ===
+// La base retire l'amitie et les invitations de groupe en attente (trigger de
+// la migration 20261215_plans_lot_2). La personne n'est pas prevenue.
+export async function blockUser(userId: string): Promise<{ success: boolean; error?: string }> {
   const supabase = await createClient();
   const user = await getAuthenticatedUser();
+  if (!user) return { success: false, error: await tErr("notAuthenticated") };
 
-  if (!user) {
-    return { success: false, error: await tErr("notAuthenticated") };
-  }
-
-  // Vérifier si une relation existe
-  const { data: existing } = await supabase
-    .from("friendships")
-    .select("id")
-    .or(
-      `and(requester_id.eq.${user.id},addressee_id.eq.${userId}),and(requester_id.eq.${userId},addressee_id.eq.${user.id})`
-    )
-    .single();
-
-  if (existing) {
-    // Supprimer la relation existante et en créer une nouvelle blocked
-    await supabase.from("friendships").delete().eq("id", existing.id);
-  }
-
-  // Créer une nouvelle relation blocked
-  const { error } = await supabase.from("friendships").insert({
-    requester_id: user.id,
-    addressee_id: userId,
-    status: "blocked",
-  });
-
+  const { error } = await supabase
+    .from("user_blocks")
+    .upsert({ blocker_id: user.id, blocked_id: userId }, { onConflict: "blocker_id,blocked_id", ignoreDuplicates: true });
   if (error) {
     console.error("Error blocking user:", error);
     return { success: false, error: await tErr("blockFailed") };
   }
 
-  revalidatePath("/friends");
+  revalidatePath("/commu", "layout");
   return { success: true };
+}
+
+export async function unblockUser(userId: string): Promise<{ success: boolean; error?: string }> {
+  const supabase = await createClient();
+  const user = await getAuthenticatedUser();
+  if (!user) return { success: false, error: await tErr("notAuthenticated") };
+
+  const { error } = await supabase
+    .from("user_blocks")
+    .delete()
+    .eq("blocker_id", user.id)
+    .eq("blocked_id", userId);
+  if (error) {
+    console.error("Error unblocking user:", error);
+    return { success: false, error: await tErr("updateFailed") };
+  }
+  return { success: true };
+}
+
+/** Les personnes que j'ai bloquees, la derniere d'abord. */
+export async function getBlockedUsers(): Promise<BlockedUser[]> {
+  const supabase = await createClient();
+  const user = await getAuthenticatedUser();
+  if (!user) return [];
+  const { data, error } = await supabase
+    .from("user_blocks")
+    .select("blocked:profiles!user_blocks_blocked_id_fkey(id, username, display_name, avatar_url)")
+    .eq("blocker_id", user.id)
+    .order("created_at", { ascending: false });
+  if (error) console.error("Error fetching blocked users:", error);
+  return (data ?? []).map((row) => row.blocked as unknown as BlockedUser);
 }
 
 // === Récupérer la liste des amis ===

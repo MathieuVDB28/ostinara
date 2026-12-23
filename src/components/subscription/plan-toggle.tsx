@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { BillingInterval } from "@/lib/stripe/config";
 
 interface PlanToggleProps {
@@ -8,17 +9,18 @@ interface PlanToggleProps {
 }
 
 export function PlanToggle({ interval, onIntervalChange }: PlanToggleProps) {
+  const t = useTranslations("plans.toggle");
   // Un controle segmente, comme les sections de Biblio : deux choix
   // nommes plutot qu'un interrupteur entre deux libelles.
   const options = [
-    { value: "monthly" as const, label: "Mensuel" },
-    { value: "yearly" as const, label: "Annuel" },
+    { value: "monthly" as const, label: t("monthly") },
+    { value: "yearly" as const, label: t("yearly") },
   ];
 
   return (
     <div
       role="radiogroup"
-      aria-label="Facturation"
+      aria-label={t("label")}
       className="inline-grid grid-cols-2 gap-0.5 rounded-xl border border-border bg-card p-[3px]"
     >
       {options.map((option) => {

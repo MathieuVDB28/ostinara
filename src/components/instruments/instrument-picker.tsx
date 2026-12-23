@@ -7,6 +7,7 @@ import { setMyInstruments } from "@/lib/actions/instruments";
 import { INSTRUMENTS, SKILL_LEVEL_VALUES, sortInstruments } from "@/lib/instruments";
 import { Icon } from "@/components/ui/icon";
 import type { Instrument, ProfileInstrument, SkillLevel } from "@/types";
+import { pricingHref } from "@/lib/usage-features";
 
 interface Props {
   initial: ProfileInstrument[];
@@ -198,7 +199,7 @@ export function InstrumentPicker({ initial, submitLabel, limit, onSaved }: Props
         <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
           <Icon name="lock" className="h-4 w-4" />
           {t("freeCap", { limit })}
-          <Link href="/pricing" className="font-semibold text-foreground underline underline-offset-2">
+          <Link href={pricingHref("instruments")} className="font-semibold text-foreground underline underline-offset-2">
             {t("upgrade")}
           </Link>
         </p>

@@ -88,6 +88,12 @@ export function SettingsList({ profile }: SettingsListProps) {
         : t("friendsOnly"),
       icon: "lock",
     },
+    {
+      href: "/profil/reglages/bloques",
+      label: t("blocked"),
+      description: t("blockedHint"),
+      icon: "group",
+    },
     // L'equipe editoriale : on y postule, ou l'on y est deja
     {
       href: "/profil/reglages/equipe",
@@ -202,7 +208,7 @@ export function SettingsList({ profile }: SettingsListProps) {
         <div className="space-y-2 py-3">
           <p className="text-sm text-muted-foreground">{tx("hint")}</p>
           {profile.plan === "free" ? (
-            <ProUpsell compact feature={tx("upsell")} description="" />
+            <ProUpsell source="export" compact feature={tx("upsell")} description="" />
           ) : (
             <a
               href="/api/export"

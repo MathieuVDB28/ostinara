@@ -163,7 +163,7 @@ export function TabsSearchPanel({
 
       {/* Search tabs */}
       {userPlan === "free" ? (
-        <ProUpsell
+        <ProUpsell source="tabs"
           feature={t("upsellFeature")}
           description={t("upsellDescription")}
           compact

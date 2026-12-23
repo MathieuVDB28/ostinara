@@ -4,6 +4,8 @@ import Stripe from 'stripe';
 import { getStripeServer } from '@/lib/stripe/server';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { syncSubscription } from '@/lib/plan-sync';
+import { countUsage } from '@/lib/usage-server';
+import { toUsageFeature } from '@/lib/usage-features';
 
 // Lazy initialization for supabase admin client
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -65,6 +67,7 @@ export async function POST(req: NextRequest) {
         const session = event.data.object as Stripe.Checkout.Session;
         if (session.mode === 'subscription') {
           await syncCustomer(session.customer, session.metadata?.supabase_user_id);
+          countUsage('subscribed', toUsageFeature(session.metadata?.source));
         }
         break;
       }

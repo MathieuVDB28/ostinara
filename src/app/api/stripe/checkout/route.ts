@@ -6,6 +6,8 @@ import { createClient } from '@/lib/supabase/server';
 import { getStripeServer } from '@/lib/stripe/server';
 import { getPlanFromPriceId, getPriceIdFromEnv, BillingInterval } from '@/lib/stripe/config';
 import { UserPlan } from '@/types';
+import { countUsage } from '@/lib/usage-server';
+import { toUsageFeature } from '@/lib/usage-features';
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,7 +19,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: await tErr("notAuthenticated") }, { status: 401 });
     }
 
-    const { plan, interval } = await req.json() as { plan: UserPlan; interval: BillingInterval };
+    const { plan, interval, source: rawSource } = await req.json() as {
+      plan: UserPlan;
+      interval: BillingInterval;
+      source?: string;
+    };
+    const source = toUsageFeature(rawSource);
 
     if (!plan || !interval) {
       return NextResponse.json({ error: await tErr("planIntervalRequired") }, { status: 400 });
@@ -115,6 +122,7 @@ export async function POST(req: NextRequest) {
         proration_behavior: isDowngrade ? 'always_invoice' : 'create_prorations',
       });
 
+      if (!isDowngrade) countUsage('subscribed', source);
       return NextResponse.json({
         success: true,
         message: await tErr("subscriptionUpdated"),
@@ -158,6 +166,7 @@ export async function POST(req: NextRequest) {
       billing_address_collection: 'auto',
       metadata: {
         supabase_user_id: user.id,
+        source,
       },
       subscription_data: {
         ...(trialEnd ? { trial_end: trialEnd } : {}),
@@ -167,6 +176,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    countUsage('checkout', source);
     return NextResponse.json({ url: session.url, action: 'checkout' });
   } catch (error) {
     console.error('Error creating checkout session:', error);

@@ -9,6 +9,9 @@ import { getUpcomingRehearsalSetlists } from "@/lib/actions/rehearsals";
 import { useNextSteps } from "@/components/next-steps/next-steps-provider";
 import type { Song, CoverVisibility } from "@/types";
 import { Icon } from "@/components/ui/icon";
+import { pricingHref } from "@/lib/usage-features";
+import { trackUsage } from "@/lib/usage";
+import Link from "next/link";
 
 interface AddCoverModalProps {
   song: Song;
@@ -45,12 +48,16 @@ export function AddCoverModal({
   const [visibility, setVisibility] = useState<CoverVisibility>("public");
   const [description, setDescription] = useState("");
   const [saving, setSaving] = useState(false);
+  const tl = useTranslations("plans.limitNotice");
   const [error, setError] = useState<string | null>(null);
   const [canUpload, setCanUpload] = useState<{ allowed: boolean; limit?: number; current?: number }>({ allowed: true });
 
   useEffect(() => {
     if (isOpen) {
-      canUploadCover().then(setCanUpload);
+      canUploadCover().then((status) => {
+        setCanUpload(status);
+        if (!status.allowed && status.limit) trackUsage("upsell_view", "covers");
+      });
     }
   }, [isOpen]);
 
@@ -170,6 +177,12 @@ export function AddCoverModal({
             {canUpload.limit && canUpload.current !== undefined && (
               <p>{t("limit", { limit: canUpload.limit, current: canUpload.current })}</p>
             )}
+            <Link
+              href={pricingHref("covers")}
+              onClick={() => trackUsage("upsell_click", "covers")}
+              className="mt-2 inline-block font-semibold underline underline-offset-2">
+              {tl("cta")}
+            </Link>
           </div>
         ) : canUpload.limit && canUpload.current !== undefined && (
           <div className="mb-4 text-sm text-muted-foreground">

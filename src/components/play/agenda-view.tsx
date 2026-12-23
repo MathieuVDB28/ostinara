@@ -205,7 +205,7 @@ function CalendarFeed({ isPaid, initialToken }: { isPaid: boolean; initialToken:
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  if (!isPaid) return <ProUpsell compact feature={t("feedUpsell")} description={t("feedHint")} />;
+  if (!isPaid) return <ProUpsell source="agenda" compact feature={t("feedUpsell")} description={t("feedHint")} />;
 
   const url = token ? `${window.location.origin}/api/agenda/${token}.ics` : "";
   const renew = () =>

@@ -9,6 +9,7 @@ import { AddAlbumModal } from "./add-album-modal";
 import type { AlbumRecommendation, AlbumReview, AlbumWishlistItem } from "@/types";
 import { Icon } from "@/components/ui/icon";
 import { Headphones } from "lucide-react";
+import { pricingHref } from "@/lib/usage-features";
 
 interface AlbumRecommendationsProps {
   isPaid: boolean;
@@ -112,7 +113,7 @@ export function AlbumRecommendations({
         <p className="mb-6 max-w-sm text-center text-muted-foreground">
           {t("proHint")}
         </p>
-        <a href="/pricing" className="rounded-lg bg-primary px-6 py-2.5 font-medium text-primary-foreground">
+        <a href={pricingHref("album_reco")} className="rounded-lg bg-primary px-6 py-2.5 font-medium text-primary-foreground">
           {t("goPro")}
         </a>
       </div>

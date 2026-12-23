@@ -149,7 +149,7 @@ export function PathsList({
         <h1 className="font-display text-4xl font-bold uppercase">{t("title")}</h1>
         <p className="max-w-2xl text-sm text-muted-foreground">{t("lead")}</p>
       </header>
-      {locked && <ProUpsell feature={t("locked.feature")} description={t("locked.description")} />}
+      {locked && <ProUpsell source="paths" feature={t("locked.feature")} description={t("locked.description")} />}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {section(t("mine"), mine)}
       {section(t("forYou"), forYou)}
@@ -201,7 +201,7 @@ export function PathDetail({
         <Meta path={path} />
       </header>
 
-      {locked && <ProUpsell feature={t("locked.feature")} description={t("locked.description")} />}
+      {locked && <ProUpsell source="paths" feature={t("locked.feature")} description={t("locked.description")} />}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
       {progress ? (

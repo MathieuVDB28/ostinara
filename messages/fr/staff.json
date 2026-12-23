@@ -29,5 +29,51 @@
     "makeAdmin": "Nommer admin",
     "makeEditor": "Repasser rédacteur",
     "remove": "Retirer"
+  },
+  "usage": {
+    "title": "Ce qui mène au Pro, {days} derniers jours",
+    "hint": "Des totaux anonymes. Une vue compte une fois par ouverture de l'app.",
+    "empty": "Rien à montrer pour l'instant.",
+    "feature": "Fonction",
+    "events": {
+      "limit": "Limite atteinte",
+      "upsell_view": "Encart vu",
+      "upsell_click": "Encart cliqué",
+      "pricing": "Page Tarifs",
+      "checkout": "Paiement lancé",
+      "subscribed": "Abonnement"
+    },
+    "features": {
+      "songs": "Morceaux en cours",
+      "learn": "Morceaux à apprendre",
+      "instruments": "Instruments",
+      "covers": "Covers",
+      "friends": "Amis",
+      "albums": "Albums à écouter",
+      "gear": "Matos",
+      "setups": "Setups",
+      "gear_wishlist": "Envies de matos",
+      "goals": "Objectifs",
+      "goal_tempo": "Objectif de tempo",
+      "paths": "Parcours",
+      "planned": "Sessions planifiées",
+      "recurrence": "Sessions récurrentes",
+      "agenda": "Abonnement agenda",
+      "stats": "Stats avancées",
+      "tempo_curve": "Courbe de tempo",
+      "tempo_ramp": "Montée de tempo",
+      "takes": "Prises",
+      "tabs": "Tablatures",
+      "audio": "Reconnaissance audio",
+      "album_reco": "Recommandations d'albums",
+      "live": "Direct",
+      "live_chat": "Chat du direct",
+      "month_recap": "Bilan du mois",
+      "export": "Export",
+      "band": "Groupe",
+      "offer": "Fin d'une offre",
+      "account": "Réglages et abonnement",
+      "direct": "Accès direct"
+    }
   }
 }

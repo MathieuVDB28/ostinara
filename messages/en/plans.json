@@ -5,12 +5,11 @@
     "band": "For bands"
   },
   "features": {
-    "metronomeNotebook": "Metronome, tuner and practice log",
-    "basicStats": "Streak, total time and practice calendar",
+    "metronomeNotebook": "Metronome, tuner, journal, streak and calendar",
     "challengesForum": "Friend challenges and forum",
-    "joinBands": "Join a band by invitation",
-    "gear5": "Up to 5 gear items",
-    "unlimitedGear": "Unlimited gear",
+    "joinBands": "Join a band by invitation, its songs don't count",
+    "gear5": "5 pieces of gear, 1 setup and 10 gear wishes",
+    "unlimitedGear": "Unlimited gear and albums to listen to",
     "albumRecommendations": "Album recommendations",
     "liveSessions": "Your friends' live sessions, with chat",
     "jamSessions": "Live band jams",
@@ -18,30 +17,40 @@
     "bandChat": "Band chat",
     "techRider": "Tech rider",
     "songs10": "10 songs in progress or mastered",
-    "instruments2": "Up to 2 instruments",
-    "covers3": "Up to 3 covers",
-    "friends5": "Up to 5 friends",
+    "instruments2": "2 instruments",
+    "covers3": "3 covers",
+    "friends5": "5 friends",
     "wishlist20": "20 songs to learn",
     "unlimitedSongs": "Unlimited songs",
     "unlimitedInstruments": "Unlimited instruments",
     "coverStorage20": "20 GB of covers",
     "unlimitedFriends": "Unlimited friends",
-    "unlimitedWishlist": "Unlimited wishlist",
     "advancedStats": "Advanced stats: tempo curve, moods, time per song",
     "deezerTabs": "Deezer player & tabs",
     "audioRecognition": "Audio recognition (30 attempts a day)",
     "proBadge": "Pro badge",
     "everythingPro": "Everything in Pro",
-    "bandSpaces": "Create and run your bands",
     "sharedSetlists": "Shared setlists",
     "bandRecordings": "Demos and recordings, with comments down to the second (20 GB per band)",
     "bandBadge": "Band badge",
     "fivePeople": "5 people on one plan",
     "bandForAll": "Jams and chat open to the whole band (5 members max)",
     "autoTempo": "Automatic tempo ramp on the metronome",
-    "tempoGoals": "Dated tempo goals, per instrument",
-    "compareTakes": "Private takes, to compare over time",
-    "dataExport": "Export your stats and data"
+    "tempoGoals": "Unlimited goals, with target tempo and ahead or behind",
+    "compareTakes": "Private takes and before / after to share",
+    "dataExport": "Export your stats and data",
+    "levelRecaps": "Level, skill map, weekly and yearly recaps",
+    "path1": "1 guided path at a time",
+    "goals2": "2 goals in progress",
+    "planned3": "3 upcoming planned sessions",
+    "albums20": "20 albums to listen to",
+    "allPaths": "Every guided path, no limit",
+    "monthRecap": "Monthly recap as stories",
+    "recurringSessions": "Recurring sessions, with a friend invited, and a calendar feed",
+    "bandRepertoire": "Shared repertoire: key, tempo and structure of every song",
+    "datePoll": "Date poll that creates the rehearsal",
+    "bandReady": "“Ready for rehearsal”: where everyone stands",
+    "concertsPage": "Gig calendar and a public page for the band"
   },
   "upsell": {
     "proTag": "Pro",
@@ -87,7 +96,6 @@
     "offeredUntil": "Free until {date}"
   },
   "pricing": {
-    "checkoutFailed": "Couldn't start checkout",
     "title": "Pick your <accent>plan</accent>",
     "lead": "Unlock all of Ostinara to improve faster.",
     "faqTitle": "FAQ",
@@ -113,7 +121,9 @@
         "a": "All major cards are accepted (Visa, Mastercard, American Express) through our secure partner Stripe."
       }
     },
-    "secure": "Secure payment by Stripe"
+    "secure": "Secure payment by Stripe",
+    "onSeat": "A friend offers you the Band plan: nothing to pay.",
+    "seeSeat": "See my plan"
   },
   "account": {
     "successCheckout": "Your subscription was updated successfully!",
@@ -165,5 +175,20 @@
     "body": "Thanks for being here from the start. When it ends, you carry on or go back to Free, without losing anything.",
     "ending": "You have {days, plural, one {# day} other {# days}} left. After that you go back to Free, unless you choose to continue.",
     "cta": "See my plan"
+  },
+  "groups": {
+    "practice": "Practice",
+    "library": "Library",
+    "share": "Share",
+    "progress": "Progress",
+    "everyone": "For the whole band",
+    "prepare": "Prepare",
+    "perform": "Play",
+    "show": "Get out there"
+  },
+  "toggle": {
+    "label": "Billing",
+    "monthly": "Monthly",
+    "yearly": "Yearly"
   }
 }

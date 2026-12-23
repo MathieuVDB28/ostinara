@@ -108,7 +108,7 @@ function SnapshotView({
             : t("snapshot.since", { time })}
         </span>
       </HostLine>
-      <ProUpsell feature={t("snapshot.upsellTitle")} description={t("snapshot.upsellBody")} />
+      <ProUpsell source="live" feature={t("snapshot.upsellTitle")} description={t("snapshot.upsellBody")} />
       <PlayLink />
     </div>
   );

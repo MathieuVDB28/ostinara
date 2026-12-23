@@ -217,7 +217,8 @@
     "discover": "Discover",
     "finalTitle": "Ready to track<br></br>your <accent>progress</accent>?",
     "startFree": "Start for free",
-    "freeHint": "Free for up to 10 songs in progress. No credit card."
+    "freeHint": "Free for up to 10 songs in progress. No credit card.",
+    "pricing": "Pricing"
   },
   "band": {
     "eyebrow": "Band plan · one subscription for 5",
@@ -259,6 +260,16 @@
         "learning": "Learning",
         "toLearn": "To learn"
       }
+    }
+  },
+  "homePricing": {
+    "title": "Start <accent>for free</accent>",
+    "perMonth": "/month",
+    "compare": "Compare the plans",
+    "plans": {
+      "free": "Metronome, journal, streak and level, for 10 songs in progress and 20 to learn.",
+      "pro": "Unlimited songs and goals, tempo ramp, compared takes and advanced stats.",
+      "band": "One subscription for 5, Pro included: repertoire, rehearsals, jam and gigs."
     }
   }
 }

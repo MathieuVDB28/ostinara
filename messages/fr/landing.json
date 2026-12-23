@@ -217,7 +217,8 @@
     "discover": "Découvrir",
     "finalTitle": "Prêt à tracker<br></br>ta <accent>progression</accent> ?",
     "startFree": "Commencer gratuitement",
-    "freeHint": "Gratuit jusqu'à 10 morceaux en cours. Sans carte bancaire."
+    "freeHint": "Gratuit jusqu'à 10 morceaux en cours. Sans carte bancaire.",
+    "pricing": "Tarifs"
   },
   "band": {
     "eyebrow": "Plan Band · un abonnement pour 5",
@@ -259,6 +260,16 @@
         "learning": "En cours",
         "toLearn": "À apprendre"
       }
+    }
+  },
+  "homePricing": {
+    "title": "Commence <accent>gratuitement</accent>",
+    "perMonth": "/mois",
+    "compare": "Comparer les plans",
+    "plans": {
+      "free": "Métronome, carnet, série et niveau, pour 10 morceaux en cours et 20 à apprendre.",
+      "pro": "Morceaux et objectifs sans limite, montée de tempo, prises comparées et stats avancées.",
+      "band": "Un abonnement pour 5, Pro compris : répertoire, répètes, jam et concerts."
     }
   }
 }

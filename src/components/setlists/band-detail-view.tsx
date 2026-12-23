@@ -43,6 +43,7 @@ import type {
   BandSongListItem,
 } from "@/types";
 import { Icon } from "@/components/ui/icon";
+import { pricingHref } from "@/lib/usage-features";
 
 interface BandDetailViewProps {
   band: BandWithMembers;
@@ -228,7 +229,7 @@ export function BandDetailView({
           </p>
           {isOwner && (
             <Link
-              href="/pricing"
+              href={pricingHref("band")}
               className="inline-flex min-h-[40px] shrink-0 items-center rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90"
             >
               {t("renewPlan")}

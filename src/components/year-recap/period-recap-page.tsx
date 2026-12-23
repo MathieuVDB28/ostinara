@@ -16,7 +16,7 @@ export async function PeriodRecapPage({ kind, periodKey }: { kind: PeriodKind; p
     const t = await getTranslations("periodRecap.locked");
     return (
       <div className="mx-auto flex max-w-md flex-col gap-4 py-10">
-        <ProUpsell feature={t("feature")} description={t("description")} />
+        <ProUpsell source="month_recap" feature={t("feature")} description={t("description")} />
         <Link href="/accueil" className="text-center text-sm font-semibold text-muted-foreground hover:text-foreground">
           {t("back")}
         </Link>

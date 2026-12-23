@@ -20,6 +20,7 @@ import type {
   RehearsalWithDetails,
   UserPlan,
 } from "@/types";
+import { pricingHref } from "@/lib/usage-features";
 
 interface GroupsViewProps {
   setlists: SetlistWithDetails[];
@@ -170,7 +171,7 @@ export function GroupsView({
                     },
                   ]
                 : [
-                    { label: t("seeBandPlan"), primary: true, href: "/pricing" },
+                    { label: t("seeBandPlan"), primary: true, href: pricingHref("band") },
                     { label: t("createSetlist"), icon: "add", onClick: () => setShowCreateSetlist(true) },
                   ]
             }

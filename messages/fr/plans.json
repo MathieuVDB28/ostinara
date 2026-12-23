@@ -5,12 +5,11 @@
     "band": "Pour les groupes"
   },
   "features": {
-    "metronomeNotebook": "Métronome, accordeur et carnet de pratique",
-    "basicStats": "Série, temps total et calendrier de pratique",
+    "metronomeNotebook": "Métronome, accordeur, carnet, série et calendrier",
     "challengesForum": "Défis entre amis et forum",
-    "joinBands": "Rejoindre un groupe sur invitation",
-    "gear5": "5 équipements de matos max",
-    "unlimitedGear": "Matos illimité",
+    "joinBands": "Rejoindre un groupe sur invitation, ses morceaux ne comptent pas",
+    "gear5": "5 équipements, 1 setup et 10 envies de matos",
+    "unlimitedGear": "Matos et albums à écouter illimités",
     "albumRecommendations": "Recommandations d'albums",
     "liveSessions": "Sessions en direct de tes amis, avec chat",
     "jamSessions": "Jams de groupe en direct",
@@ -18,30 +17,40 @@
     "bandChat": "Chat de groupe",
     "techRider": "Fiche technique",
     "songs10": "10 morceaux en cours ou maîtrisés",
-    "instruments2": "2 instruments max",
-    "covers3": "3 covers max",
-    "friends5": "5 amis max",
+    "instruments2": "2 instruments",
+    "covers3": "3 covers",
+    "friends5": "5 amis",
     "wishlist20": "20 morceaux à apprendre",
     "unlimitedSongs": "Morceaux illimités",
     "unlimitedInstruments": "Instruments illimités",
     "coverStorage20": "20 Go de covers",
     "unlimitedFriends": "Amis illimités",
-    "unlimitedWishlist": "Wishlist illimitée",
     "advancedStats": "Stats avancées : courbe de tempo, humeurs, temps par morceau",
     "deezerTabs": "Lecteur Deezer & tablatures",
     "audioRecognition": "Reconnaissance audio (30 essais par jour)",
     "proBadge": "Badge Pro",
     "everythingPro": "Tout ce qui est dans Pro",
-    "bandSpaces": "Créer et animer tes groupes",
     "sharedSetlists": "Setlists partagées",
     "bandRecordings": "Démos et enregistrements, commentés à la seconde près (20 Go par groupe)",
     "bandBadge": "Badge Band",
     "fivePeople": "5 personnes sur un même plan",
     "bandForAll": "Jam et chat ouverts à tout le groupe (5 membres max)",
     "autoTempo": "Montée de tempo automatique au métronome",
-    "tempoGoals": "Objectifs de tempo datés, par instrument",
-    "compareTakes": "Prises privées, à comparer dans le temps",
-    "dataExport": "Export de tes stats et données"
+    "tempoGoals": "Objectifs sans limite, avec tempo visé et avance ou retard",
+    "compareTakes": "Prises privées et avant / après à partager",
+    "dataExport": "Export de tes stats et données",
+    "levelRecaps": "Niveau, carte des compétences, bilans de la semaine et de l'année",
+    "path1": "1 parcours guidé à la fois",
+    "goals2": "2 objectifs en cours",
+    "planned3": "3 sessions planifiées à venir",
+    "albums20": "20 albums à écouter",
+    "allPaths": "Tous les parcours guidés, sans limite",
+    "monthRecap": "Bilan du mois en stories",
+    "recurringSessions": "Sessions récurrentes, avec un ami invité, et abonnement à ton agenda",
+    "bandRepertoire": "Répertoire commun : tonalité, tempo et structure de chaque morceau",
+    "datePoll": "Sondage de dates qui crée la répète",
+    "bandReady": "« Prêts pour la répète » : où en est chacun",
+    "concertsPage": "Agenda des concerts et page publique du groupe"
   },
   "upsell": {
     "proTag": "Pro",
@@ -87,7 +96,6 @@
     "offeredUntil": "Offert jusqu'au {date}"
   },
   "pricing": {
-    "checkoutFailed": "Erreur lors de la création de la session",
     "title": "Choisis ton <accent>plan</accent>",
     "lead": "Débloque tout Ostinara pour progresser plus vite.",
     "faqTitle": "Questions fréquentes",
@@ -113,7 +121,9 @@
         "a": "Toutes les cartes bancaires sont acceptées (Visa, Mastercard, American Express) via notre partenaire sécurisé Stripe."
       }
     },
-    "secure": "Paiement sécurisé par Stripe"
+    "secure": "Paiement sécurisé par Stripe",
+    "onSeat": "Ton plan Band est offert par un ami : rien à payer.",
+    "seeSeat": "Voir mon plan"
   },
   "account": {
     "successCheckout": "Ton abonnement a été mis à jour avec succès !",
@@ -165,5 +175,20 @@
     "body": "Merci d'avoir été là dès le début. À la fin, tu continues ou tu repasses en Free, sans rien perdre.",
     "ending": "Il te reste {days, plural, one {# jour} other {# jours}}. Ensuite tu repasses en Free, sauf si tu choisis de continuer.",
     "cta": "Voir mon plan"
+  },
+  "groups": {
+    "practice": "Pratiquer",
+    "library": "Bibliothèque",
+    "share": "Partager",
+    "progress": "Progresser",
+    "everyone": "Pour tout le groupe",
+    "prepare": "Préparer",
+    "perform": "Jouer",
+    "show": "Se montrer"
+  },
+  "toggle": {
+    "label": "Facturation",
+    "monthly": "Mensuel",
+    "yearly": "Annuel"
   }
 }

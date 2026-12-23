@@ -137,6 +137,10 @@ function ListenToo({ activity }: { activity: ActivityWithDetails }) {
         release_date: review.release_date,
         total_tracks: review.total_tracks,
       });
+      if (result.limit) {
+        announcePlanLimit(result);
+        return;
+      }
       // « Deja dans ta wishlist » ou « deja ecoute » : c'est un etat, pas un
       // echec — on le dit a la place du bouton.
       setState("done");

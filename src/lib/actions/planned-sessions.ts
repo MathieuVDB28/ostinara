@@ -7,8 +7,10 @@ import { notifyPlannedEvent } from "@/lib/notifications/planned-sessions";
 import { MAX_SERIES_OCCURRENCES, moveLike, occurrences } from "@/lib/rehearsal-series";
 import { safeTimeZone } from "@/lib/time-zone";
 import type { PlannedItem, PlannedRemind, PlannedSession, PlannedSessionInput, PlannedSessionPerson } from "@/types";
+import { limitReached } from "@/lib/usage-server";
+import type { UsageFeature } from "@/lib/usage-features";
 
-type Result = { success: boolean; error?: string };
+type Result = { success: boolean; error?: string; limit?: UsageFeature };
 
 const SELECT = `
   id, user_id, series_id, starts_at, duration_minutes, time_zone, title, note, location,
@@ -58,6 +60,7 @@ const ERRORS = {
 async function failure(error: { message?: string } | null): Promise<Result> {
   console.error("Planned session:", error);
   const key = Object.keys(ERRORS).find((code) => error?.message?.includes(code)) as keyof typeof ERRORS | undefined;
+  if (key === "planned_limit") return limitReached(await tErr("plannedLimit"), "planned");
   return { success: false, error: await tErr(key ? ERRORS[key] : "updateFailed") };
 }
 

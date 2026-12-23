@@ -413,7 +413,7 @@ export function GearView({
                   <span className="hidden sm:inline">{t("add")}</span>
                 </button>
               ) : (
-                <ProUpsell
+                <ProUpsell source="gear"
                   feature={t("upsellGear")}
                   description={t("upsellGearHint")}
                   compact
@@ -558,7 +558,7 @@ export function GearView({
                 </button>
               ) : (
                 <div className="mt-4">
-                  <ProUpsell
+                  <ProUpsell source="gear"
                     feature={t("upsellGear")}
                     description={t("upsellGearHint")}
                   />
@@ -593,7 +593,7 @@ export function GearView({
                 <span className="hidden sm:inline">{t("createSetup")}</span>
               </button>
             ) : (
-              <ProUpsell
+              <ProUpsell source="setups"
                 feature={t("upsellSetups")}
                 description={t("upsellSetupsHint")}
                 compact
@@ -681,7 +681,7 @@ export function GearView({
                 </button>
               ) : (
                 <div className="mt-4">
-                  <ProUpsell
+                  <ProUpsell source="setups"
                     feature={t("upsellSetups")}
                     description={t("upsellSetupsHint")}
                   />
@@ -716,7 +716,7 @@ export function GearView({
                 <span className="hidden sm:inline">{t("add")}</span>
               </button>
             ) : (
-              <ProUpsell
+              <ProUpsell source="gear_wishlist"
                 feature={t("upsellWishlist")}
                 description={t("upsellWishlistHint")}
                 compact
@@ -861,7 +861,7 @@ export function GearView({
                 </button>
               ) : (
                 <div className="mt-4">
-                  <ProUpsell
+                  <ProUpsell source="gear_wishlist"
                     feature={t("upsellWishlist")}
                     description={t("upsellWishlistHint")}
                   />

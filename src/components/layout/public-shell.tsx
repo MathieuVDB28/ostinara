@@ -33,6 +33,12 @@ export async function PublicShell({
           <div className="flex items-center gap-3">
             <LocaleSwitcher className="hidden sm:flex" />
             <Link
+              href="/pricing"
+              className="hidden rounded-full px-3.5 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground sm:block"
+            >
+              {t("layout.pricing")}
+            </Link>
+            <Link
               href="/blog"
               className="hidden rounded-full px-3.5 py-2 sm:block text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
@@ -88,6 +94,12 @@ export async function PublicShell({
               </div>
             </div>
             <div className="flex flex-wrap justify-center gap-6 text-sm text-muted-foreground">
+              <Link
+                href="/pricing"
+                className="transition-colors hover:text-foreground"
+              >
+                {t("layout.pricing")}
+              </Link>
               <Link
                 href="/blog"
                 className="transition-colors hover:text-foreground"

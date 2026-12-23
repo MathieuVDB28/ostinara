@@ -9,8 +9,11 @@ import {
   rejectFriendRequest,
   removeFriend,
   sendFriendRequest,
+  unblockUser,
 } from "@/lib/actions/friends";
 import type { PublicProfile } from "@/types";
+import { announcePlanLimit } from "@/components/subscription/plan-limit-notice";
+import type { UsageFeature } from "@/lib/usage-features";
 
 const OUTLINE =
   "inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border border-border bg-background px-3.5 text-[13px] font-semibold transition-colors hover:bg-accent disabled:opacity-50";
@@ -40,7 +43,7 @@ export function FriendshipButton({ userId, status, friendshipId, requestIncoming
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const run = (action: () => Promise<{ success: boolean; error?: string }>) => {
+  const run = (action: () => Promise<{ success: boolean; error?: string; limit?: UsageFeature }>) => {
     setError(null);
     startTransition(async () => {
       const result = await action();
@@ -49,15 +52,22 @@ export function FriendshipButton({ userId, status, friendshipId, requestIncoming
         router.refresh();
       } else {
         setError(result.error || t("failed"));
+        announcePlanLimit(result);
       }
     });
   };
 
-  if (status === "self" || status === "blocked") return null;
+  if (status === "self") return null;
 
   let content: React.ReactNode;
 
-  if (status === "accepted" && friendshipId) {
+  if (status === "blocked") {
+    content = (
+      <button type="button" disabled={pending} onClick={() => run(() => unblockUser(userId))} className={OUTLINE}>
+        {t("unblock")}
+      </button>
+    );
+  } else if (status === "accepted" && friendshipId) {
     content = confirmRemove ? (
       <span className="flex items-center gap-1.5">
         <button type="button" disabled={pending} onClick={() => run(() => removeFriend(friendshipId))} className={`${OUTLINE} text-destructive`}>

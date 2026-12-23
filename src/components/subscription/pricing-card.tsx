@@ -1,10 +1,11 @@
 "use client";
 
-import { Check, LoaderCircle } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useIntlLocale } from "@/i18n/intl-locale";
 import { UserPlan } from "@/types";
 import { PLANS, BillingInterval } from "@/lib/stripe/config";
+import { PlanFeatures } from "./plan-features";
 
 interface PricingCardProps {
   plan: UserPlan;
@@ -110,15 +111,6 @@ export function PricingCard({
         )}
       </div>
 
-      <ul className="mb-6 flex-1 border-t border-border">
-        {config.features.map((feature, index) => (
-          <li key={index} className="flex items-start gap-2 border-b border-border py-2.5 text-sm">
-            <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" strokeWidth={2.25} aria-hidden="true" />
-            <span>{t(`features.${feature}`)}</span>
-          </li>
-        ))}
-      </ul>
-
       <button
         type="button"
         onClick={() => onSelect(plan)}
@@ -140,6 +132,9 @@ export function PricingCard({
           buttonText
         )}
       </button>
+
+      {/* Apres le bouton : la liste est longue, le choix ne doit pas etre tout en bas. */}
+      <PlanFeatures plan={plan} className="mt-6" />
     </div>
   );
 }

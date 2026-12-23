@@ -116,7 +116,7 @@ export function StatsTab({ data: initialData, isPaid }: StatsTabProps) {
           <SongDistributionChart data={data.songDistribution} />
         </>
       ) : (
-        <ProUpsell feature={t("upsellTitle")} description={t("upsellBody")} />
+        <ProUpsell source="stats" feature={t("upsellTitle")} description={t("upsellBody")} />
       )}
     </div>
   );

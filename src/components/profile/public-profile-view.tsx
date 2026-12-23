@@ -24,6 +24,7 @@ import { badgeLabel, type BadgeStatus } from "@/lib/badges/catalog";
 import { forumTopicAppHref } from "@/lib/forum";
 import { ProfileTierLists } from "@/components/albums/profile-tier-lists";
 import type { ProfileTierList } from "@/lib/actions/tier-lists";
+import { BlockUser } from "@/components/profile/block-user";
 
 type Tab = "songs" | "albums" | "gear" | "activity";
 
@@ -295,6 +296,11 @@ export function PublicProfileView({
           onAdded={() => setInMyLibrary((previous) => new Set([...previous, selectedSong.id]))}
           onClose={closeSong}
         />
+      )}
+      {data.friendship_status !== "blocked" && (
+        <div className="mt-10">
+          <BlockUser userId={profile.id} name={name} />
+        </div>
       )}
     </div>
   );

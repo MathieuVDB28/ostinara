@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import { createActivity } from "@/lib/actions/activities";
 import type { AlbumWishlistItem, CreateAlbumWishlistInput } from "@/types";
+import { limitReached } from "@/lib/usage-server";
+import type { UsageFeature } from "@/lib/usage-features";
 
 // === Récupérer la wishlist albums ===
 export async function getAlbumWishlist(): Promise<AlbumWishlistItem[]> {
@@ -30,7 +32,7 @@ export async function getAlbumWishlist(): Promise<AlbumWishlistItem[]> {
 // === Ajouter un album à la wishlist ===
 export async function addToAlbumWishlist(
   input: CreateAlbumWishlistInput
-): Promise<{ success: boolean; error?: string; album?: AlbumWishlistItem }> {
+): Promise<{ success: boolean; error?: string; limit?: UsageFeature; album?: AlbumWishlistItem }> {
   const supabase = await createClient();
   const user = await getAuthenticatedUser();
 
@@ -80,10 +82,7 @@ export async function addToAlbumWishlist(
       .eq("user_id", user.id);
 
     if (count && count >= 20) {
-      return {
-        success: false,
-        error: await tErr("wishlistAlbumLimit"),
-      };
+      return limitReached(await tErr("wishlistAlbumLimit"), "albums");
     }
   }
 

@@ -6,10 +6,8 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { PlanGrant, UserPlan, SubscriptionStatus } from "@/types";
-import { BillingInterval } from "@/lib/stripe/config";
 import {
-  PlanToggle,
-  PricingCard,
+  PlanPicker,
   SubscriptionStatusBadge,
 } from "@/components/subscription";
 import { BandSeatsSection } from "@/components/subscription/band-seats-section";
@@ -31,9 +29,7 @@ export default function SubscriptionPage() {
   const searchParams = useSearchParams();
   const [subscription, setSubscription] = useState<SubscriptionInfo | null>(null);
   const [loading, setLoading] = useState(true);
-  const [actionLoading, setActionLoading] = useState<UserPlan | null>(null);
   const [portalLoading, setPortalLoading] = useState(false);
-  const [interval, setInterval] = useState<BillingInterval>("monthly");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [seats, setSeats] = useState<BandSeatsOverview | null>(null);
@@ -76,55 +72,6 @@ export default function SubscriptionPage() {
   // Offert, et pas encore d'abonnement qui prend la suite.
   const subscribed = ["active", "trialing", "past_due"].includes(subscription?.status ?? "");
   const offered = grant !== null && grant.plan === subscription?.plan && !subscribed;
-
-  const handleSelectPlan = async (plan: UserPlan) => {
-    if (!subscription) return;
-
-    // Si c'est le plan actuel, ne rien faire
-    if (plan === subscription.plan && !offered) return;
-
-    // Un plan offert se termine tout seul : rien a resilier.
-    if (plan === "free" && offered) return;
-
-    // Si on veut passer au plan Free, ouvrir le portal pour annuler
-    if (plan === "free") {
-      handleOpenPortal();
-      return;
-    }
-
-    setActionLoading(plan);
-    setError(null);
-
-    try {
-      const response = await fetch("/api/stripe/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan, interval }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || t("changeFailed"));
-      }
-
-      if (data.action === "updated") {
-        // L'abonnement a été mis à jour directement
-        setSuccess(t("updated"));
-        await loadSubscription();
-        return;
-      }
-
-      if (data.url) {
-        // Rediriger vers Stripe Checkout
-        window.location.href = data.url;
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : tc("genericError"));
-    } finally {
-      setActionLoading(null);
-    }
-  };
 
   const handleOpenPortal = async () => {
     setPortalLoading(true);
@@ -239,41 +186,15 @@ export default function SubscriptionPage() {
           {subscription?.plan === "free" ? t("upgrade") : t("change")}
         </h2>
 
-        {/* Toggle */}
-        <div className="mb-6">
-          <PlanToggle interval={interval} onIntervalChange={setInterval} />
-        </div>
-
-        {/* Plans */}
-        <div className="grid gap-8 md:grid-cols-3 md:gap-6">
-          <PricingCard
-            plan="free"
-            interval={interval}
-            currentPlan={subscription?.plan}
-            offered={offered}
-            onSelect={handleSelectPlan}
-            loading={actionLoading === "free"}
-            disabled={actionLoading !== null || offered}
-          />
-          <PricingCard
-            plan="pro"
-            interval={interval}
-            currentPlan={subscription?.plan}
-            offered={offered}
-            onSelect={handleSelectPlan}
-            loading={actionLoading === "pro"}
-            disabled={actionLoading !== null}
-          />
-          <PricingCard
-            plan="band"
-            interval={interval}
-            currentPlan={subscription?.plan}
-            offered={offered}
-            onSelect={handleSelectPlan}
-            loading={actionLoading === "band"}
-            disabled={actionLoading !== null}
-          />
-        </div>
+        <PlanPicker
+          currentPlan={subscription?.plan}
+          offered={offered}
+          source={offered ? "offer" : "account"}
+          onUpdated={() => {
+            setSuccess(t("updated"));
+            void loadSubscription();
+          }}
+        />
       </div>
 
       )}

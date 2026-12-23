@@ -1008,7 +1008,7 @@ function TempoBlock({
             floorBpm={ladderTarget ? slowPracticeFloor(ladderTarget) : null}
           />
         ) : (
-          <ProUpsell compact feature={tCurve("upsell")} description="" />
+          <ProUpsell source="tempo_curve" compact feature={tCurve("upsell")} description="" />
         )
       )}
 

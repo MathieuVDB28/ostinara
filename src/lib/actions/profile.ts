@@ -31,6 +31,7 @@ import type {
   AlbumReview,
   CoverWithSong,
 } from "@/types";
+import { blockedEitherWay } from "@/lib/blocks";
 
 type PlaylistRow = Omit<PlaylistWithSongs, "songs" | "song_count"> & {
   playlist_songs: { position: number; song: Song | Song[] | null }[] | null;
@@ -229,6 +230,19 @@ export async function getPublicProfile(userId: string): Promise<PublicProfile | 
 
   const isOwner = user?.id === userId;
 
+  // Bloque par cette personne : son profil n'existe pas pour moi. Si c'est moi
+  // qui bloque, il s'ouvre, avec de quoi debloquer.
+  let iBlocked = false;
+  if (user && !isOwner && (await blockedEitherWay(user.id)).has(userId)) {
+    const { count } = await supabase
+      .from("user_blocks")
+      .select("blocked_id", { count: "exact", head: true })
+      .eq("blocker_id", user.id)
+      .eq("blocked_id", userId);
+    if (!count) return null;
+    iBlocked = true;
+  }
+
   // Vérifier le statut d'amitié
   let isFriend = false;
   let friendshipStatus: 'none' | 'self' | 'pending' | 'accepted' | 'blocked' = 'none';
@@ -251,6 +265,7 @@ export async function getPublicProfile(userId: string): Promise<PublicProfile | 
   } else if (isOwner) {
     friendshipStatus = 'self';
   }
+  if (iBlocked) friendshipStatus = 'blocked';
 
   // La vitrine (favoris, matos et covers publics, chiffres de pratique,
   // forum) : amis, ou tout le monde si le profil est public. La biblio,

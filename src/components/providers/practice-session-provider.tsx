@@ -919,7 +919,7 @@ function SessionFocus() {
       {liveId && liveCanChat && <HostChat sessionId={liveId} />}
       {liveId && !liveCanChat && liveViewerCount > 0 && (
         <div className="mx-auto mb-3 w-full max-w-md">
-          <ProUpsell compact feature={tLive("chat.upsell")} description="" />
+          <ProUpsell source="live_chat" compact feature={tLive("chat.upsell")} description="" />
         </div>
       )}
 

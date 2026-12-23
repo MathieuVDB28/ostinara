@@ -18,6 +18,8 @@ import type {
 import { syncBadges } from "@/lib/badges/sync";
 import { findSongTempo } from "@/lib/services/tempo";
 import { getMyPrimaryInstrument } from "@/lib/instruments-server";
+import { limitReached } from "@/lib/usage-server";
+import type { UsageFeature } from "@/lib/usage-features";
 
 /** Les parties d'un morceau, a joindre a une requete sur songs. */
 const SONG_PARTS_SELECT = "parts:song_parts(instrument, status, progress_percent, goal_bpm, goal_date)";
@@ -76,17 +78,15 @@ export async function getSong(id: string): Promise<Song | null> {
  * morceaux en cours ou maitrises, 20 a apprendre, sans compter ceux du
  * repertoire de mes groupes. null : l'erreur vient d'ailleurs.
  */
-async function songQuotaError(
-  error: { message?: string } | null
-): Promise<{ success: false; error: string; limit: true } | null> {
-  if (error?.message?.includes("free_song_limit")) return { success: false, error: await tErr("songLimit"), limit: true };
-  if (error?.message?.includes("free_learn_limit")) return { success: false, error: await tErr("learnLimit"), limit: true };
+async function songQuotaError(error: { message?: string } | null) {
+  if (error?.message?.includes("free_song_limit")) return limitReached(await tErr("songLimit"), "songs");
+  if (error?.message?.includes("free_learn_limit")) return limitReached(await tErr("learnLimit"), "learn");
   return null;
 }
 
 export async function createSong(
   input: CreateSongInput
-): Promise<{ success: boolean; error?: string; limit?: boolean; song?: Song }> {
+): Promise<{ success: boolean; error?: string; limit?: UsageFeature; song?: Song }> {
   const supabase = await createClient();
   const user = await getAuthenticatedUser();
 
@@ -167,7 +167,7 @@ export async function addSongToLibrary(
   input: LibrarySongSource,
   status: SongStatus = "want_to_learn",
   origin?: { from: SongOrigin; label: string }
-): Promise<{ success: boolean; error?: string; song?: Song; limit?: boolean; alreadyThere?: boolean }> {
+): Promise<{ success: boolean; error?: string; song?: Song; limit?: UsageFeature; alreadyThere?: boolean }> {
   const supabase = await createClient();
   const user = await getAuthenticatedUser();
 
@@ -218,7 +218,7 @@ export async function addSongToLibrary(
 export async function addSongsToLibrary(
   inputs: LibrarySongSource[],
   origin?: { from: SongOrigin; label: string }
-): Promise<{ success: boolean; added: number; alreadyThere: number; error?: string; limit?: boolean }> {
+): Promise<{ success: boolean; added: number; alreadyThere: number; error?: string; limit?: UsageFeature }> {
   let added = 0;
   let alreadyThere = 0;
 
@@ -290,7 +290,7 @@ function progressActivityType(
 export async function updateSong(
   id: string,
   input: UpdateSongInput
-): Promise<{ success: boolean; error?: string; limit?: boolean }> {
+): Promise<{ success: boolean; error?: string; limit?: UsageFeature }> {
   const supabase = await createClient();
   const user = await getAuthenticatedUser();
 
@@ -433,7 +433,7 @@ export async function deleteSong(id: string): Promise<{ success: boolean; error?
 export async function updateSongStatus(
   id: string,
   status: "want_to_learn" | "learning" | "mastered"
-): Promise<{ success: boolean; error?: string; limit?: boolean }> {
+): Promise<{ success: boolean; error?: string; limit?: UsageFeature }> {
   return updateSong(id, {
     status,
     progress_percent: status === "mastered" ? 100 : undefined,
@@ -443,7 +443,7 @@ export async function updateSongStatus(
 export async function updateSongProgress(
   id: string,
   progress_percent: number
-): Promise<{ success: boolean; error?: string; limit?: boolean }> {
+): Promise<{ success: boolean; error?: string; limit?: UsageFeature }> {
   const status = progress_percent === 100 ? "mastered" :
                  progress_percent > 0 ? "learning" : "want_to_learn";
 

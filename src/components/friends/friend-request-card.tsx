@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { useIntlLocale } from "@/i18n/intl-locale";
 import type { FriendRequest } from "@/types";
 import { acceptFriendRequest, rejectFriendRequest } from "@/lib/actions/friends";
+import { announcePlanLimit } from "@/components/subscription/plan-limit-notice";
 
 interface FriendRequestCardProps {
   request: FriendRequest;
@@ -26,6 +27,7 @@ export function FriendRequestCard({ request, onRefresh }: FriendRequestCardProps
     const result = await acceptFriendRequest(request.id);
     if (!result.success) {
       setError(result.error || tc("genericError"));
+      announcePlanLimit(result);
     }
     onRefresh();
     setLoading(null);

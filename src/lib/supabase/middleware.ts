@@ -79,6 +79,21 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse
   }
 
+  // Les tarifs : une seule adresse, /pricing. Sans compte, elle sert la page
+  // publique (/tarifs) ; connecte, celle de l'app.
+  if (pathname === '/tarifs') {
+    const url = request.nextUrl.clone()
+    url.pathname = '/pricing'
+    return NextResponse.redirect(url)
+  }
+  if (pathname === '/pricing' && !isAuthenticated) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/tarifs'
+    const response = NextResponse.rewrite(url, { request })
+    supabaseResponse.cookies.getAll().forEach((cookie) => response.cookies.set(cookie))
+    return response
+  }
+
   const isPublic =
     pathname === '/' ||
     PUBLIC_PREFIXES.some(

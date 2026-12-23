@@ -6,6 +6,7 @@ import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import { INSTRUMENT_VALUES, SKILL_LEVEL_VALUES } from "@/lib/instruments";
 import { PLANS } from "@/lib/stripe/config";
 import type { ProfileInstrument } from "@/types";
+import { limitReached } from "@/lib/usage-server";
 
 // === Ses instruments, pour pre-remplir le choix ===
 export async function getMyInstruments(): Promise<ProfileInstrument[]> {
@@ -64,10 +65,7 @@ export async function setMyInstruments(
   if (limit !== null && instruments.length > limit) {
     const current = await getMyInstruments();
     if (instruments.length > Math.max(limit, current.length)) {
-      return {
-        success: false,
-        error: await tErr("instrumentLimit", { limit }),
-      };
+      return limitReached(await tErr("instrumentLimit", { limit }), "instruments");
     }
   }
 

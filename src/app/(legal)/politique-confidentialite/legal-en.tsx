@@ -503,7 +503,7 @@ export function PolitiqueConfidentialiteEn() {
                 ))}
               </div>
               <p>
-                Ostinara currently uses no advertising or third-party tracking cookies.
+                Ostinara currently uses no advertising or third-party tracking cookies. To know which features people ask for, we count daily totals (for example how many times a limit is reached), without cookies and without linking them to an account.
               </p>
             </div>
           </section>

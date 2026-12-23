@@ -126,6 +126,7 @@ export function SubscriptionSummary({
   const t = useTranslations("plans");
   const config = PLANS[plan];
   const isFree = plan === "free";
+  const features = config.groups.flatMap((group) => group.features);
 
   return (
     <div className="border-y border-border py-5">
@@ -167,7 +168,7 @@ export function SubscriptionSummary({
           {t(`description.${plan}`)}
         </p>
         <ul className="flex flex-wrap gap-2">
-          {config.features.slice(0, 3).map((feature, index) => (
+          {features.slice(0, 3).map((feature, index) => (
             <li
               key={index}
               className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground"
@@ -175,9 +176,9 @@ export function SubscriptionSummary({
               {t(`features.${feature}`)}
             </li>
           ))}
-          {config.features.length > 3 && (
+          {features.length > 3 && (
             <li className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground">
-              {t("status.more", { count: config.features.length - 3 })}
+              {t("status.more", { count: features.length - 3 })}
             </li>
           )}
         </ul>

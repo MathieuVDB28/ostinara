@@ -26,7 +26,9 @@
     "app": "App",
     "installApp": "Install the app",
     "installAppHint": "On your phone's home screen, with notifications",
-    "deleteAccount": "Delete my account"
+    "deleteAccount": "Delete my account",
+    "blocked": "Blocked people",
+    "blockedHint": "See who you blocked, and undo it"
   },
   "notifications": {
     "unsupported": "This browser doesn't support notifications",

@@ -22,6 +22,7 @@ import type {
 import { PLANS } from "@/lib/stripe/config";
 import { one, type Joined } from "@/lib/supabase/joins";
 import { OWN_GEAR_SELECT, PUBLIC_GEAR_COLUMNS, splitGearInput, withGearDetails } from "@/lib/gear-columns";
+import { limitReached } from "@/lib/usage-server";
 
 const FREE_PLAN_GEAR_LIMIT = PLANS.free.limits!.gear;
 const FREE_PLAN_SETUP_LIMIT = PLANS.free.limits!.gearSetups;
@@ -102,10 +103,7 @@ export async function createGearItem(input: CreateGearItemInput): Promise<{
       .eq("user_id", user.id);
 
     if (count && count >= FREE_PLAN_GEAR_LIMIT) {
-      return {
-        success: false,
-        error: await tErr("gearLimit", { limit: FREE_PLAN_GEAR_LIMIT }),
-      };
+      return limitReached(await tErr("gearLimit", { limit: FREE_PLAN_GEAR_LIMIT }), "gear");
     }
   }
 
@@ -304,10 +302,7 @@ export async function createGearSetup(input: CreateGearSetupInput): Promise<{
       .eq("user_id", user.id);
 
     if (count && count >= FREE_PLAN_SETUP_LIMIT) {
-      return {
-        success: false,
-        error: await tErr("setupLimit", { limit: FREE_PLAN_SETUP_LIMIT }),
-      };
+      return limitReached(await tErr("setupLimit", { limit: FREE_PLAN_SETUP_LIMIT }), "setups");
     }
   }
 
@@ -532,10 +527,7 @@ export async function addToGearWishlist(input: CreateGearWishlistItemInput): Pro
       .eq("user_id", user.id);
 
     if (count && count >= FREE_PLAN_GEAR_WISHLIST_LIMIT) {
-      return {
-        success: false,
-        error: await tErr("gearWishlistLimit", { limit: FREE_PLAN_GEAR_WISHLIST_LIMIT }),
-      };
+      return limitReached(await tErr("gearWishlistLimit", { limit: FREE_PLAN_GEAR_WISHLIST_LIMIT }), "gear_wishlist");
     }
   }
 

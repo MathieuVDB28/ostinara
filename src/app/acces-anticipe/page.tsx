@@ -12,6 +12,7 @@ import { BandSection, HeroFragment } from "@/components/landing/band-section";
 import { getWaitlistCount } from "@/lib/actions/waitlist";
 import { EARLY_BIRD } from "@/lib/waitlist";
 import type { UserPlan } from "@/types";
+import { PlanFeatures } from "@/components/subscription/plan-features";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("landing.early.meta");
@@ -308,14 +309,7 @@ export default async function AccesAnticipe() {
                         <span className="ml-1 text-sm font-semibold text-muted-foreground">{t("pricing.perMonth")}</span>
                       )}
                     </p>
-                    <ul className="mb-6 flex-1 border-t border-border">
-                      {config.features.map((feature) => (
-                        <li key={feature} className="flex items-start gap-2 border-b border-border py-2.5 text-sm">
-                          <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-success" strokeWidth={2.25} />
-                          <span>{tp(`features.${feature}`)}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    <PlanFeatures plan={plan} className="mb-6 flex-1" />
                     <PickPlanButton plan={plan} primary={isPro} />
                   </div>
                 );

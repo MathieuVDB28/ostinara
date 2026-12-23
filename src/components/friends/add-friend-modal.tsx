@@ -5,6 +5,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { searchUsers, sendFriendRequest } from "@/lib/actions/friends";
 import type { UserSearchResult } from "@/types";
+import { announcePlanLimit } from "@/components/subscription/plan-limit-notice";
 
 interface AddFriendModalProps {
   isOpen: boolean;
@@ -57,6 +58,7 @@ export function AddFriendModal({ isOpen, onClose, onSuccess }: AddFriendModalPro
       onSuccess();
     } else {
       setError(result.error || tc("genericError"));
+      announcePlanLimit(result);
     }
 
     setSending(null);

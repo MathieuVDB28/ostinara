@@ -5,18 +5,62 @@ import type { Translator } from '@/i18n/types';
 export type PlansT = Translator<'plans'>;
 
 export type PlanFeature =
-  | 'metronomeNotebook' | 'basicStats' | 'challengesForum' | 'joinBands'
-  | 'songs10' | 'instruments2' | 'covers3' | 'friends5' | 'wishlist20' | 'gear5'
-  | 'unlimitedSongs' | 'unlimitedInstruments' | 'coverStorage20' | 'unlimitedFriends' | 'unlimitedWishlist' | 'unlimitedGear'
-  | 'advancedStats' | 'autoTempo' | 'tempoGoals' | 'compareTakes' | 'dataExport' | 'deezerTabs' | 'audioRecognition' | 'albumRecommendations' | 'liveSessions' | 'proBadge'
-  | 'fivePeople' | 'bandForAll' | 'everythingPro' | 'bandSpaces' | 'jamSessions' | 'rehearsals' | 'sharedSetlists' | 'bandRecordings' | 'bandChat' | 'techRider' | 'bandBadge';
+  | 'metronomeNotebook'
+  | 'levelRecaps'
+  | 'path1'
+  | 'goals2'
+  | 'planned3'
+  | 'songs10'
+  | 'wishlist20'
+  | 'instruments2'
+  | 'albums20'
+  | 'gear5'
+  | 'friends5'
+  | 'covers3'
+  | 'challengesForum'
+  | 'joinBands'
+  | 'autoTempo'
+  | 'tempoGoals'
+  | 'allPaths'
+  | 'compareTakes'
+  | 'monthRecap'
+  | 'advancedStats'
+  | 'recurringSessions'
+  | 'unlimitedSongs'
+  | 'unlimitedInstruments'
+  | 'unlimitedGear'
+  | 'audioRecognition'
+  | 'albumRecommendations'
+  | 'deezerTabs'
+  | 'unlimitedFriends'
+  | 'coverStorage20'
+  | 'liveSessions'
+  | 'dataExport'
+  | 'proBadge'
+  | 'fivePeople'
+  | 'everythingPro'
+  | 'bandForAll'
+  | 'bandRepertoire'
+  | 'datePoll'
+  | 'bandReady'
+  | 'rehearsals'
+  | 'sharedSetlists'
+  | 'bandChat'
+  | 'jamSessions'
+  | 'bandRecordings'
+  | 'concertsPage'
+  | 'techRider'
+  | 'bandBadge';
+
+/** Les themes des cartes : cles de plans.groups. */
+export type PlanGroup = 'practice' | 'library' | 'share' | 'progress' | 'everyone' | 'prepare' | 'perform' | 'show';
 
 export type BillingInterval = 'monthly' | 'yearly';
 
 export interface PlanConfig {
   name: string;
-  /** Cles de plans.features. La description : plans.description.<plan>. */
-  features: PlanFeature[];
+  /** Cles de plans.groups et plans.features. La description : plans.description.<plan>. */
+  groups: { key: PlanGroup; features: PlanFeature[] }[];
   limits?: {
     songs: number;
     covers: number;
@@ -44,17 +88,10 @@ export const AUDIO_IDENTIFICATIONS_PER_DAY = 30;
 export const PLANS: Record<UserPlan, PlanConfig> = {
   free: {
     name: 'Free',
-    features: [
-      'metronomeNotebook',
-      'basicStats',
-      'challengesForum',
-      'joinBands',
-      'songs10',
-      'instruments2',
-      'covers3',
-      'friends5',
-      'wishlist20',
-      'gear5',
+    groups: [
+      { key: 'practice', features: ['metronomeNotebook', 'levelRecaps', 'path1', 'goals2', 'planned3'] },
+      { key: 'library', features: ['songs10', 'wishlist20', 'instruments2', 'albums20', 'gear5'] },
+      { key: 'share', features: ['friends5', 'covers3', 'challengesForum', 'joinBands'] },
     ],
     limits: {
       songs: 10,
@@ -70,23 +107,10 @@ export const PLANS: Record<UserPlan, PlanConfig> = {
   },
   pro: {
     name: 'Pro',
-    features: [
-      'unlimitedSongs',
-      'unlimitedInstruments',
-      'coverStorage20',
-      'unlimitedFriends',
-      'unlimitedWishlist',
-      'unlimitedGear',
-      'advancedStats',
-      'autoTempo',
-      'tempoGoals',
-      'compareTakes',
-      'dataExport',
-      'deezerTabs',
-      'audioRecognition',
-      'albumRecommendations',
-      'liveSessions',
-      'proBadge',
+    groups: [
+      { key: 'progress', features: ['autoTempo', 'tempoGoals', 'allPaths', 'compareTakes', 'monthRecap', 'advancedStats', 'recurringSessions'] },
+      { key: 'library', features: ['unlimitedSongs', 'unlimitedInstruments', 'unlimitedGear', 'audioRecognition', 'albumRecommendations', 'deezerTabs'] },
+      { key: 'share', features: ['unlimitedFriends', 'coverStorage20', 'liveSessions', 'dataExport', 'proBadge'] },
     ],
     monthly: {
       price: 9,
@@ -97,18 +121,11 @@ export const PLANS: Record<UserPlan, PlanConfig> = {
   },
   band: {
     name: 'Band',
-    features: [
-      'fivePeople',
-      'everythingPro',
-      'bandSpaces',
-      'bandForAll',
-      'jamSessions',
-      'rehearsals',
-      'sharedSetlists',
-      'bandRecordings',
-      'bandChat',
-      'techRider',
-      'bandBadge',
+    groups: [
+      { key: 'everyone', features: ['fivePeople', 'everythingPro', 'bandForAll'] },
+      { key: 'prepare', features: ['bandRepertoire', 'datePoll', 'bandReady', 'rehearsals', 'sharedSetlists', 'bandChat'] },
+      { key: 'perform', features: ['jamSessions', 'bandRecordings'] },
+      { key: 'show', features: ['concertsPage', 'techRider', 'bandBadge'] },
     ],
     monthly: {
       price: 24,

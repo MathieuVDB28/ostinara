@@ -56,5 +56,9 @@
   },
   "forumModeration": {
     "title": "Reports | Ostinara"
+  },
+  "pricing": {
+    "title": "Pricing | Ostinara",
+    "description": "Ostinara is free to start. Pro at €9 a month to progress without limits, Band at €24 a month for a band of 5."
   }
 }

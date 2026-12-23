@@ -29,5 +29,51 @@
     "makeAdmin": "Make admin",
     "makeEditor": "Back to writer",
     "remove": "Remove"
+  },
+  "usage": {
+    "title": "What leads to Pro, last {days} days",
+    "hint": "Anonymous totals. A view counts once each time the app is opened.",
+    "empty": "Nothing to show yet.",
+    "feature": "Feature",
+    "events": {
+      "limit": "Limit reached",
+      "upsell_view": "Prompt seen",
+      "upsell_click": "Prompt clicked",
+      "pricing": "Pricing page",
+      "checkout": "Checkout started",
+      "subscribed": "Subscribed"
+    },
+    "features": {
+      "songs": "Songs in progress",
+      "learn": "Songs to learn",
+      "instruments": "Instruments",
+      "covers": "Covers",
+      "friends": "Friends",
+      "albums": "Albums to listen to",
+      "gear": "Gear",
+      "setups": "Setups",
+      "gear_wishlist": "Gear wishes",
+      "goals": "Goals",
+      "goal_tempo": "Tempo goal",
+      "paths": "Paths",
+      "planned": "Planned sessions",
+      "recurrence": "Recurring sessions",
+      "agenda": "Calendar feed",
+      "stats": "Advanced stats",
+      "tempo_curve": "Tempo curve",
+      "tempo_ramp": "Tempo ramp",
+      "takes": "Takes",
+      "tabs": "Tabs",
+      "audio": "Audio recognition",
+      "album_reco": "Album recommendations",
+      "live": "Live",
+      "live_chat": "Live chat",
+      "month_recap": "Monthly recap",
+      "export": "Export",
+      "band": "Band",
+      "offer": "End of an offer",
+      "account": "Settings and subscription",
+      "direct": "Direct visit"
+    }
   }
 }

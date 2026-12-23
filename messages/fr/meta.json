@@ -56,5 +56,9 @@
   },
   "forumModeration": {
     "title": "Signalements | Ostinara"
+  },
+  "pricing": {
+    "title": "Tarifs | Ostinara",
+    "description": "Ostinara est gratuit pour commencer. Pro à 9 € par mois pour progresser sans limite, Band à 24 € par mois pour un groupe de 5."
   }
 }

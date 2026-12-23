@@ -24,6 +24,7 @@ import type {
   SetlistWithDetails,
   Song,
 } from "@/types";
+import { announcePlanLimit } from "@/components/subscription/plan-limit-notice";
 
 export type PlanPreset =
   | { kind: "empty"; day?: string }
@@ -159,6 +160,7 @@ export function PlanSessionModal({ preset, songs, exercises, routines, setlists,
 
   const finish = (result: { success: boolean; error?: string }) => {
     setSaving(false);
+    if (!result.success) announcePlanLimit(result);
     if (!result.success) return setError(result.error ?? tc("genericError"));
     router.refresh();
     onClose();
@@ -382,7 +384,7 @@ export function PlanSessionModal({ preset, songs, exercises, routines, setlists,
             </fieldset>
           )}
 
-          {!isPaid && <ProUpsell compact feature={t("upsell")} description={t("upsell")} />}
+          {!isPaid && <ProUpsell source="recurrence" compact feature={t("upsell")} description={t("upsell")} />}
 
           {session?.series_id && (
             <fieldset>

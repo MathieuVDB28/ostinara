@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import { tErr } from "@/i18n/server";
 import { PATHS_BY_ID } from "@/lib/paths/catalog";
+import { countUsage } from "@/lib/usage-server";
 
 /**
  * Commencer un parcours, ou le recommencer (remet le debut a maintenant).
@@ -27,7 +28,10 @@ export async function startPath(pathId: string): Promise<{ success: boolean; loc
     : await supabase.from("path_enrollments").insert({ user_id: user.id, path_id: pathId });
 
   if (error) {
-    if (error.code === "42501") return { success: false, locked: true };
+    if (error.code === "42501") {
+      countUsage("limit", "paths");
+      return { success: false, locked: true };
+    }
     console.error("Error starting path:", error);
     return { success: false, error: await tErr("createFailed") };
   }
