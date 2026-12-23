@@ -17,7 +17,7 @@
   "down": "Down a half step",
   "up": "Up a half step",
   "original": "Written key",
-  "shifted": "{steps} half steps",
+  "shifted": "{steps} {count, plural, one {half step} other {half steps}}",
   "reset": "Back to the written key",
   "save": "Save",
   "saving": "Saving…",

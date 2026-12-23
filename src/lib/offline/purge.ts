@@ -12,11 +12,13 @@
  */
 
 import { clearQueue, clearSnapshot } from "./db";
+import { clearSavedStages } from "./stage";
 
 /** Les caches du service worker qui portent des donnees de compte. */
 const ACCOUNT_CACHES = ["pages", "offline-snapshot", "supabase-api"];
 
 export async function purgeOfflineData(): Promise<void> {
+  clearSavedStages();
   try {
     await Promise.all([clearSnapshot(), clearQueue()]);
   } catch {

@@ -5,6 +5,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { INTL_LOCALE, isLocale } from "@/i18n/config";
 import { MAX_SYNC_ATTEMPTS, readQueue, readSnapshot } from "@/lib/offline/db";
 import { songTempoProgress } from "@/lib/song-progress";
+import { listSavedStages, type SavedStage } from "@/lib/offline/stage";
+import { stageHref } from "@/lib/stage";
 import type { OfflineSnapshot, QueuedPracticeSession } from "@/types";
 import { Icon } from "@/components/ui/icon";
 
@@ -45,6 +47,7 @@ export function OfflineView() {
   const intlLocale = INTL_LOCALE[isLocale(locale) ? locale : "fr"];
   const [snapshot, setSnapshot] = useState<OfflineSnapshot | null>(null);
   const [queue, setQueue] = useState<QueuedPracticeSession[]>([]);
+  const [stages, setStages] = useState<SavedStage[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [tab, setTab] = useState<OfflineTab>("library");
 
@@ -55,6 +58,7 @@ export function OfflineView() {
       if (cancelled) return;
       setSnapshot(stored);
       setQueue(pending);
+      setStages(listSavedStages());
       setLoaded(true);
     })();
     return () => {
@@ -112,6 +116,24 @@ export function OfflineView() {
             {t("pending", { count: pending.length })}
           </span>
         </p>
+      )}
+
+      {stages.length > 0 && (
+        <section className="mb-6">
+          <h2 className="mb-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+            {t("stages")}
+          </h2>
+          <ul>
+            {stages.map((stage) => (
+              <li key={stage.id}>
+                {/* Un vrai chargement de page : c'est lui que le service worker sait servir. */}
+                <a href={stageHref(stage.id)} className="flex min-h-[48px] items-center border-b border-border font-semibold hover:underline">
+                  {stage.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {!loaded ? (

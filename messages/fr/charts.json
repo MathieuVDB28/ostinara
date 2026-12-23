@@ -17,7 +17,7 @@
   "down": "Baisser d'un demi-ton",
   "up": "Monter d'un demi-ton",
   "original": "Tonalité écrite",
-  "shifted": "{steps} demi-tons",
+  "shifted": "{steps} {count, plural, one {demi-ton} other {demi-tons}}",
   "reset": "Revenir à la tonalité écrite",
   "save": "Enregistrer",
   "saving": "Enregistrement…",

@@ -296,6 +296,11 @@ Les sections suivantes, jusqu'a « Dashboard », decrivent ce chantier ; les bil
 - Format : texte, accords entre crochets devant la syllabe (`[Am]`, `[Lam]`), partie seule sur sa ligne (`[Refrain]`). Tout le calcul est dans `src/lib/chart.ts` (pur) : lecture, transposition, conversion d'un collage avec les accords au-dessus. Ne jamais chercher de paroles en ligne.
 - Actions `src/lib/actions/charts.ts`, composants `src/components/charts/` : `ChartPanel` (onglet Paroles de la fiche morceau, section de Jouer, fiche du repertoire), `ChartView` (tout en `em`, la taille suit le conteneur), `ChartEditor`. Un texte non enregistre est garde dans le navigateur.
 
+### Mode scene (`/scene/<setlist>`)
+- Hors de la navigation de l'app : un morceau par ecran, en grand. Donnees de `getStage` (`src/lib/stage-server.ts`) : la feuille du groupe ou la mienne (`chart_settings.prefer_mine`), notes de la ligne et de mon poste, structure s'il n'y a pas de feuille. Droits : tout membre d'un groupe actif ; Pro / Band sur ses propres setlists (la page refuse sinon).
+- Defilement (`src/lib/stage.ts`) : la duree du morceau, sinon sa structure au tempo, sinon deux mesures par ligne ; + et - reglent `chart_settings.scroll_seconds`. Toucher le texte lance ou arrete ; pedale (Page suivante, fleches) : un ecran, puis le morceau suivant ; espace : lecture.
+- **Sans reseau** (`src/lib/offline/stage.ts`) : la page range sa propre copie dans le cache `pages` du service worker (7 jours) et s'ajoute a la liste de `/offline`. Y aller par un vrai chargement (`<a>`), pas par `Link`. Un reglage change sans reseau attend dans le navigateur et part a la prochaine ouverture. Tout est efface a la deconnexion.
+
 ### Fonctions Pro (progression)
 - **Montee de tempo** (`src/components/practice/metronome/tempo-ramp.tsx`) : sous le metronome de Jouer (`userPlan` passe a `Metronome`), depart, pas, toutes les N mesures (premiers temps via `onBeat`) ou N secondes, plafond ; relance repart du depart. Reglages dans le navigateur (`ostinara_tempo_ramp`). Free : `ProUpsell`.
 - **Objectif date** (migration `20261202_pro_tempo_goals_and_takes`) : `song_parts.goal_bpm` + `goal_date` (les deux ou aucun), par instrument, copie de la table `goals` (voir **Objectifs**), action `setTempoGoal` (`src/lib/actions/pro.ts`, poser = Pro, retirer = tous). Projection en avance / en retard : `projectTempoGoal` (`src/lib/tempo-goals.ts`, allure des 4 dernieres semaines). Rappel `tempo_goal_reminder` 7 jours avant si le tempo n'est pas atteint (cron `rehearsal-reminders`, `goal_reminded_at` remis a zero quand l'objectif change, rien si `practice_reminders` est coupe). Bloc `TempoGoalBlock` sous le tempo de la fiche morceau.
@@ -1258,6 +1263,8 @@ EMAIL_FROM=                   # ex. "Ostinara <bonjour@mondomaine.fr>" (domaine 
 | Ralentir un enregistrement | oui | oui | oui |
 | Boucle, montee de vitesse, boucles gardees | non | oui | oui |
 | Partitions PDF (sur l'appareil) | non | 5 par morceau | 5 par morceau |
+| Paroles et accords, transposition | oui | oui | oui |
+| Mode scene | dans un groupe au plan Band | sur ses setlists | oui |
 | Parcours guides | 1 a la fois | illimite | illimite |
 | Objectifs en cours ou a venir | 2, sans tempo ni allure | illimite | illimite |
 | Badge profil | non | Pro | Band |

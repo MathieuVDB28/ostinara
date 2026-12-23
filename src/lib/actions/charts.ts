@@ -2,6 +2,7 @@
 
 import { tErr } from "@/i18n/server";
 import { CHART_MAX } from "@/lib/chart";
+import { clampSeconds } from "@/lib/stage";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import type { Chart, ChartTarget } from "@/types";
 
@@ -96,24 +97,38 @@ export async function saveChart(
   }
 
   // Feuille retiree : la prochaine repart dans la tonalite ecrite.
-  if (!text) await saveChartTranspose(target, 0);
+  if (!text) await saveChartSettings(target, { transpose: 0, scrollSeconds: null });
 
   const chart = await getChart(target);
   if (!chart) return { success: false, error: await tErr("saveFailed") };
   return { success: true, chart };
 }
 
-/** Ma transposition de lecture : elle ne change la feuille de personne. */
-export async function saveChartTranspose(target: ChartTarget, transpose: number): Promise<void> {
+/** Mes reglages de lecture sur une feuille : ils ne changent celle de personne. */
+export async function saveChartSettings(
+  target: ChartTarget,
+  settings: { transpose?: number; scrollSeconds?: number | null; preferMine?: boolean }
+): Promise<{ success: boolean }> {
   const supabase = await createClient();
   const user = await getAuthenticatedUser();
-  if (!user || !Number.isInteger(transpose) || Math.abs(transpose) > 11) return;
+  if (!user) return { success: false };
+
+  const { transpose, scrollSeconds, preferMine } = settings;
+  if (transpose !== undefined && !(Number.isInteger(transpose) && Math.abs(transpose) <= 11)) return { success: false };
+  if (scrollSeconds != null && clampSeconds(scrollSeconds) !== scrollSeconds) return { success: false };
+
   const personal = "songId" in target;
   const { error } = await supabase.from("chart_settings").upsert(
-    personal
-      ? { user_id: user.id, song_id: target.songId, transpose }
-      : { user_id: user.id, band_song_id: target.bandSongId, transpose },
+    {
+      user_id: user.id,
+      ...(personal ? { song_id: target.songId } : { band_song_id: target.bandSongId }),
+      // Seulement ce qui change : le reste garde sa valeur.
+      ...(transpose !== undefined && { transpose }),
+      ...(scrollSeconds !== undefined && { scroll_seconds: scrollSeconds }),
+      ...(preferMine !== undefined && { prefer_mine: preferMine }),
+    },
     { onConflict: personal ? "user_id,song_id" : "user_id,band_song_id" }
   );
   if (error) console.error("Error saving chart settings:", error);
+  return { success: !error };
 }

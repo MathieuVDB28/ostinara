@@ -7,7 +7,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ConcertExtraFields, type ConcertExtraValues } from "@/components/concerts/concert-extra-fields";
+import { MicVocal } from "lucide-react";
 import { shortTime } from "@/lib/concerts";
+import { stageHref } from "@/lib/stage";
 import { useIntlLocale } from "@/i18n/intl-locale";
 import type { CommonT } from "@/i18n/types";
 import {
@@ -125,6 +127,7 @@ export function SetlistDetailView({
   const t = useTranslations("setlists.detail");
   const tc = useTranslations("common");
   const tcon = useTranslations("concerts");
+  const ts = useTranslations("stage");
   const intlLocale = useIntlLocale();
   const router = useRouter();
   const [setlist, setSetlist] = useState(initialSetlist);
@@ -397,6 +400,11 @@ export function SetlistDetailView({
                   {tc("edit")}
                 </button>
               )}
+              {/* Un vrai chargement de page : le service worker peut la garder (lib/offline/stage). */}
+              <a href={stageHref(setlist.id)} className={ACTION}>
+                <MicVocal className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                {ts("open")}
+              </a>
               <SetlistPDFExport setlist={setlist} />
               {!readOnly && (
                 <button onClick={handleDuplicate} className={ACTION}>

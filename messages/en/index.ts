@@ -55,6 +55,7 @@ import sheets from "./sheets.json";
 import skillMap from "./skillMap.json";
 import social from "./social.json";
 import staff from "./staff.json";
+import stage from "./stage.json";
 import techRider from "./techRider.json";
 import tunings from "./tunings.json";
 import weeklyPlan from "./weeklyPlan.json";
@@ -117,6 +118,7 @@ const messages = {
   "skillMap": skillMap,
   "social": social,
   "staff": staff,
+  "stage": stage,
   "techRider": techRider,
   "tunings": tunings,
   "weeklyPlan": weeklyPlan,

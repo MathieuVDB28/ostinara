@@ -34,6 +34,9 @@ export type PlanFeature =
   | 'tabs'
   | 'deezerPlayer'
   | 'charts'
+  | 'stageMode'
+  | 'bandCharts'
+  | 'bandStage'
   | 'slowDown'
   | 'loops'
   | 'pdfSheets'
@@ -115,7 +118,7 @@ export const PLANS: Record<UserPlan, PlanConfig> = {
     name: 'Pro',
     groups: [
       { key: 'progress', features: ['loops', 'autoTempo', 'tempoGoals', 'allPaths', 'compareTakes', 'monthRecap', 'advancedStats', 'recurringSessions'] },
-      { key: 'library', features: ['unlimitedSongs', 'unlimitedInstruments', 'unlimitedGear', 'audioRecognition', 'albumRecommendations', 'pdfSheets', 'tabs'] },
+      { key: 'library', features: ['unlimitedSongs', 'unlimitedInstruments', 'unlimitedGear', 'audioRecognition', 'albumRecommendations', 'pdfSheets', 'stageMode', 'tabs'] },
       { key: 'share', features: ['unlimitedFriends', 'coverStorage20', 'liveSessions', 'dataExport', 'proBadge'] },
     ],
     monthly: {
@@ -129,9 +132,9 @@ export const PLANS: Record<UserPlan, PlanConfig> = {
     name: 'Band',
     groups: [
       { key: 'everyone', features: ['fivePeople', 'everythingPro', 'bandForAll'] },
-      { key: 'prepare', features: ['bandRepertoire', 'datePoll', 'bandReady', 'rehearsals', 'sharedSetlists', 'bandChat'] },
+      { key: 'prepare', features: ['bandRepertoire', 'bandCharts', 'datePoll', 'bandReady', 'rehearsals', 'sharedSetlists', 'bandChat'] },
       { key: 'perform', features: ['jamSessions', 'bandRecordings'] },
-      { key: 'show', features: ['concertsPage', 'techRider', 'bandBadge'] },
+      { key: 'show', features: ['bandStage', 'concertsPage', 'techRider', 'bandBadge'] },
     ],
     monthly: {
       price: 24,

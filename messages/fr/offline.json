@@ -1,5 +1,6 @@
 {
   "view": {
+    "stages": "Prêtes pour la scène",
     "offline": "Hors ligne",
     "copyOf": "Copie du {date}",
     "noCopy": "Aucune copie locale pour l'instant",

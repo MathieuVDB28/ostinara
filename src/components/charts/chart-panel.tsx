@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Minus, Pencil, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { getChart, saveChart, saveChartTranspose } from "@/lib/actions/charts";
+import { getChart, saveChart, saveChartSettings } from "@/lib/actions/charts";
 import { chartChords } from "@/lib/chart";
 import type { Chart, ChartTarget } from "@/types";
 import { ChartEditor } from "./chart-editor";
@@ -108,7 +108,7 @@ export function ChartPanel({ target, readOnly = false }: ChartPanelProps) {
     const next = (transpose + step) % 12;
     setTranspose(next);
     if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => void saveChartTranspose(target, next).catch(() => {}), 600);
+    saveTimer.current = setTimeout(() => void saveChartSettings(target, { transpose: next }).catch(() => {}), 600);
   };
 
   if (state === "loading") return <p className="py-2 text-sm text-muted-foreground">{t("loading")}</p>;
@@ -156,7 +156,7 @@ export function ChartPanel({ target, readOnly = false }: ChartPanelProps) {
               title={transpose !== 0 ? t("reset") : undefined}
               className="tabular min-h-[44px] min-w-20 text-center text-xs font-semibold text-muted-foreground"
             >
-              <span aria-live="polite">{transpose === 0 ? t("original") : t("shifted", { steps: transpose > 0 ? `+${transpose}` : String(transpose) })}</span>
+              <span aria-live="polite">{transpose === 0 ? t("original") : t("shifted", { count: Math.abs(transpose), steps: transpose > 0 ? `+${transpose}` : String(transpose) })}</span>
             </button>
             <button type="button" aria-label={t("up")} onClick={() => shift(1)} className={`${PILL} w-11 px-0`}>
               <Plus className="h-4 w-4" aria-hidden="true" />

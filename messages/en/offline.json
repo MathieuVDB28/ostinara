@@ -1,5 +1,6 @@
 {
   "view": {
+    "stages": "Ready for the stage",
     "offline": "Offline",
     "copyOf": "Copy from {date}",
     "noCopy": "No local copy yet",
