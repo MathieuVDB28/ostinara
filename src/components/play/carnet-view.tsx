@@ -208,46 +208,51 @@ export function CarnetView({
       </div>
 
 
-      {recentSessions.length > 0 && (
-        <section aria-labelledby="recent-sessions" className="min-w-0 lg:col-start-1 lg:row-start-2">
-          <h2
-            id="recent-sessions"
-            className="flex justify-between border-b border-border pb-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
-          >
-            <span>{t("recentSessions")}</span>
-            <span aria-hidden="true">{t("duration")}</span>
-          </h2>
-          <ul>
-            {recentSessions.map((session) => (
-              <li
-                key={session.id}
-                className="grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 border-b border-border py-2.5"
-              >
-                <Cover src={session.song?.cover_url} className="h-11 w-11 rounded-[3px]" />
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold">
-                    {session.song?.title ?? sessionExercisesLabel(session) ?? t("freeSession")}
-                  </p>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {session.rehearsal_id ? `${t("rehearsalTag")} · ` : ""}
-                    {formatWhen(session.practiced_at, tc, intlLocale)}
-                    {session.bpm_achieved ? ` · ${session.bpm_achieved} ${t("bpm")}` : ""}
-                  </p>
-                </div>
-                <span className="tabular font-display text-lg font-bold leading-none">
-                  {session.duration_minutes}
-                  <small className="text-xs font-semibold text-muted-foreground"> {t("min")}</small>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <div className="min-w-0 space-y-6 lg:col-start-2 lg:row-start-2">
-        {weeklyPlan && <WeeklyPlanCard plan={weeklyPlan} onWorkOnSong={onWorkOnSong} onPlanSong={onPlanSong} />}
+      {/* Mes objectifs sous les dernieres sessions : visibles sans derouler le plan. */}
+      <div className="min-w-0 space-y-8 lg:col-start-1 lg:row-start-2">
+        {recentSessions.length > 0 && (
+          <section aria-labelledby="recent-sessions">
+            <h2
+              id="recent-sessions"
+              className="flex justify-between border-b border-border pb-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
+            >
+              <span>{t("recentSessions")}</span>
+              <span aria-hidden="true">{t("duration")}</span>
+            </h2>
+            <ul>
+              {recentSessions.map((session) => (
+                <li
+                  key={session.id}
+                  className="grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 border-b border-border py-2.5"
+                >
+                  <Cover src={session.song?.cover_url} className="h-11 w-11 rounded-[3px]" />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold">
+                      {session.song?.title ?? sessionExercisesLabel(session) ?? t("freeSession")}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {session.rehearsal_id ? `${t("rehearsalTag")} · ` : ""}
+                      {formatWhen(session.practiced_at, tc, intlLocale)}
+                      {session.bpm_achieved ? ` · ${session.bpm_achieved} ${t("bpm")}` : ""}
+                    </p>
+                  </div>
+                  <span className="tabular font-display text-lg font-bold leading-none">
+                    {session.duration_minutes}
+                    <small className="text-xs font-semibold text-muted-foreground"> {t("min")}</small>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <GoalsBlock goals={goals} today={today} />
       </div>
+
+      {weeklyPlan && (
+        <div className="min-w-0 lg:col-start-2 lg:row-start-2">
+          <WeeklyPlanCard plan={weeklyPlan} onWorkOnSong={onWorkOnSong} onPlanSong={onPlanSong} />
+        </div>
+      )}
 
       {/* Routines + reprise de la derniere session montee */}
       {(routines.length > 0 || lastSessionCount > 0) && (
