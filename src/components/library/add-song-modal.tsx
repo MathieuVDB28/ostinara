@@ -7,6 +7,7 @@ import { createSong } from "@/lib/actions/songs";
 import type { CreateSongInput, SongDifficulty } from "@/types";
 import { useMyInstruments } from "@/components/providers/instruments-provider";
 import { TUNING_GROUPS } from "@/lib/tunings";
+import { announcePlanLimit } from "@/components/subscription/plan-limit-notice";
 
 export interface CatalogResult {
   title: string;
@@ -112,6 +113,7 @@ export function AddSongModal({ isOpen, onClose, onSuccess, prefillTrack }: AddSo
       handleClose();
     } else {
       setError(result.error || tc("genericError"));
+      announcePlanLimit(result);
     }
 
     setSaving(false);

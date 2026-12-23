@@ -71,33 +71,27 @@ export async function getSong(id: string): Promise<Song | null> {
   return data as Song;
 }
 
-export async function createSong(input: CreateSongInput): Promise<{ success: boolean; error?: string; song?: Song }> {
+/**
+ * La limite du plan Free, tenue par la base (`check_free_song_quota`) : 10
+ * morceaux en cours ou maitrises, 20 a apprendre, sans compter ceux du
+ * repertoire de mes groupes. null : l'erreur vient d'ailleurs.
+ */
+async function songQuotaError(
+  error: { message?: string } | null
+): Promise<{ success: false; error: string; limit: true } | null> {
+  if (error?.message?.includes("free_song_limit")) return { success: false, error: await tErr("songLimit"), limit: true };
+  if (error?.message?.includes("free_learn_limit")) return { success: false, error: await tErr("learnLimit"), limit: true };
+  return null;
+}
+
+export async function createSong(
+  input: CreateSongInput
+): Promise<{ success: boolean; error?: string; limit?: boolean; song?: Song }> {
   const supabase = await createClient();
   const user = await getAuthenticatedUser();
 
   if (!user) {
     return { success: false, error: await tErr("notAuthenticated") };
-  }
-
-  // Vérifier la limite pour les utilisateurs free (10 morceaux max)
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("plan")
-    .eq("id", user.id)
-    .single();
-
-  if (profile?.plan === "free") {
-    const { count } = await supabase
-      .from("songs")
-      .select("*", { count: "exact", head: true })
-      .eq("user_id", user.id);
-
-    if (count && count >= 10) {
-      return {
-        success: false,
-        error: await tErr("songLimit")
-      };
-    }
   }
 
   const { data, error } = await supabase
@@ -110,6 +104,8 @@ export async function createSong(input: CreateSongInput): Promise<{ success: boo
     .single();
 
   if (error) {
+    const quota = await songQuotaError(error);
+    if (quota) return quota;
     console.error("Error creating song:", error);
     return { success: false, error: await tErr("songAddFailed") };
   }
@@ -171,7 +167,7 @@ export async function addSongToLibrary(
   input: LibrarySongSource,
   status: SongStatus = "want_to_learn",
   origin?: { from: SongOrigin; label: string }
-): Promise<{ success: boolean; error?: string; song?: Song; alreadyThere?: boolean }> {
+): Promise<{ success: boolean; error?: string; song?: Song; limit?: boolean; alreadyThere?: boolean }> {
   const supabase = await createClient();
   const user = await getAuthenticatedUser();
 
@@ -222,14 +218,14 @@ export async function addSongToLibrary(
 export async function addSongsToLibrary(
   inputs: LibrarySongSource[],
   origin?: { from: SongOrigin; label: string }
-): Promise<{ success: boolean; added: number; alreadyThere: number; error?: string }> {
+): Promise<{ success: boolean; added: number; alreadyThere: number; error?: string; limit?: boolean }> {
   let added = 0;
   let alreadyThere = 0;
 
   for (const input of inputs) {
     const result = await addSongToLibrary(input, "want_to_learn", origin);
     if (!result.success) {
-      return { success: added + alreadyThere > 0, added, alreadyThere, error: result.error };
+      return { success: added + alreadyThere > 0, added, alreadyThere, error: result.error, limit: result.limit };
     }
     if (result.alreadyThere) alreadyThere += 1;
     else added += 1;
@@ -294,7 +290,7 @@ function progressActivityType(
 export async function updateSong(
   id: string,
   input: UpdateSongInput
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; limit?: boolean }> {
   const supabase = await createClient();
   const user = await getAuthenticatedUser();
 
@@ -358,6 +354,8 @@ export async function updateSong(
       );
 
     if (partError) {
+      const quota = await songQuotaError(partError);
+      if (quota) return quota;
       console.error("Error updating song part:", partError);
       return { success: false, error: await tErr("updateFailed") };
     }
@@ -435,7 +433,7 @@ export async function deleteSong(id: string): Promise<{ success: boolean; error?
 export async function updateSongStatus(
   id: string,
   status: "want_to_learn" | "learning" | "mastered"
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; limit?: boolean }> {
   return updateSong(id, {
     status,
     progress_percent: status === "mastered" ? 100 : undefined,
@@ -445,7 +443,7 @@ export async function updateSongStatus(
 export async function updateSongProgress(
   id: string,
   progress_percent: number
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; limit?: boolean }> {
   const status = progress_percent === 100 ? "mastered" :
                  progress_percent > 0 ? "learning" : "want_to_learn";
 

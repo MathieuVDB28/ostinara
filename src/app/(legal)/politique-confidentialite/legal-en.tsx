@@ -324,7 +324,7 @@ export function PolitiqueConfidentialiteEn() {
 
                     </span>
                     <span>
-                      Lifetime of the account + 30 days after deletion
+                      Lifetime of the account + up to 30 days after deletion
                     </span>
                   </div>
                   <div className="h-px bg-border" />
@@ -570,6 +570,9 @@ export function PolitiqueConfidentialiteEn() {
                   contact@ostinara.app
                 </a>
                 . We will reply to your request within 30 days.
+              </p>
+              <p>
+                You can also delete your account yourself, at any time, from Profile &gt; Settings &gt; Delete my account. Your forum messages then stay online without your name, and content created for a band stays with that band.
               </p>
               <p>
                 A copy of your data (rights of access and to data portability) is sent to you free of charge on simple request to this address, whatever your plan, in a machine-readable format (JSON and CSV). Pro and Band subscribers can also download it themselves at any time, with their practice statistics, from Profile &gt; Settings &gt; My stats and data.

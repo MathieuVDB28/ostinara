@@ -2,7 +2,8 @@
 
 import { tErr } from "@/i18n/server";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
-import type { UserPlan } from "@/types";
+import { getMyPlanGrant } from "@/lib/plan-grants";
+import type { PlanGrant, UserPlan } from "@/types";
 
 export async function requirePaidPlan(): Promise<{ allowed: boolean; plan: UserPlan; error?: string }> {
   const supabase = await createClient();
@@ -24,4 +25,9 @@ export async function requirePaidPlan(): Promise<{ allowed: boolean; plan: UserP
   }
 
   return { allowed: true, plan };
+}
+
+/** Le plan offert en cours, pour la page d'abonnement (composant client). */
+export async function getPlanGrant(): Promise<PlanGrant | null> {
+  return (await getAuthenticatedUser()) ? getMyPlanGrant() : null;
 }

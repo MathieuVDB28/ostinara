@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { getPlanFromPriceId } from "@/lib/stripe/config";
+import { refreshPlan } from "@/lib/plan-sync";
 import { getStripeServer } from "@/lib/stripe/server";
 
 /**
@@ -32,24 +32,10 @@ export async function resumeSubscription(subscriptionId: string): Promise<void> 
   await getStripeServer().subscriptions.update(subscriptionId, { cancel_at_period_end: false });
 }
 
-export async function holdsActiveSeat(userId: string): Promise<boolean> {
-  const { count } = await admin()
-    .from("band_plan_seats")
-    .select("id", { count: "exact", head: true })
-    .eq("member_id", userId)
-    .eq("status", "active");
-  return (count ?? 0) > 0;
-}
-
-/** La place vient de tomber (le trigger a remis Free) : rend le plan encore paye. */
+/** La place vient de tomber : rend le plan encore paye ou offert, s'il y en a un. */
 export async function restorePaidPlan(userId: string): Promise<void> {
   try {
-    const subscriptionId = await subscriptionIdOf(userId);
-    if (!subscriptionId) return;
-    const subscription = await getStripeServer().subscriptions.retrieve(subscriptionId);
-    if (subscription.status !== "active" && subscription.status !== "trialing") return;
-    const plan = getPlanFromPriceId(subscription.items.data[0]?.price.id ?? "");
-    if (plan !== "free") await admin().from("profiles").update({ plan }).eq("id", userId);
+    await refreshPlan(userId);
   } catch (error) {
     console.error("Error restoring paid plan:", error);
   }

@@ -179,6 +179,13 @@ Francais et anglais, avec **next-intl sans routage** : pas de prefixe dans les U
 - Composant `ProUpsell` affiche partout pour les features Pro/Band ; `plan="band"` pour une fonction reservee au Band (jam, chat de groupe, fiche technique)
 - Verification cote serveur dans les server actions (limites de creation)
 
+### Plan d'un compte, plans offerts et limites Free (migration 20261214_plans_lot_1)
+- `profiles.plan` reste la seule source des droits. Il se calcule dans `src/lib/plan-sync.ts` : place Band, abonnement Stripe ou plan offert, le plus haut gagne. `refreshPlan(userId)` le recalcule, `syncSubscription` recopie l'etat Stripe. Ne jamais ecrire le plan ailleurs (sauf les triggers des places et `claim_launch_offer`).
+- **Webhook** : chaque evenement relit l'abonnement du client chez Stripe (l'ordre des evenements n'est pas garanti). `active`, `trialing` et `past_due` (relances en cours) ouvrent le plan ; `unpaid`, `incomplete`, `paused` et `canceled` non.
+- **Plans offerts** : `plan_grants` (plan, `ends_at`), lisible par soi, `src/lib/plan-grants.ts`. Offre de lancement prise par la RPC `claim_launch_offer` (connexion, callback d'email, accueil) si l'email confirme est parmi les 200 premiers de `waitlist` ; 200 et 3 mois sont en double dans `EARLY_BIRD` (`src/lib/waitlist.ts`). Le cron `practice-reminders` previent 7 jours avant et rend son plan a la fin. S'abonner pendant l'offre a un plan qu'elle couvre : premier paiement a la fin de l'offre (`trial_end`).
+- **Limites Free tenues par la base** (triggers) : morceaux `check_free_song_quota` (10 en cours ou maitrises + 20 a apprendre, hors morceaux du repertoire d'un groupe actif dont on est membre ; vaut aussi au changement de statut), covers, matos, setups, envies de matos et albums a ecouter `check_free_quota`, amis `check_friendship_write` (qui verifie aussi que seul le destinataire accepte). Qui depasse deja garde tout. Les actions sur les morceaux rendent `limit: true` : appeler `announcePlanLimit(result)` (`plan-limit-notice.tsx`), qui affiche le lien vers les tarifs.
+- **Supprimer son compte** (`/profil/reglages/supprimer`, `src/lib/actions/account.ts`) : immediat ; abonnement Stripe arrete d'abord, puis la RPC `delete_account` (service role, tout ou rien), puis les fichiers. Un groupe qui a d'autres membres doit avoir un repreneur, meme sans plan Band (30 jours de grace). Setlists, repetes et fiche technique d'un groupe passent au titulaire ; sujets et reponses du forum restent sans auteur (`author_id` NULL, « Compte supprimé »). Impossible tant qu'on a des articles de blog. Toute nouvelle table qui pointe vers `profiles` doit dire quoi faire a la suppression (`ON DELETE`).
+
 ### Uploads fichiers
 - **Protocol** : Tus (resumable uploads) vers Supabase Storage
 - **Compression video** : FFmpeg WASM pour les fichiers > 50MB
@@ -1056,7 +1063,7 @@ get_practice_leaderboard(p_user_id UUID, p_period TEXT, p_limit INTEGER DEFAULT 
 | Fichier | Fonctions principales |
 |---------|----------------------|
 | `auth.ts` | signUp, logIn, logOut, getCurrentUser |
-| `songs.ts` | getSongs, getSong, createSong (limite 10 free), updateSong, deleteSong, updateSongStatus, updateSongProgress |
+| `songs.ts` | getSongs, getSong, createSong (limites free tenues par la base), updateSong, deleteSong, updateSongStatus, updateSongProgress |
 | `practice.ts` | getPracticeSessions, createPracticeSession, updatePracticeSession, deletePracticeSession, getPracticeStats, getHeatmapData, getBpmProgressData, getMoodDistribution, getSongPracticeDistribution |
 | `covers.ts` | getCovers, getCover, createCover (limite 3 free), updateCover, deleteCover |
 | `friends.ts` | getFriends, getFriendProfile, searchUsers, sendFriendRequest, acceptFriendRequest, rejectFriendRequest, removeFriend, blockUser, unblockUser (limite 5 free) |
@@ -1140,7 +1147,7 @@ Lectures serveur hors actions : `getHomeProgress` (`src/lib/home-progress.ts`), 
 ## Notifications Push
 
 ### Types de notifications
-friend_request, friend_accepted, friend_playing, rehearsal_logged, rehearsal_task, song_added, song_mastered, cover_posted, song_wishlisted, setlist_created, band_setlist_created, band_setlist_updated, band_setlist_deleted, band_created, band_joined, band_invitation, challenge_created, challenge_accepted, challenge_completed, challenge_won, jam_session_started, album_reviewed, activity_reaction, activity_comment, exercise_shared, rehearsal_created, rehearsal_updated, rehearsal_moved, rehearsal_reminder, rehearsal_cancelled, rehearsal_deleted, rehearsal_declined, rehearsal_soon, rehearsal_unanswered, rehearsal_log_reminder, planned_reminder, planned_missed, planned_invited, planned_answered, planned_moved, planned_cancelled, rehearsal_poll, rehearsal_poll_reminder, band_message, jam_message, band_recording, band_recording_comment, band_recording_reply, band_concert, band_concert_reminder, tempo_goal_reminder, goal_reminder, goal_result, year_recap, week_recap, month_recap
+friend_request, friend_accepted, friend_playing, rehearsal_logged, rehearsal_task, song_added, song_mastered, cover_posted, song_wishlisted, setlist_created, band_setlist_created, band_setlist_updated, band_setlist_deleted, band_created, band_joined, band_invitation, challenge_created, challenge_accepted, challenge_completed, challenge_won, jam_session_started, album_reviewed, activity_reaction, activity_comment, exercise_shared, rehearsal_created, rehearsal_updated, rehearsal_moved, rehearsal_reminder, rehearsal_cancelled, rehearsal_deleted, rehearsal_declined, rehearsal_soon, rehearsal_unanswered, rehearsal_log_reminder, planned_reminder, planned_missed, planned_invited, planned_answered, planned_moved, planned_cancelled, rehearsal_poll, rehearsal_poll_reminder, band_message, jam_message, band_recording, band_recording_comment, band_recording_reply, band_concert, band_concert_reminder, tempo_goal_reminder, goal_reminder, goal_result, plan_grant_reminder, plan_grant_ended, year_recap, week_recap, month_recap
 
 ### Infrastructure
 - Service worker custom (`sw-push-handler.js`)
@@ -1195,10 +1202,11 @@ EMAIL_FROM=                   # ex. "Ostinara <bonjour@mondomaine.fr>" (domaine 
 
 | Fonctionnalite | Free | Pro (9EUR/mois) | Band (24EUR/mois) |
 |----------------|------|-----------------|-------------------|
-| Morceaux | 10 | illimite | illimite |
+| Morceaux en cours ou maitrises (hors repertoire de ses groupes) | 10 | illimite | illimite |
+| Morceaux a apprendre | 20 | illimite | illimite |
 | Covers | 3 | 20 Go par personne | 20 Go par personne |
 | Amis | 5 | illimite | illimite |
-| Wishlist | 20 | illimite | illimite |
+| Albums a ecouter | 20 | illimite | illimite |
 | Instruments | 2 | illimite | illimite |
 | Sessions planifiees a venir | 3 | illimite, recurrence, un ami invite | idem |
 | Matos (equipements / setups / envies) | 5 / 1 / 10 | illimite | illimite |

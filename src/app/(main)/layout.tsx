@@ -6,6 +6,7 @@ import { getPendingChallengesCount } from "@/lib/actions/challenges";
 import { getPendingBandInvitations } from "@/lib/actions/bands";
 import { getUnseenBadges } from "@/lib/actions/badges";
 import { BadgeToaster } from "@/components/badges/badge-toaster";
+import { PlanLimitNotice } from "@/components/subscription/plan-limit-notice";
 import { PushNotificationManager, PwaPrompts } from "@/components/pwa";
 import { BottomTabBar } from "@/components/layout/bottom-tab-bar";
 import { DesktopSidebar } from "@/components/layout/desktop-sidebar";
@@ -119,6 +120,7 @@ export default async function MainLayout({
             {children}
           </main>
 
+          <PlanLimitNotice />
           <BadgeToaster unseen={unseenBadges} />
 
           <PushNotificationManager userId={user.id} />

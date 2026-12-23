@@ -223,6 +223,13 @@ export function SettingsList({ profile }: SettingsListProps) {
         />
       </section>
 
+      <Link
+        href="/profil/reglages/supprimer"
+        className="block py-2 text-center text-sm text-muted-foreground underline underline-offset-2 hover:text-destructive"
+      >
+        {t("deleteAccount")}
+      </Link>
+
       <p className="px-1 pb-2 text-center text-xs text-muted-foreground">
         {t("loggedAs", { username: profile.username ?? "" })}
       </p>

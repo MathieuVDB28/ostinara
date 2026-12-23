@@ -10,6 +10,8 @@ interface PricingCardProps {
   plan: UserPlan;
   interval: BillingInterval;
   currentPlan?: UserPlan;
+  /** Le plan en cours est offert : on peut deja s'abonner pour la suite. */
+  offered?: boolean;
   onSelect: (plan: UserPlan) => void;
   loading?: boolean;
   disabled?: boolean;
@@ -19,6 +21,7 @@ export function PricingCard({
   plan,
   interval,
   currentPlan,
+  offered = false,
   onSelect,
   loading,
   disabled,
@@ -28,7 +31,8 @@ export function PricingCard({
   const euros = (value: number) =>
     new Intl.NumberFormat(intlLocale, { style: "currency", currency: "EUR", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value);
   const config = PLANS[plan];
-  const isCurrentPlan = currentPlan === plan;
+  const isOfferedPlan = offered && currentPlan === plan;
+  const isCurrentPlan = currentPlan === plan && !isOfferedPlan;
   const isPro = plan === "pro";
   const isFree = plan === "free";
 
@@ -46,7 +50,9 @@ export function PricingCard({
   const planOrder: Record<UserPlan, number> = { free: 0, pro: 1, band: 2 };
   let buttonText = t("card.start");
 
-  if (isCurrentPlan) {
+  if (isOfferedPlan) {
+    buttonText = t("card.keep");
+  } else if (isCurrentPlan) {
     buttonText = t("card.current");
   } else if (currentPlan) {
     const isUpgrade = planOrder[plan] > planOrder[currentPlan];
@@ -72,9 +78,9 @@ export function PricingCard({
     >
       <div className="mb-4 flex items-baseline justify-between gap-2">
         <h3 className="font-display text-3xl font-extrabold uppercase leading-none">{config.name}</h3>
-        {isCurrentPlan ? (
+        {isCurrentPlan || isOfferedPlan ? (
           <span className="rounded border border-foreground px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.06em]">
-            {t("card.yours")}
+            {isOfferedPlan ? t("card.offered") : t("card.yours")}
           </span>
         ) : (
           isPro && (

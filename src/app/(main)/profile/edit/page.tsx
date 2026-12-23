@@ -13,6 +13,7 @@ import { PLANS } from "@/lib/stripe/config";
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { resizeImage } from "@/lib/image-resize";
+import { announcePlanLimit } from "@/components/subscription/plan-limit-notice";
 
 type Tab = "profile" | "favorites" | "privacy" | "subscription";
 
@@ -127,6 +128,7 @@ function EditProfilePageContent() {
 
       if (!createResult.success || !createResult.song) {
         setError(createResult.error || t("addSongFailed"));
+        announcePlanLimit(createResult);
         return;
       }
 

@@ -6,6 +6,7 @@ import { SwipeRow, type SwipeAction, type SwipeActionTone } from "@/components/u
 import { updateSongStatus } from "@/lib/actions/songs";
 import { useNextSteps } from "@/components/next-steps/next-steps-provider";
 import type { Song, SongStatus } from "@/types";
+import { announcePlanLimit } from "@/components/subscription/plan-limit-notice";
 
 /**
  * Le changement de statut, sans passer par la fiche.
@@ -54,6 +55,7 @@ export function SongSwipeRow({
       // L'echec remet la carte dans son etat reel plutot que de mentir.
       if (!result.success) {
         onStatusChange(song.id, song.status);
+        announcePlanLimit(result);
         return;
       }
       // Un morceau tout juste maitrise appelle la suite : cover, setlist.

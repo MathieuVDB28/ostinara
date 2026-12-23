@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { UserPlan, SubscriptionStatus } from "@/types";
+import { PlanGrant, UserPlan, SubscriptionStatus } from "@/types";
 import { BillingInterval } from "@/lib/stripe/config";
 import {
   PlanToggle,
@@ -15,6 +15,7 @@ import {
 import { BandSeatsSection } from "@/components/subscription/band-seats-section";
 import { getBandSeats } from "@/lib/actions/band-seats";
 import { getMyProfile } from "@/lib/actions/profile";
+import { getPlanGrant } from "@/lib/actions/plan";
 import type { BandSeatsOverview } from "@/lib/band-seats";
 
 interface SubscriptionInfo {
@@ -37,11 +38,14 @@ export default function SubscriptionPage() {
   const [success, setSuccess] = useState<string | null>(null);
   const [seats, setSeats] = useState<BandSeatsOverview | null>(null);
 
+  const [grant, setGrant] = useState<PlanGrant | null>(null);
+
   const isSuccess = searchParams.get("success") === "true";
 
   const loadSubscription = useCallback(async () => {
     try {
-      const [profile, bandSeats] = await Promise.all([getMyProfile(), getBandSeats()]);
+      const [profile, bandSeats, planGrant] = await Promise.all([getMyProfile(), getBandSeats(), getPlanGrant()]);
+      setGrant(planGrant);
       setSeats(bandSeats);
       if (profile) {
         setSubscription({
@@ -69,11 +73,18 @@ export default function SubscriptionPage() {
   const successMessage = success ?? (isSuccess ? t("successCheckout") : null);
 
 
+  // Offert, et pas encore d'abonnement qui prend la suite.
+  const subscribed = ["active", "trialing", "past_due"].includes(subscription?.status ?? "");
+  const offered = grant !== null && grant.plan === subscription?.plan && !subscribed;
+
   const handleSelectPlan = async (plan: UserPlan) => {
     if (!subscription) return;
 
     // Si c'est le plan actuel, ne rien faire
-    if (plan === subscription.plan) return;
+    if (plan === subscription.plan && !offered) return;
+
+    // Un plan offert se termine tout seul : rien a resilier.
+    if (plan === "free" && offered) return;
 
     // Si on veut passer au plan Free, ouvrir le portal pour annuler
     if (plan === "free") {
@@ -185,6 +196,7 @@ export default function SubscriptionPage() {
                 plan={subscription.plan}
                 status={subscription.status}
                 periodEnd={subscription.periodEnd}
+                offeredUntil={grant?.ends_at}
               />
             </div>
 
@@ -238,14 +250,16 @@ export default function SubscriptionPage() {
             plan="free"
             interval={interval}
             currentPlan={subscription?.plan}
+            offered={offered}
             onSelect={handleSelectPlan}
             loading={actionLoading === "free"}
-            disabled={actionLoading !== null}
+            disabled={actionLoading !== null || offered}
           />
           <PricingCard
             plan="pro"
             interval={interval}
             currentPlan={subscription?.plan}
+            offered={offered}
             onSelect={handleSelectPlan}
             loading={actionLoading === "pro"}
             disabled={actionLoading !== null}
@@ -254,6 +268,7 @@ export default function SubscriptionPage() {
             plan="band"
             interval={interval}
             currentPlan={subscription?.plan}
+            offered={offered}
             onSelect={handleSelectPlan}
             loading={actionLoading === "band"}
             disabled={actionLoading !== null}

@@ -131,6 +131,19 @@ export async function POST(req: NextRequest) {
     });
     await Promise.all(openSessions.map((session) => stripe.checkout.sessions.expire(session.id)));
 
+    // Un plan offert court encore et couvre le plan choisi : le premier paiement
+    // attend la fin de l'offre. Stripe exige au moins 48 h.
+    const { data: grant } = await supabase
+      .from('plan_grants')
+      .select('plan, ends_at')
+      .is('ended_at', null)
+      .gt('ends_at', new Date(Date.now() + 49 * 60 * 60 * 1000).toISOString())
+      .order('ends_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const covered = grant && (grant.plan === 'band' || grant.plan === plan);
+    const trialEnd = covered ? Math.floor(new Date(grant.ends_at).getTime() / 1000) : undefined;
+
     // Créer une session Checkout pour un nouvel abonnement
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
@@ -147,6 +160,7 @@ export async function POST(req: NextRequest) {
         supabase_user_id: user.id,
       },
       subscription_data: {
+        ...(trialEnd ? { trial_end: trialEnd } : {}),
         metadata: {
           supabase_user_id: user.id,
         },

@@ -343,5 +343,11 @@
     "bodyFree": "{name}. If so, tick it.",
     "titleMany": "{count} goals finished",
     "bodyMany": "{reached, plural, =0 {See where you stand, and extend them if you like.} other {# out of {count} reached. Come and see.}}"
+  },
+  "planGrant": {
+    "reminderTitle": "Your {plan} offer ends soon",
+    "reminderBody": "It runs until {date}. You can carry on, or go back to Free without losing anything.",
+    "endedTitle": "Your offer has ended",
+    "endedBody": "Your free months of {plan} are over. Everything you created is still here."
   }
 }

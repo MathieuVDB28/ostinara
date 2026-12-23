@@ -17,11 +17,11 @@
     "rehearsals": "Rehearsals with RSVPs and reminders",
     "bandChat": "Band chat",
     "techRider": "Tech rider",
-    "songs10": "Up to 10 songs",
+    "songs10": "10 songs in progress or mastered",
     "instruments2": "Up to 2 instruments",
     "covers3": "Up to 3 covers",
     "friends5": "Up to 5 friends",
-    "wishlist20": "20 wishlist songs",
+    "wishlist20": "20 songs to learn",
     "unlimitedSongs": "Unlimited songs",
     "unlimitedInstruments": "Unlimited instruments",
     "coverStorage20": "20 GB of covers",
@@ -64,7 +64,9 @@
     "perMonth": "/month",
     "perYear": "/year",
     "monthlyEquivalent": "that's {price}/month",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "offered": "Free right now",
+    "keep": "Continue after the offer"
   },
   "status": {
     "active": "Active",
@@ -81,7 +83,8 @@
     "mySubscription": "My subscription",
     "manage": "Manage",
     "goPro": "Go Pro",
-    "more": "+{count} more"
+    "more": "+{count} more",
+    "offeredUntil": "Free until {date}"
   },
   "pricing": {
     "checkoutFailed": "Couldn't start checkout",
@@ -151,5 +154,16 @@
     "memberBody": "If you leave, you go back to the Free plan",
     "leave": "Leave seat",
     "failed": "That didn't work. Try again."
+  },
+  "limitNotice": {
+    "cta": "See the plans",
+    "close": "Close"
+  },
+  "grant": {
+    "eyebrow": "Launch offer",
+    "title": "{plan} free until {date}",
+    "body": "Thanks for being here from the start. When it ends, you carry on or go back to Free, without losing anything.",
+    "ending": "You have {days, plural, one {# day} other {# days}} left. After that you go back to Free, unless you choose to continue.",
+    "cta": "See my plan"
   }
 }

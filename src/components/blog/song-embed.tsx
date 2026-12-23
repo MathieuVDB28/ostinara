@@ -8,6 +8,7 @@ import { Cover } from "@/components/ui/cover";
 import { ListenLink } from "@/components/ui/listen-link";
 import { addSongToLibrary } from "@/lib/actions/songs";
 import type { SongEmbedAttrs } from "@/lib/blog/document";
+import { announcePlanLimit } from "@/components/subscription/plan-limit-notice";
 
 interface Props {
   song: SongEmbedAttrs;
@@ -42,7 +43,10 @@ export function SongEmbed({ song, signedIn }: Props) {
         deezer_id: song.deezerId ?? undefined,
       });
       if (result.success) setAdded(true);
-      else setError(result.error ?? null);
+      else {
+        setError(result.error ?? null);
+        announcePlanLimit(result);
+      }
     });
   }
 

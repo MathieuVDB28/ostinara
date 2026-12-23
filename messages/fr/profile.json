@@ -25,7 +25,8 @@
     "adminHint": "Demandes et membres de l'équipe",
     "app": "Application",
     "installApp": "Installer l'app",
-    "installAppHint": "Sur l'écran d'accueil de ton téléphone, avec les notifications"
+    "installAppHint": "Sur l'écran d'accueil de ton téléphone, avec les notifications",
+    "deleteAccount": "Supprimer mon compte"
   },
   "notifications": {
     "unsupported": "Ce navigateur ne gère pas les notifications",
@@ -190,5 +191,24 @@
     "albums": "{count, plural, one {# album} other {# albums}}",
     "open": "Voir le classement de {artist}",
     "more": "+{count}"
+  },
+  "deleteAccount": {
+    "back": "Réglages",
+    "title": "Supprimer mon compte",
+    "lead": "C'est immédiat et définitif. Personne ne pourra récupérer tes données ensuite.",
+    "gone": "Ton profil, tes morceaux, tes sessions, tes covers, tes prises et ton matos sont effacés.",
+    "subscription": "Si tu as un abonnement, il s'arrête tout de suite. Les places que tu offrais aussi.",
+    "bandContent": "Les setlists, les répètes et les enregistrements de tes groupes restent au groupe.",
+    "forum": "Tes messages du forum restent, signés « Compte supprimé », sans tes photos.",
+    "soloBands": "{count, plural, one {Ton groupe sans autre membre est supprimé : {names}.} other {Tes groupes sans autre membre sont supprimés : {names}.}}",
+    "hasPosts": "Tu as des articles sur le blog. Confie-les d'abord à un autre membre de l'équipe.",
+    "handOver": "Qui reprend tes groupes ?",
+    "handOverHint": "Si tu préfères en supprimer un, fais-le d'abord depuis sa page.",
+    "choose": "Choisir un membre",
+    "grace": "{name} n'a pas le plan Band : le groupe garde tout pendant 30 jours, puis passe en lecture seule.",
+    "confirm": "Pour confirmer, tape ton pseudo : {username}",
+    "submit": "Supprimer définitivement mon compte",
+    "deleting": "Suppression…",
+    "failed": "La suppression n'a pas abouti. Réessaie dans un moment."
   }
 }

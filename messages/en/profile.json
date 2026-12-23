@@ -25,7 +25,8 @@
     "adminHint": "Team requests and members",
     "app": "App",
     "installApp": "Install the app",
-    "installAppHint": "On your phone's home screen, with notifications"
+    "installAppHint": "On your phone's home screen, with notifications",
+    "deleteAccount": "Delete my account"
   },
   "notifications": {
     "unsupported": "This browser doesn't support notifications",
@@ -190,5 +191,24 @@
     "albums": "{count, plural, one {# album} other {# albums}}",
     "open": "See the {artist} ranking",
     "more": "+{count}"
+  },
+  "deleteAccount": {
+    "back": "Settings",
+    "title": "Delete my account",
+    "lead": "It happens right away and cannot be undone. Nobody can recover your data afterwards.",
+    "gone": "Your profile, songs, sessions, covers, takes and gear are erased.",
+    "subscription": "If you have a subscription, it stops right away. So do the seats you were offering.",
+    "bandContent": "Your bands keep their setlists, rehearsals and recordings.",
+    "forum": "Your forum messages stay, signed “Deleted account”, without your photos.",
+    "soloBands": "{count, plural, one {Your band with no other member is deleted: {names}.} other {Your bands with no other member are deleted: {names}.}}",
+    "hasPosts": "You have posts on the blog. Hand them over to another team member first.",
+    "handOver": "Who takes over your bands?",
+    "handOverHint": "If you would rather delete one, do it from its page first.",
+    "choose": "Choose a member",
+    "grace": "{name} doesn't have the Band plan: the band keeps everything for 30 days, then becomes read-only.",
+    "confirm": "To confirm, type your username: {username}",
+    "submit": "Permanently delete my account",
+    "deleting": "Deleting…",
+    "failed": "Your account could not be deleted. Try again in a moment."
   }
 }

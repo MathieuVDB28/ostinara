@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { PlanGrantBanner, type PlanGrantBannerProps } from "@/components/subscription/plan-grant-banner";
 import { PeriodRecapBanner, YearRecapBanner } from "@/components/year-recap/year-recap-banner";
 import { ProgressBlocks } from "./progress-blocks";
 import type { HomeProgress } from "@/lib/home-progress";
@@ -23,6 +24,8 @@ import type {
 } from "@/types";
 
 interface HomeViewProps {
+  /** Plan offert qui commence ou se termine. */
+  planGrant: PlanGrantBannerProps | null;
   displayName: string | null;
   practiceStats: PracticeStats;
   /** « Ou j'en suis » : semaine, mois, morceau proche du but, badge, session proposee. */
@@ -78,6 +81,7 @@ export function HomeView({
   friendCovers,
   yearRecap,
   periodRecap,
+  planGrant,
 }: HomeViewProps) {
   const t = useTranslations("home");
   const tc = useTranslations("common");
@@ -116,6 +120,7 @@ export function HomeView({
 
       <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-8">
+          {planGrant && <PlanGrantBanner {...planGrant} />}
           {yearRecap !== null && <YearRecapBanner year={yearRecap} />}
           {yearRecap === null && periodRecap && (
             <PeriodRecapBanner

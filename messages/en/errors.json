@@ -52,7 +52,7 @@
   "albumAlreadyReviewed": "You've already reviewed this album",
   "wishlistSongLimit": "You've reached the limit of 20 songs in your wishlist. Go Pro to add more!",
   "wishlistAlbumLimit": "You've reached the limit of 20 albums in your wishlist. Go Pro to add more!",
-  "songLimit": "You've reached the limit of 10 songs. Go Pro to add more!",
+  "songLimit": "You already have 10 songs in progress or mastered, the most the Free plan allows. Go Pro to work on more.",
   "ownerOnlyDelete": "Only the owner can delete",
   "ownerOnlyRemoveMembers": "Only the owner can remove members",
   "setlistNotFound": "Setlist not found",
@@ -222,5 +222,11 @@
   "goalAlreadyReached": "You're already there: aim higher.",
   "goalAlreadyMastered": "You've already mastered this song.",
   "goalTempoExists": "You already have a tempo goal in progress for this one. Edit it instead.",
-  "goalLimit": "You already have 2 goals in progress or coming up, the most the free plan allows."
+  "goalLimit": "You already have 2 goals in progress or coming up, the most the free plan allows.",
+  "learnLimit": "You already have 20 songs to learn, the most the Free plan allows. Go Pro to keep more.",
+  "accountDeleteFailed": "Your account could not be deleted. Try again in a moment.",
+  "accountUsernameMismatch": "The username doesn't match.",
+  "accountHasPosts": "You have posts on the blog. Hand them over to another team member first.",
+  "accountBandTransfer": "Choose who takes over each of your bands.",
+  "accountStripeFailed": "Your subscription could not be stopped, so nothing was deleted. Try again in a moment."
 }

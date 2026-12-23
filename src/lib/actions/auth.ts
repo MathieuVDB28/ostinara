@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { applyProfileLocale } from "@/lib/actions/locale";
+import { claimLaunchOffer } from "@/lib/plan-grants";
 
 export async function signup(formData: FormData) {
   const supabase = await createClient();
@@ -77,6 +78,8 @@ export async function login(formData: FormData) {
 
   // La langue choisie sur un autre appareil suit le compte.
   await applyProfileLocale(data.user.id);
+  // Inscrit sur la liste d'attente : son offre commence maintenant.
+  await claimLaunchOffer();
 
   revalidatePath("/", "layout");
   return { success: true };

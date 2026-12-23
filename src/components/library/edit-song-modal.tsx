@@ -72,6 +72,7 @@ const DIFFICULTY_VALUES: SongDifficulty[] = ["beginner", "intermediate", "advanc
 
 import { TUNING_GROUPS } from "@/lib/tunings";
 import { Icon } from "@/components/ui/icon";
+import { announcePlanLimit } from "@/components/subscription/plan-limit-notice";
 
 export function EditSongModal({
   song,
@@ -280,6 +281,7 @@ export function EditSongModal({
       }
     } else {
       setError(result.error || tc("genericError"));
+      announcePlanLimit(result);
     }
 
     setSaving(false);

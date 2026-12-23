@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Check, Heart, Plus } from "lucide-react";
 import { addSongsToLibrary } from "@/lib/actions/songs";
 import type { CatalogAlbumTrack, FavoriteTrack } from "@/types";
+import { announcePlanLimit } from "@/components/subscription/plan-limit-notice";
 
 function formatDuration(ms: number): string {
   const seconds = Math.round(ms / 1000);
@@ -151,6 +152,7 @@ export function AddTracksToLibraryButton({
         album ? { from: "album", label: album } : undefined
       );
       setOutcome({ added: result.added, alreadyThere: result.alreadyThere });
+      announcePlanLimit(result);
       if (!result.success || result.error) setError(result.error || t("addFailed"));
       else onAdded?.(tracks.map(libraryKey));
     });

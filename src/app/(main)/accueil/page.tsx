@@ -1,3 +1,6 @@
+import { redirect } from "next/navigation";
+import { claimLaunchOffer, getMyPlanGrant, GRANT_REMINDER_DAYS } from "@/lib/plan-grants";
+import type { PlanGrant } from "@/types";
 import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import { getSongs } from "@/lib/actions/songs";
 import {
@@ -39,6 +42,15 @@ const FEED_ITEMS = 5;
 const COVERS = 4;
 const UPCOMING = 4;
 
+/** L'encart de l'offre : la premiere semaine, puis la derniere. */
+function grantBanner(grant: PlanGrant) {
+  const now = Date.now();
+  const daysLeft = Math.ceil((new Date(grant.ends_at).getTime() - now) / 86_400_000);
+  const ending = daysLeft <= GRANT_REMINDER_DAYS;
+  const fresh = now - new Date(grant.starts_at).getTime() < GRANT_REMINDER_DAYS * 86_400_000;
+  return ending || fresh ? { ...grant, daysLeft, ending } : null;
+}
+
 /**
  * L'accueil : la page d'arrivee de l'app.
  *
@@ -52,6 +64,10 @@ export default async function AccueilPage() {
   if (!user) {
     return null;
   }
+
+  // Compte deja connecte quand l'offre est arrivee : il la prend ici, et la page
+  // se relit avec son nouveau plan.
+  if (await claimLaunchOffer()) redirect("/accueil");
 
   const supabase = await createClient();
 
@@ -80,6 +96,7 @@ export default async function AccueilPage() {
     periodRecap,
     todayPath,
     goals,
+    planGrant,
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -111,6 +128,7 @@ export default async function AccueilPage() {
     getPeriodRecapBanner(),
     getTodayPath(),
     getMyGoals(),
+    getMyPlanGrant(),
   ]);
 
   const tPaths = await getTranslations("paths");
@@ -164,6 +182,7 @@ export default async function AccueilPage() {
       upcoming={upcoming}
       yearRecap={recapAccess?.showBanner ? recapAccess.year : null}
       periodRecap={periodRecap}
+      planGrant={planGrant ? grantBanner(planGrant) : null}
       recentSongs={recentSongs}
       recentAlbums={recentAlbums}
       weeklyAlbums={weeklyAlbums?.albums.slice(0, WEEKLY_ALBUMS) ?? []}

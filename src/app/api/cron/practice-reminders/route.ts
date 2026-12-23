@@ -12,6 +12,7 @@ import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { JAM_SESSION_TTL_MS } from "@/lib/jam-session";
 import { LIVE_SESSION_TTL_MS } from "@/lib/live-session";
 import { isGoalDone, type MeasureInput } from "@/lib/weekly-plan-measure";
+import { processPlanGrants } from "@/lib/plan-grants";
 import { sendYearRecapPushes } from "@/lib/notifications/year-recap";
 import type { PracticeSession, Song, WeeklyGoal } from "@/types";
 
@@ -99,6 +100,13 @@ export async function GET(request: NextRequest) {
     .delete()
     .lt("day", usageCutoff);
   if (usageError) console.error("[practice-reminders] audio usage:", usageError);
+
+  // Les plans offerts qui se terminent. Une erreur ne bloque pas les rappels.
+  try {
+    await processPlanGrants(supabaseAdmin, now);
+  } catch (grantError) {
+    console.error("[practice-reminders] plan grants:", grantError);
+  }
 
   // Le bilan de l'annee, le jour ou il s'ouvre : un push, une seule fois.
   // Une erreur ne bloque pas les rappels du jour.

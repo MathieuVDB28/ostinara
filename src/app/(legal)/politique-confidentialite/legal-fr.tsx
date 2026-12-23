@@ -330,7 +330,8 @@ export function PolitiqueConfidentialiteFr() {
                       Données du compte
                     </span>
                     <span>
-                      Durée de vie du compte + 30 jours après suppression
+                      Durée de vie du compte + 30 jours maximum après
+                      suppression
                     </span>
                   </div>
                   <div className="h-px bg-border" />
@@ -582,6 +583,13 @@ export function PolitiqueConfidentialiteFr() {
                   contact@ostinara.app
                 </a>
                 . Nous répondrons à votre demande dans un délai de 30 jours.
+              </p>
+              <p>
+                Vous pouvez aussi supprimer votre compte vous-même, à tout
+                moment, depuis Profil &gt; Réglages &gt; Supprimer mon compte.
+                Vos messages publiés sur le forum restent alors en ligne sans
+                votre nom, et les contenus créés pour un groupe restent à ce
+                groupe.
               </p>
               <p>
                 Une copie de vos données (droits d&apos;accès et à la

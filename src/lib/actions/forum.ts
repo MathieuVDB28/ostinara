@@ -403,7 +403,7 @@ export async function setSolvedReply(topicId: string, replyId: string | null): P
         .select("author_id")
         .eq("id", replyId)
         .single();
-      if (!reply || reply.author_id === user.id) return;
+      if (!reply?.author_id || reply.author_id === user.id) return;
       await sendPushNotification(
         reply.author_id,
         (t) => ({

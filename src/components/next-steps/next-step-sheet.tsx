@@ -15,6 +15,7 @@ import { createChallenge } from "@/lib/actions/challenges";
 import { addGearToSong, getGearItems, getSongGear, removeGearFromSong } from "@/lib/actions/gear";
 import type { GearItem, SetlistWithDetails, Song, CatalogAlbumTrack } from "@/types";
 import type { NextStep, RehearsalTarget } from "./types";
+import { announcePlanLimit } from "@/components/subscription/plan-limit-notice";
 
 const AddCoverModal = dynamic(() =>
   import("@/components/covers/add-cover-modal").then((m) => m.AddCoverModal)
@@ -538,6 +539,7 @@ function AlbumTracks({ album, initialTracks, preselected, inLibrary, onDone }: {
         { from: "album", label: album.name }
       );
       setResult(outcome);
+      announcePlanLimit(outcome);
     });
   };
 

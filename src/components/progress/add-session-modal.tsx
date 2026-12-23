@@ -36,6 +36,7 @@ import type {
   ExerciseCategory,
 } from "@/types";
 import { useDepsChanged } from "@/lib/hooks/use-deps-changed";
+import { announcePlanLimit } from "@/components/subscription/plan-limit-notice";
 
 /** Un morceau de la session, tel qu'on l'edite dans la modale. */
 interface Entry {
@@ -496,11 +497,12 @@ export function AddSessionModal({
        * pour que le morceau maitrise le soit apres le tempo enregistre.
        * Hors ligne, ces champs sont caches : rien a envoyer.
        */
+      const refused = new Set<string>();
       await Promise.all(
         entries
           .filter((entry) => entry.songId && (entry.status !== null || entry.percent !== null))
-          .map((entry) =>
-            updateSong(entry.songId!, {
+          .map(async (entry) => {
+            const updated = await updateSong(entry.songId!, {
               instrument,
               ...(entry.status !== null ? { status: entry.status } : {}),
               ...(entry.status === "mastered"
@@ -508,14 +510,18 @@ export function AddSessionModal({
                 : entry.percent !== null
                   ? { progress_percent: entry.percent }
                   : {}),
-            })
-          )
+            });
+            if (updated.success) return;
+            // La session est gardee ; seul le statut du morceau est refuse.
+            refused.add(entry.songId!);
+            announcePlanLimit(updated);
+          })
       );
 
       // Chaque morceau boucle pendant la session ouvre sa suite.
       for (const entry of entries) {
         const song = songs.find((item) => item.id === entry.songId);
-        if (entry.status === "mastered" && song && partOf(song, instrument).status !== "mastered") {
+        if (entry.status === "mastered" && song && !refused.has(song.id) && partOf(song, instrument).status !== "mastered") {
           nextSteps.show({
             kind: "song_mastered",
             song: { ...song, status: "mastered", progress_percent: 100 },

@@ -52,7 +52,7 @@
   "albumAlreadyReviewed": "Tu as déjà reviewé cet album",
   "wishlistSongLimit": "Tu as atteint la limite de 20 morceaux dans ta wishlist. Passe en Pro pour en ajouter plus !",
   "wishlistAlbumLimit": "Tu as atteint la limite de 20 albums dans ta wishlist. Passe en Pro pour en ajouter plus !",
-  "songLimit": "Tu as atteint la limite de 10 morceaux. Passe en Pro pour en ajouter plus !",
+  "songLimit": "Tu as déjà 10 morceaux en cours ou maîtrisés, le maximum du plan Free. Passe en Pro pour en travailler plus.",
   "ownerOnlyDelete": "Seul le propriétaire peut supprimer",
   "ownerOnlyRemoveMembers": "Seul le propriétaire peut retirer des membres",
   "setlistNotFound": "Setlist non trouvée",
@@ -222,5 +222,11 @@
   "goalAlreadyReached": "Tu y es déjà : vise plus haut.",
   "goalAlreadyMastered": "Ce morceau est déjà maîtrisé.",
   "goalTempoExists": "Tu as déjà un objectif de tempo en cours là-dessus. Modifie-le plutôt.",
-  "goalLimit": "Tu as déjà 2 objectifs en cours ou à venir, le maximum du plan gratuit."
+  "goalLimit": "Tu as déjà 2 objectifs en cours ou à venir, le maximum du plan gratuit.",
+  "learnLimit": "Tu as déjà 20 morceaux à apprendre, le maximum du plan Free. Passe en Pro pour en garder plus.",
+  "accountDeleteFailed": "La suppression n'a pas abouti. Réessaie dans un moment.",
+  "accountUsernameMismatch": "Le pseudo ne correspond pas.",
+  "accountHasPosts": "Tu as des articles sur le blog. Confie-les d'abord à un autre membre de l'équipe.",
+  "accountBandTransfer": "Choisis qui reprend chacun de tes groupes.",
+  "accountStripeFailed": "Ton abonnement n'a pas pu être arrêté, donc rien n'a été supprimé. Réessaie dans un moment."
 }

@@ -17,11 +17,11 @@
     "rehearsals": "Répètes avec présence et rappels",
     "bandChat": "Chat de groupe",
     "techRider": "Fiche technique",
-    "songs10": "10 morceaux max",
+    "songs10": "10 morceaux en cours ou maîtrisés",
     "instruments2": "2 instruments max",
     "covers3": "3 covers max",
     "friends5": "5 amis max",
-    "wishlist20": "20 morceaux wishlist",
+    "wishlist20": "20 morceaux à apprendre",
     "unlimitedSongs": "Morceaux illimités",
     "unlimitedInstruments": "Instruments illimités",
     "coverStorage20": "20 Go de covers",
@@ -64,7 +64,9 @@
     "perMonth": "/mois",
     "perYear": "/an",
     "monthlyEquivalent": "soit {price}/mois",
-    "loading": "Chargement…"
+    "loading": "Chargement…",
+    "offered": "Offert en ce moment",
+    "keep": "Continuer après l'offre"
   },
   "status": {
     "active": "Actif",
@@ -81,7 +83,8 @@
     "mySubscription": "Mon abonnement",
     "manage": "Gérer",
     "goPro": "Passer Pro",
-    "more": "+{count} autres"
+    "more": "+{count} autres",
+    "offeredUntil": "Offert jusqu'au {date}"
   },
   "pricing": {
     "checkoutFailed": "Erreur lors de la création de la session",
@@ -151,5 +154,16 @@
     "memberBody": "Si tu pars, tu repasses au plan Free",
     "leave": "Quitter la place",
     "failed": "L'action n'a pas abouti. Réessaie."
+  },
+  "limitNotice": {
+    "cta": "Voir les plans",
+    "close": "Fermer"
+  },
+  "grant": {
+    "eyebrow": "Offre de lancement",
+    "title": "{plan} offert jusqu'au {date}",
+    "body": "Merci d'avoir été là dès le début. À la fin, tu continues ou tu repasses en Free, sans rien perdre.",
+    "ending": "Il te reste {days, plural, one {# jour} other {# jours}}. Ensuite tu repasses en Free, sauf si tu choisis de continuer.",
+    "cta": "Voir mon plan"
   }
 }

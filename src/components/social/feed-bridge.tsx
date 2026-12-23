@@ -8,6 +8,7 @@ import { addSongToLibrary } from "@/lib/actions/songs";
 import { addToAlbumWishlist } from "@/lib/actions/album-wishlist";
 import { useNextSteps } from "@/components/next-steps/next-steps-provider";
 import type { ActivityWithDetails, Song } from "@/types";
+import { announcePlanLimit } from "@/components/subscription/plan-limit-notice";
 
 interface FeedBridgeProps {
   activity: ActivityWithDetails;
@@ -83,6 +84,7 @@ function LearnToo({ song, friend, alreadyThere }: {
       }, "want_to_learn", { from: "friend", label: friend.name });
       if (!result.success || !result.song) {
         setError(result.error || t("addFailed"));
+        announcePlanLimit(result);
       } else if (result.alreadyThere) {
         setState("already");
       } else {

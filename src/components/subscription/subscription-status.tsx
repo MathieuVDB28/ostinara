@@ -10,6 +10,8 @@ interface SubscriptionStatusProps {
   status?: SubscriptionStatus;
   periodEnd?: string;
   compact?: boolean;
+  /** Fin du plan offert en cours, s'il y en a un. */
+  offeredUntil?: string;
 }
 
 export function SubscriptionStatusBadge({
@@ -17,6 +19,7 @@ export function SubscriptionStatusBadge({
   status,
   periodEnd,
   compact = false,
+  offeredUntil,
 }: SubscriptionStatusProps) {
   const t = useTranslations("plans.status");
   const intlLocale = useIntlLocale();
@@ -91,6 +94,12 @@ export function SubscriptionStatusBadge({
       {periodEnd && status === "canceled" && plan !== "free" && (
         <p className="text-sm text-primary">
           {t("accessUntil", { date: formatDate(periodEnd) })}
+        </p>
+      )}
+
+      {offeredUntil && (
+        <p className="text-sm text-muted-foreground">
+          {t("offeredUntil", { date: formatDate(offeredUntil) })}
         </p>
       )}
 

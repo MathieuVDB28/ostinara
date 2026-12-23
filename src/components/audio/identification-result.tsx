@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { createSong } from "@/lib/actions/songs";
 import type { AudioIdentificationResult } from "@/types";
 import { Check } from "lucide-react";
+import { announcePlanLimit } from "@/components/subscription/plan-limit-notice";
 
 interface IdentificationResultProps {
   result: AudioIdentificationResult;
@@ -24,7 +25,7 @@ export function IdentificationResult({ result, onRetry }: IdentificationResultPr
     setIsAdding(true);
     setAddError(null);
 
-    const { success, error } = await createSong({
+    const added = await createSong({
       title: result.title,
       artist: result.artist,
       album: result.album,
@@ -36,10 +37,11 @@ export function IdentificationResult({ result, onRetry }: IdentificationResultPr
 
     setIsAdding(false);
 
-    if (success) {
+    if (added.success) {
       setAdded(true);
     } else {
-      setAddError(error || t("addFailed"));
+      setAddError(added.error || t("addFailed"));
+      announcePlanLimit(added);
     }
   };
 

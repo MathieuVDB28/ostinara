@@ -110,6 +110,8 @@ export type NotificationType =
   | 'band_seat_invited'
   | 'band_seat_accepted'
   | 'band_seat_removed'
+  | 'plan_grant_reminder'
+  | 'plan_grant_ended'
   | 'staff_application'
   | 'staff_application_reviewed'
   | 'blog_comment'

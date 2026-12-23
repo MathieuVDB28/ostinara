@@ -6,8 +6,11 @@ import type { UserPlan } from "@/types";
  * choisi — Pro pour ceux qui ont choisi Free, sinon l'offre ne leur
  * donnerait rien.
  *
- * Partage entre la page, le formulaire et l'email de confirmation : changer
- * le nombre de places ou la duree ici suffit.
+ * L'offre s'attribue en base, a la premiere connexion du compte cree avec le
+ * meme email : `claim_launch_offer` (migration 20261214_plans_lot_1) reprend
+ * ces deux valeurs, a changer aux deux endroits.
+ *
+ * Partage entre la page, le formulaire et l'email de confirmation.
  */
 export const EARLY_BIRD = {
   /** Les N premiers inscrits en profitent. */

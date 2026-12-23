@@ -343,5 +343,11 @@
     "bodyFree": "{name}. Si c'est bon, coche-le.",
     "titleMany": "{count} objectifs terminés",
     "bodyMany": "{reached, plural, =0 {Vois où tu en es, et prolonge-les si tu veux.} other {# sur {count} atteints. Viens voir.}}"
+  },
+  "planGrant": {
+    "reminderTitle": "Ton offre {plan} se termine bientôt",
+    "reminderBody": "Elle court jusqu'au {date}. Tu peux continuer, ou repasser en Free sans rien perdre.",
+    "endedTitle": "Ton offre est terminée",
+    "endedBody": "Tes mois de {plan} offerts sont passés. Tout ce que tu as créé reste là."
   }
 }

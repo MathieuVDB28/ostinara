@@ -385,6 +385,13 @@ export interface Profile {
   staff_role?: StaffRole | null;
 }
 
+/** Un plan offert, avec une date de fin (table plan_grants). */
+export interface PlanGrant {
+  plan: Exclude<UserPlan, 'free'>;
+  starts_at: string;
+  ends_at: string;
+}
+
 /**
  * Ce qui ne regarde que soi : la table profile_private, lisible par son
  * seul proprietaire (cf. docs/profils-prives.md). `profiles`, lui, est
