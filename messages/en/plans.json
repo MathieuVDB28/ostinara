@@ -56,6 +56,7 @@
     "stageMode": "Stage mode for your setlists: big lyrics and chords, even offline",
     "bandCharts": "Shared lyrics and chords, anyone can fix them",
     "bandStage": "Stage mode for the whole band, even offline",
+    "bandCash": "Cash box: fees, costs, and who owes what",
     "slowDown": "Slow down a recording without changing the pitch",
     "loops": "Loop a passage, with the speed coming back up on its own",
     "pdfSheets": "Your PDF sheet music on every song, kept on your device",

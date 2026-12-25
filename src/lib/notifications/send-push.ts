@@ -69,6 +69,7 @@ export type NotificationType =
   | 'band_joined'
   | 'band_transferred'
   | 'band_invitation'
+  | 'band_cash_settled'
   | 'challenge_created'
   | 'challenge_accepted'
   | 'challenge_completed'

@@ -1,0 +1,75 @@
+{
+  "title": "Caisse",
+  "lead": "Cachets, frais et avances : qui a payé, et qui doit quoi. Ostinara note les comptes, l'argent se règle entre vous.",
+  "readOnly": "Ce groupe est en lecture seule : les comptes restent visibles, sans pouvoir y toucher.",
+  "empty": "Rien dans la caisse pour l'instant. Commence par une dépense ou un cachet.",
+  "sectionEmpty": "Note les cachets et les frais, l'app calcule qui doit quoi.",
+  "even": "Tu es à jour.",
+  "owedToYou": "On te doit {amount}.",
+  "youOwe": "Tu dois {amount}.",
+  "add": {
+    "expense": "Noter une dépense",
+    "income": "Noter une recette",
+    "settlement": "Noter un remboursement"
+  },
+  "kind": {
+    "settlement": "Remboursement"
+  },
+  "balances": "Où en est chacun",
+  "balancesHint": "En plus : le groupe lui doit. En moins : c'est lui qui doit.",
+  "you": "toi",
+  "left": "plus dans le groupe",
+  "former": "Ancien membre",
+  "formerNumbered": "Ancien membre {number}",
+  "settle": "Pour être quittes",
+  "allEven": "Tout le monde est à jour.",
+  "owes": "rembourse",
+  "markPaid": "C'est réglé",
+  "byConcert": "Par concert",
+  "concertDetail": "{income} de recettes, {expense} de frais",
+  "entries": "Toutes les lignes",
+  "more": "Voir plus",
+  "line": {
+    "expense": "Payé par {name}, partagé entre {people}",
+    "income": "Encaissé par {name}, partagé entre {people}",
+    "settlement": "{from} a remboursé {to}"
+  },
+  "editEntry": "Modifier {label}",
+  "deleteEntry": "Supprimer {label}",
+  "deleteConfirm": "Supprimer cette ligne ? Les soldes changent aussitôt.",
+  "delete": "Supprimer",
+  "form": {
+    "title": {
+      "expense": "Une dépense",
+      "income": "Une recette",
+      "settlement": "Un remboursement"
+    },
+    "edit": "Modifier la ligne",
+    "amount": "Montant en euros",
+    "label": "C'est pour quoi ?",
+    "labelPlaceholder": {
+      "expense": "Essence, local, cordes…",
+      "income": "Cachet, vente de merch…",
+      "settlement": "Remboursement"
+    },
+    "person": {
+      "expense": "Qui a payé ?",
+      "income": "Qui a encaissé ?",
+      "settlement": "Qui rembourse ?"
+    },
+    "to": "À qui ?",
+    "sharedBy": "À partager entre",
+    "equal": "À parts égales.",
+    "date": "Date",
+    "concert": "Pour un concert ?",
+    "noConcert": "Aucun",
+    "settlementHint": "À noter une fois l'argent rendu : Ostinara ne fait aucun paiement.",
+    "badAmount": "Écris un montant, par exemple 12,50.",
+    "samePerson": "Choisis deux personnes différentes.",
+    "nobody": "Choisis au moins une personne.",
+    "failed": "Ça n'a pas marché. Réessaie dans un instant.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "cancel": "Annuler"
+  }
+}

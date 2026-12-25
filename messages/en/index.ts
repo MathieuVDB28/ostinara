@@ -6,6 +6,7 @@ import auth from "./auth.json";
 import badges from "./badges.json";
 import bandPublic from "./bandPublic.json";
 import blog from "./blog.json";
+import cash from "./cash.json";
 import challenges from "./challenges.json";
 import charts from "./charts.json";
 import common from "./common.json";
@@ -69,6 +70,7 @@ const messages = {
   "badges": badges,
   "bandPublic": bandPublic,
   "blog": blog,
+  "cash": cash,
   "challenges": challenges,
   "charts": charts,
   "common": common,

@@ -37,6 +37,7 @@ export type PlanFeature =
   | 'stageMode'
   | 'bandCharts'
   | 'bandStage'
+  | 'bandCash'
   | 'slowDown'
   | 'loops'
   | 'pdfSheets'
@@ -134,7 +135,7 @@ export const PLANS: Record<UserPlan, PlanConfig> = {
       { key: 'everyone', features: ['fivePeople', 'everythingPro', 'bandForAll'] },
       { key: 'prepare', features: ['bandRepertoire', 'bandCharts', 'datePoll', 'bandReady', 'rehearsals', 'sharedSetlists', 'bandChat'] },
       { key: 'perform', features: ['jamSessions', 'bandRecordings'] },
-      { key: 'show', features: ['bandStage', 'concertsPage', 'techRider', 'bandBadge'] },
+      { key: 'show', features: ['bandStage', 'concertsPage', 'bandCash', 'techRider', 'bandBadge'] },
     ],
     monthly: {
       price: 24,

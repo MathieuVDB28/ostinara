@@ -23,6 +23,8 @@ import { useBandChat } from "@/lib/hooks/use-band-chat";
 import { BandTransfer } from "./band-transfer";
 import { BandRepertoireSection } from "@/components/repertoire/band-repertoire-section";
 import { BandRecordingsSection } from "@/components/recordings/band-recordings-section";
+import { BandCashSection } from "@/components/cash/band-cash-section";
+import type { BandCash } from "@/lib/actions/band-cash";
 import { BandConcertsSection } from "@/components/concerts/band-concerts-section";
 import { BandPublicPageCard, BandPublicPageIntro } from "@/components/concerts/band-public-page-card";
 import { OfferSeatButton } from "./offer-seat-button";
@@ -59,6 +61,8 @@ interface BandDetailViewProps {
   recordings: BandRecordingListItem[];
   /** Les concerts (setlists datees), du plus ancien au plus recent. */
   concerts: BandConcert[];
+  /** La caisse ; null si elle n'a pas pu etre lue. */
+  cash: BandCash | null;
   currentUserId: string;
   /** Le chat general du groupe : les derniers messages, pour le plan Band. */
   messages: BandMessageWithProfile[];
@@ -89,6 +93,7 @@ export function BandDetailView({
   repertoire,
   recordings,
   concerts,
+  cash,
   currentUserId,
   messages,
   status,
@@ -298,6 +303,8 @@ export function BandDetailView({
       </section>
 
       <BandConcertsSection bandId={band.id} concerts={concerts} readOnly={readOnly} />
+
+      <BandCashSection bandId={band.id} cash={cash} currentUserId={currentUserId} />
 
       <BandRepertoireSection bandId={band.id} songs={repertoire} readOnly={readOnly} />
 

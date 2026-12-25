@@ -1,0 +1,75 @@
+{
+  "title": "Cash box",
+  "lead": "Fees, costs and advances: who paid, and who owes what. Ostinara keeps the accounts, you settle the money between yourselves.",
+  "readOnly": "This band is read-only: the accounts stay visible but can't be changed.",
+  "empty": "Nothing in the cash box yet. Start with an expense or a fee.",
+  "sectionEmpty": "Write down fees and costs, the app works out who owes what.",
+  "even": "You're all settled.",
+  "owedToYou": "You are owed {amount}.",
+  "youOwe": "You owe {amount}.",
+  "add": {
+    "expense": "Add an expense",
+    "income": "Add income",
+    "settlement": "Add a repayment"
+  },
+  "kind": {
+    "settlement": "Repayment"
+  },
+  "balances": "Where everyone stands",
+  "balancesHint": "Plus: the band owes them. Minus: they owe the band.",
+  "you": "you",
+  "left": "no longer in the band",
+  "former": "Former member",
+  "formerNumbered": "Former member {number}",
+  "settle": "To settle up",
+  "allEven": "Everyone is settled.",
+  "owes": "repays",
+  "markPaid": "It's paid",
+  "byConcert": "By concert",
+  "concertDetail": "{income} in, {expense} out",
+  "entries": "All entries",
+  "more": "Show more",
+  "line": {
+    "expense": "Paid by {name}, shared by {people}",
+    "income": "Received by {name}, shared by {people}",
+    "settlement": "{from} repaid {to}"
+  },
+  "editEntry": "Edit {label}",
+  "deleteEntry": "Delete {label}",
+  "deleteConfirm": "Delete this entry? Balances change right away.",
+  "delete": "Delete",
+  "form": {
+    "title": {
+      "expense": "An expense",
+      "income": "Income",
+      "settlement": "A repayment"
+    },
+    "edit": "Edit the entry",
+    "amount": "Amount in euros",
+    "label": "What is it for?",
+    "labelPlaceholder": {
+      "expense": "Gas, rehearsal room, strings…",
+      "income": "Gig fee, merch sales…",
+      "settlement": "Repayment"
+    },
+    "person": {
+      "expense": "Who paid?",
+      "income": "Who received it?",
+      "settlement": "Who is repaying?"
+    },
+    "to": "To whom?",
+    "sharedBy": "Shared by",
+    "equal": "In equal parts.",
+    "date": "Date",
+    "concert": "For a concert?",
+    "noConcert": "None",
+    "settlementHint": "Add it once the money has been given back: Ostinara makes no payments.",
+    "badAmount": "Enter an amount, for example 12.50.",
+    "samePerson": "Choose two different people.",
+    "nobody": "Choose at least one person.",
+    "failed": "That didn't work. Try again in a moment.",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel"
+  }
+}

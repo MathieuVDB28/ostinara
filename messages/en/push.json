@@ -352,6 +352,10 @@
     "titleMany": "{count} goals finished",
     "bodyMany": "{reached, plural, =0 {See where you stand, and extend them if you like.} other {# out of {count} reached. Come and see.}}"
   },
+  "cashSettled": {
+    "title": "Band cash box",
+    "body": "{name} repaid you {amount} ({band})"
+  },
   "planGrant": {
     "reminderTitle": "Your {plan} offer ends soon",
     "reminderBody": "It runs until {date}. You can carry on, or go back to Free without losing anything.",
