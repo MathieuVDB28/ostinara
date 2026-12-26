@@ -2022,18 +2022,8 @@ export interface SongsterrTabStructure {
 }
 
 // =============================================
-// Types pour la reconnaissance audio
+// Types pour l'accordeur
 // =============================================
-
-export interface AudioIdentificationResult {
-  title: string;
-  artist: string;
-  album?: string;
-  release_date?: string;
-  cover_url?: string;
-  deezer_id?: string;
-  preview_url?: string;
-}
 
 export interface TuningPreset {
   name: string;

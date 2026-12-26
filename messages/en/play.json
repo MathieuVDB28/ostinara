@@ -116,7 +116,6 @@
     },
     "title": "Play",
     "tune": "Tune",
-    "recognize": "Recognize",
     "fullscreen": "Show the session full screen",
     "startSession": "Start a session",
     "sectionsAria": "Play sections",

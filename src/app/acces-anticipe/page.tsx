@@ -53,7 +53,6 @@ const toolbox = [
   { key: "routines", icon: "repeat" },
   { key: "setlists", icon: "setlist" },
   { key: "bands", icon: "groups" },
-  { key: "recognition", icon: "audiotrack" },
   { key: "goals", icon: "trending_up" },
   { key: "challenges", icon: "trophy" },
   { key: "forum", icon: "chat_bubble_outline" },

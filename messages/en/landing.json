@@ -79,10 +79,6 @@
         "name": "Bands",
         "detail": "Shared repertoire, setlists, rehearsals, synced jams, demos with comments"
       },
-      "recognition": {
-        "name": "Recognition",
-        "detail": "Play a song to the app, find it and add it"
-      },
       "challenges": {
         "name": "Challenges",
         "detail": "Practice time, streaks, a song to master with friends"

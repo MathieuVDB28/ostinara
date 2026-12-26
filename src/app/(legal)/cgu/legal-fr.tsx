@@ -50,7 +50,7 @@ export function CguFr() {
             utilisateurs.
           </p>
           <p className="mt-3 text-sm text-muted-foreground/70">
-            Dernière mise à jour : 4 novembre 2026
+            Dernière mise à jour : 26 décembre 2026
           </p>
         </div>
       </div>
@@ -223,7 +223,7 @@ export function CguFr() {
                   },
                   {
                     name: "Pro",
-                    desc: "Accès illimité (20 Go de covers et 30 reconnaissances audio par jour et par personne), statistiques avancées",
+                    desc: "Accès illimité (20 Go de covers par personne), statistiques avancées",
                   },
                   {
                     name: "Band",

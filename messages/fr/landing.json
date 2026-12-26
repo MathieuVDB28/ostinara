@@ -79,10 +79,6 @@
         "name": "Groupes",
         "detail": "Répertoire commun, setlists, répètes, jam synchronisée, démos commentées"
       },
-      "recognition": {
-        "name": "Reconnaissance",
-        "detail": "Fais écouter un morceau, retrouve-le et ajoute-le"
-      },
       "challenges": {
         "name": "Défis",
         "detail": "Temps de pratique, séries, morceau à maîtriser entre amis"

@@ -29,7 +29,6 @@ export type PlanFeature =
   | 'unlimitedSongs'
   | 'unlimitedInstruments'
   | 'unlimitedGear'
-  | 'audioRecognition'
   | 'albumRecommendations'
   | 'tabs'
   | 'deezerPlayer'
@@ -93,7 +92,6 @@ export interface PlanConfig {
 /** Par personne, en base aussi : migration 20261126_usage_caps. */
 export const COVER_STORAGE_LIMIT_GB = 20;
 export const COVER_STORAGE_LIMIT_BYTES = COVER_STORAGE_LIMIT_GB * 1024 * 1024 * 1024;
-export const AUDIO_IDENTIFICATIONS_PER_DAY = 30;
 
 export const PLANS: Record<UserPlan, PlanConfig> = {
   free: {
@@ -119,7 +117,7 @@ export const PLANS: Record<UserPlan, PlanConfig> = {
     name: 'Pro',
     groups: [
       { key: 'progress', features: ['loops', 'autoTempo', 'tempoGoals', 'allPaths', 'compareTakes', 'monthRecap', 'advancedStats', 'recurringSessions'] },
-      { key: 'library', features: ['unlimitedSongs', 'unlimitedInstruments', 'unlimitedGear', 'audioRecognition', 'albumRecommendations', 'pdfSheets', 'stageMode', 'tabs'] },
+      { key: 'library', features: ['unlimitedSongs', 'unlimitedInstruments', 'unlimitedGear', 'albumRecommendations', 'pdfSheets', 'stageMode', 'tabs'] },
       { key: 'share', features: ['unlimitedFriends', 'coverStorage20', 'liveSessions', 'dataExport', 'proBadge'] },
     ],
     monthly: {

@@ -48,7 +48,7 @@ export function CguEn() {
             These Terms of Use set out the rules for using the Ostinara service and the rights and obligations of its users.
           </p>
           <p className="mt-3 text-sm text-muted-foreground/70">
-            Last updated: November 4, 2026
+            Last updated: December 26, 2026
           </p>
         </div>
       </div>
@@ -206,7 +206,7 @@ export function CguEn() {
                   },
                   {
                     name: "Pro",
-                    desc: "Unlimited access (20 GB of covers and 30 audio recognitions per day, per person), advanced statistics",
+                    desc: "Unlimited access (20 GB of covers per person), advanced statistics",
                   },
                   {
                     name: "Band",

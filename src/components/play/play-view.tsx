@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { useState, useCallback, useSyncExternalStore } from "react";
-import { AudioLines, Gauge, Timer } from "lucide-react";
+import { Gauge, Timer } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Metronome } from "@/components/practice/metronome/metronome";
@@ -279,8 +279,7 @@ export function PlayView({
 
   const [currentBpm, setCurrentBpm] = useState(initialBpm);
   const [tunerOpen, setTunerOpen] = useState(false);
-  // L'accordeur sert aux cordes ; un batteur ou un claviériste ne garde
-  // que la reconnaissance de morceau dans la feuille.
+  // L'accordeur sert aux cordes : pas de bouton pour qui ne joue que batterie ou clavier.
   const myInstruments = useMyInstruments();
   const hasStrings = ["guitar", "bass", "other"].some((i) => myInstruments.plays(i as "guitar" | "bass" | "other"));
 
@@ -487,18 +486,17 @@ export function PlayView({
           </h1>
 
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => setTunerOpen(true)}
-              aria-haspopup="dialog"
-              className="flex min-h-[38px] items-center gap-1.5 rounded-full border border-border px-3.5 text-[13px] font-semibold transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {hasStrings ? (
+            {/* Batterie et clavier ne s'accordent pas ici : pas de bouton. */}
+            {hasStrings && (
+              <button
+                onClick={() => setTunerOpen(true)}
+                aria-haspopup="dialog"
+                className="flex min-h-[38px] items-center gap-1.5 rounded-full border border-border px-3.5 text-[13px] font-semibold transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
                 <Gauge className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              ) : (
-                <AudioLines className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              )}
-              {hasStrings ? t("tune") : t("recognize")}
-            </button>
+                {t("tune")}
+              </button>
+            )}
 
             {isPracticing ? (
               /*
@@ -787,8 +785,6 @@ export function PlayView({
       <TunerSheet
         isOpen={tunerOpen}
         onClose={() => setTunerOpen(false)}
-        isPaid={isPaid}
-        showTuner={hasStrings}
       />
     </div>
   );

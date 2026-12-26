@@ -58,7 +58,7 @@ ostinara/
 │   │   │   ├── friends/          # Cercle d'amis
 │   │   │   ├── feed/             # Feed d'activite
 │   │   │   ├── jam/[id]/         # Session jam realtime
-│   │   │   ├── audio/            # Identification audio + accordeur
+│   │   │   ├── audio/            # Ancienne route, renvoie vers Jouer
 │   │   │   ├── pricing/          # Plans et tarifs
 │   │   │   ├── profile/edit/     # Edition profil
 │   │   │   └── account/subscription/ # Gestion abonnement
@@ -70,7 +70,6 @@ ostinara/
 │   │   │   ├── auth/callback/    # Callback OAuth Supabase
 │   │   │   ├── catalog/          # Recherche catalogue (Deezer)
 │   │   │   ├── tabs/             # Recherche tabs (Songsterr)
-│   │   │   ├── audio/identify/   # Identification audio (AudD.io)
 │   │   │   ├── push/subscribe/   # Push notifications
 │   │   │   ├── stripe/           # Checkout + portal + webhooks
 │   │   │   ├── cron/             # Rappels repetitions (daily 8h UTC)
@@ -90,7 +89,7 @@ ostinara/
 │   │   ├── rehearsals/           # Planning repetitions
 │   │   ├── challenges/           # Defis et leaderboard
 │   │   ├── jam/                  # Session jam realtime
-│   │   ├── audio/                # Identificateur + accordeur
+│   │   ├── audio/                # Accordeur
 │   │   ├── profile/              # Profil, favoris, liens sociaux
 │   │   ├── subscription/         # Pricing, upsell, gestion plan
 │   │   ├── pwa/                  # Push notifications, service worker
@@ -100,7 +99,7 @@ ostinara/
 │   │   ├── supabase/             # Clients browser + server + middleware
 │   │   ├── stripe/               # Config plans, clients server + browser
 │   │   ├── notifications/        # VAPID, envoi push, logs
-│   │   ├── hooks/                # useMetronome, useJamSession, useAudioRecorder, usePitchDetection, useBandChat
+│   │   ├── hooks/                # useMetronome, useJamSession, usePitchDetection, useBandChat
 │   │   ├── services/             # Deezer, Songsterr, tempo
 │   │   └── actions/              # 20 fichiers de server actions
 │   ├── types/
@@ -471,10 +470,10 @@ Les sections suivantes, jusqu'a « Dashboard », decrivent ce chantier ; les bil
 - **Ecran** : reste allume pendant la jam (`useWakeLock`)
 - **Session guidee** : le nom affiche d'une jam sans groupe (setlist perso), ouverte a tous les plans
 
-### Audio (`/audio`)
-- **Identification de morceaux** : enregistrement micro → API AudD.io → resultat avec infos du catalogue
+### Accordeur (feuille ouverte depuis Jouer)
 - **Accordeur guitare / basse** : detection de pitch en temps reel (autocorrelation ; FFT 4096 a partir de 50 Hz pour la guitare, 8192 a partir de 28 Hz pour la basse)
-- Accordeur gratuit ; identification de morceaux Pro/Band
+- Gratuit. Pas de bouton pour qui ne joue que batterie ou clavier
+- La reconnaissance de morceaux (AudD.io) a ete retiree en decembre 2026 : Shazam le fait mieux et gratuitement. Ne pas la remettre
 
 ### Profil (`/profile/edit`)
 - **4 onglets** : Profil / Favoris / Confidentialite / Integrations / Abonnement
@@ -1146,7 +1145,6 @@ Lectures serveur hors actions : `getHomeProgress` (`src/lib/home-progress.ts`), 
 | `/api/catalog/search` | GET | Recherche morceaux / albums (Deezer) | Auth |
 | `/api/tabs/search` | GET | Recherche tabs (Songsterr) | Pro/Band |
 | `/api/tabs/structure` | GET | Structure d'un tab (GP file) | Pro/Band |
-| `/api/audio/identify` | POST | Identification audio (AudD.io) | Pro/Band |
 | `/api/push/subscribe` | POST/DELETE | Gestion abonnements push | Auth |
 | `/api/stripe/checkout` | POST | Cree session Stripe Checkout | Auth |
 | `/api/stripe/portal` | POST | Cree session Stripe Customer Portal | Auth |
@@ -1170,7 +1168,6 @@ Lectures serveur hors actions : `getHomeProgress` (`src/lib/home-progress.ts`), 
 | **Songsterr** | Recherche de tabs, tempo/sections (piste JSON du CDN), piste a choisir par instrument (`findSongsterrTrack`) | API publique (pas de cle) |
 | **Wikidata / Wikipedia** | Fiche et article d'un album ou d'un artiste, line-up des groupes (`src/lib/services/wikipedia.ts`) : correspondance par l'ID Deezer (P2722 artiste, P2723 album), puis par le nom ; fr d'abord, en en secours ; textes sous CC BY-SA (attribution affichee) | API publiques (pas de cle), User-Agent obligatoire |
 | **Resend** | Email de confirmation de la liste d'attente | RESEND_API_KEY, EMAIL_FROM |
-| **AudD.io** | Identification audio | AUDD_API_TOKEN |
 | **Web Push (VAPID)** | Notifications push PWA | NEXT_PUBLIC_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT |
 
 ---
@@ -1181,7 +1178,6 @@ Lectures serveur hors actions : `getHomeProgress` (`src/lib/home-progress.ts`), 
 |------|---------|-------|
 | `useMetronome` | `src/lib/hooks/use-metronome.ts` | Metronome Web Audio avec scheduler (lookahead 25ms), support tap tempo, accents, subdivisions, mode silence |
 | `useJamSession` | `src/lib/hooks/use-jam-session.ts` | Realtime jam : presence, broadcast (metronome_sync, song_change, session_status), postgres_changes pour chat |
-| `useAudioRecorder` | `src/lib/hooks/use-audio-recorder.ts` | Enregistrement micro (MediaRecorder API, webm/opus, max 8s par defaut) |
 | `usePitchDetection` | `src/lib/hooks/use-pitch-detection.ts` | Detection de pitch par autocorrelation (`usePitchDetection(minFrequency)` : 50 Hz / FFT 4096 par defaut, `BASS_MIN_FREQUENCY` 28 Hz / FFT 8192 pour la basse ; A4=440Hz) |
 | `useBandChat` | `src/lib/hooks/use-band-chat.ts` | Chat realtime groupe/repetition via postgres_changes |
 
@@ -1231,9 +1227,6 @@ NEXT_PUBLIC_VAPID_PUBLIC_KEY=
 VAPID_PRIVATE_KEY=
 VAPID_SUBJECT=mailto:contact@ostinara.app
 
-# Audio Recognition (AudD.io)
-AUDD_API_TOKEN=
-
 # Emails transactionnels (Resend) — confirmation liste d'attente
 RESEND_API_KEY=
 EMAIL_FROM=                   # ex. "Ostinara <bonjour@mondomaine.fr>" (domaine verifie dans Resend)
@@ -1256,7 +1249,6 @@ EMAIL_FROM=                   # ex. "Ostinara <bonjour@mondomaine.fr>" (domaine 
 | Stats avancees | non | oui | oui |
 | Lecteur Deezer | oui | oui | oui |
 | Tablatures | non | oui | oui |
-| Identification audio | non | 30 essais par jour | 30 essais par jour |
 | Accordeur | oui | oui | oui |
 | Recommandations d'albums | non | oui | oui |
 | Groupes (bands) | non | non | oui |
@@ -1334,7 +1326,7 @@ export function ComponentName({ ... }: Props) {
 ### Navigation
 5 onglets definis dans `src/lib/navigation.ts` (`NAV_TABS`), chacun avec ses segments :
 - **Accueil** (`/accueil`)
-- **Jouer** (`/jouer`) : metronome, morceau, setlists, exercices, sessions ; accordeur / reconnaissance en feuille
+- **Jouer** (`/jouer`) : metronome, morceau, setlists, exercices, sessions ; accordeur en feuille
 - **Biblio** (`/biblio`) : Morceaux, Albums, Covers
 - **Commu** (`/commu`) : Feed, Covers, Albums, Amis, Defis, Groupes
 - **Profil** (`/profil`) : Progression, Badges, Matos, Reglages

@@ -4,15 +4,10 @@ import { useCallback, useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { InstrumentTuner } from "./instrument-tuner";
-import { SongIdentifier } from "./song-identifier";
-import { ProUpsell } from "@/components/subscription/pro-upsell";
 
 interface TunerSheetProps {
   isOpen: boolean;
   onClose: () => void;
-  isPaid: boolean;
-  /** Faux pour un batteur ou un claviériste : il ne reste que la reconnaissance. */
-  showTuner?: boolean;
 }
 
 /**
@@ -28,7 +23,7 @@ interface TunerSheetProps {
  * libere le micro a son demontage, l'onglet le gardait ouvert tant
  * qu'on n'avait pas change de segment.
  */
-export function TunerSheet({ isOpen, onClose, isPaid, showTuner = true }: TunerSheetProps) {
+export function TunerSheet({ isOpen, onClose }: TunerSheetProps) {
   const t = useTranslations("audio.sheet");
   const panelRef = useRef<HTMLDivElement>(null);
   // Le focus revient au bouton qui a ouvert la feuille, pas en haut de page.
@@ -89,7 +84,7 @@ export function TunerSheet({ isOpen, onClose, isPaid, showTuner = true }: TunerS
             id="tuner-sheet-title"
             className="font-display text-3xl font-extrabold uppercase leading-none tracking-[0.01em]"
           >
-            {showTuner ? t("tuner") : t("recognition")}
+            {t("tuner")}
           </h2>
           <button
             onClick={handleClose}
@@ -100,20 +95,8 @@ export function TunerSheet({ isOpen, onClose, isPaid, showTuner = true }: TunerS
           </button>
         </div>
 
-        <div className="space-y-5 px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] sm:pb-5">
-          {showTuner && <InstrumentTuner />}
-
-          {/* L'identification de morceau reste une fonction payante */}
-          {isPaid ? (
-            <div className={showTuner ? "border-t border-border pt-4" : ""}>
-              <SongIdentifier />
-            </div>
-          ) : (
-            <ProUpsell source="audio"
-              feature={t("upsell")}
-              description={t("upsellHint")}
-            />
-          )}
+        <div className="px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] sm:pb-5">
+          <InstrumentTuner />
         </div>
       </div>
     </div>
