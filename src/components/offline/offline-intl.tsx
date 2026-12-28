@@ -7,10 +7,18 @@ import offlineFr from "../../../messages/fr/offline.json";
 import offlineEn from "../../../messages/en/offline.json";
 import commonFr from "../../../messages/fr/common.json";
 import commonEn from "../../../messages/en/common.json";
+import chartsFr from "../../../messages/fr/charts.json";
+import chartsEn from "../../../messages/en/charts.json";
+import enumsFr from "../../../messages/fr/enums.json";
+import enumsEn from "../../../messages/en/enums.json";
+import repertoireFr from "../../../messages/fr/repertoire.json";
+import repertoireEn from "../../../messages/en/repertoire.json";
+import sheetsFr from "../../../messages/fr/sheets.json";
+import sheetsEn from "../../../messages/en/sheets.json";
 
 const MESSAGES = {
-  fr: { offline: offlineFr, common: commonFr },
-  en: { offline: offlineEn, common: commonEn },
+  fr: { offline: offlineFr, common: commonFr, charts: chartsFr, enums: enumsFr, repertoire: repertoireFr, sheets: sheetsFr },
+  en: { offline: offlineEn, common: commonEn, charts: chartsEn, enums: enumsEn, repertoire: repertoireEn, sheets: sheetsEn },
 } as const;
 
 /** La langue du cookie, a defaut celle du navigateur. */

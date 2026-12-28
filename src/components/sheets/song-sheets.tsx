@@ -28,6 +28,11 @@ type SheetError = "wrongType" | "tooLarge" | "unreadable" | "deviceFull" | "save
 
 interface SongSheetsProps extends SheetSong {
   isPro: boolean;
+  /**
+   * Version hors ligne : le compte vient de la copie (sans reseau, une session
+   * expiree ne se renouvelle pas), et on lit sans rien modifier.
+   */
+  offline?: { userId: string; heading: string };
 }
 
 /**
@@ -35,7 +40,7 @@ interface SongSheetsProps extends SheetSong {
  * En ajouter est Pro et Band ; celles deja la restent lisibles apres un retour
  * en Free. A remonter a chaque morceau (`key`).
  */
-export function SongSheets({ songId, title, artist, isPro }: SongSheetsProps) {
+export function SongSheets({ songId, title, artist, isPro, offline }: SongSheetsProps) {
   const t = useTranslations("sheets");
   const [userId, setUserId] = useState<string | null>(null);
   const [sheets, setSheets] = useState<SongSheet[]>([]);
@@ -50,14 +55,14 @@ export function SongSheets({ songId, title, artist, isPro }: SongSheetsProps) {
   const [confirming, setConfirming] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const offlineUserId = offline?.userId;
   const selected = sheets.find((sheet) => sheet.id === selectedId) ?? null;
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       // La session du navigateur, pas le serveur : les partitions s'ouvrent sans reseau.
-      const { data } = await createClient().auth.getSession();
-      const id = data.session?.user.id ?? null;
+      const id = offlineUserId ?? (await createClient().auth.getSession()).data.session?.user.id ?? null;
       const mine = id ? await listSheets(id, { songId, title, artist }) : [];
       if (cancelled) return;
       setUserId(id);
@@ -68,7 +73,7 @@ export function SongSheets({ songId, title, artist, isPro }: SongSheetsProps) {
     return () => {
       cancelled = true;
     };
-  }, [songId, title, artist]);
+  }, [songId, title, artist, offlineUserId]);
 
   useEffect(() => {
     if (!selectedId) return;
@@ -156,10 +161,13 @@ export function SongSheets({ songId, title, artist, isPro }: SongSheetsProps) {
     }
   };
 
+  // Hors ligne, un morceau sans partition n'en parle pas.
+  if (offline && sheets.length === 0) return null;
   if (!ready) return <p className="py-2 text-sm text-muted-foreground">{t("loading")}</p>;
 
   return (
     <div className="space-y-3">
+      {offline && <h2 className="font-display text-2xl font-extrabold uppercase leading-none">{offline.heading}</h2>}
       {sheets.length > 1 && (
         <div className="flex flex-wrap gap-2">
           {sheets.map((sheet) => (
@@ -204,6 +212,7 @@ export function SongSheets({ songId, title, artist, isPro }: SongSheetsProps) {
           ) : (
             <div className="flex items-center gap-1">
               <p className="min-w-0 flex-1 truncate text-sm font-semibold">{selected.name}</p>
+              {!offline && (<>
               <button
                 type="button"
                 onClick={() => setRenaming(selected.name)}
@@ -222,6 +231,7 @@ export function SongSheets({ songId, title, artist, isPro }: SongSheetsProps) {
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>
+              </>)}
             </div>
           )}
 
@@ -287,7 +297,7 @@ export function SongSheets({ songId, title, artist, isPro }: SongSheetsProps) {
         </>
       )}
 
-      {isPro ? (
+      {offline ? null : isPro ? (
         sheets.length < SHEETS_PER_SONG ? (
           <div>
             <input

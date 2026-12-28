@@ -1,3 +1,5 @@
+import type { AgendaEvent } from "@/lib/agenda";
+
 // Types pour les morceaux
 export type SongDifficulty = 'beginner' | 'intermediate' | 'advanced' | 'expert';
 export type SongStatus = 'want_to_learn' | 'learning' | 'mastered';
@@ -2825,8 +2827,64 @@ export interface OfflineSnapshot {
   generatedAt: string;
   userId: string;
   songs: Song[];
-  sessions: PracticeSessionWithSong[];
+  sessions: OfflineSession[];
   stats: PracticeStats;
+  // Absents des copies faites avant janvier 2027.
+  /** Mes feuilles de paroles et d'accords, par morceau. */
+  charts?: Record<string, OfflineChart>;
+  agenda?: AgendaEvent[];
+  setlists?: OfflineSetlist[];
+  /** Mes groupes et leur repertoire. */
+  bands?: OfflineBand[];
+}
+
+export type OfflineSession = PracticeSession & { song: Pick<Song, "id" | "title" | "artist"> | null };
+
+export interface OfflineChart {
+  content: string;
+  transpose: number;
+}
+
+export type OfflineSetlistItem = Pick<SetlistItem, "id" | "position" | "item_type"> & {
+  song_id: string | null;
+  song_title: string | null;
+  song_artist: string | null;
+  section_name: string | null;
+  exercise_name: string | null;
+  notes: string | null;
+  bpm: number | null;
+  band_song_id: string | null;
+};
+
+export interface OfflineSetlist {
+  id: string;
+  name: string;
+  bandName: string | null;
+  concert_date: string | null;
+  items: OfflineSetlistItem[];
+}
+
+export interface OfflineBandSong {
+  id: string;
+  title: string;
+  artist: string | null;
+  cover_url: string | null;
+  key_note: number | null;
+  key_mode: MusicalMode | null;
+  bpm: number | null;
+  tuning: string | null;
+  capo: number | null;
+  structure: PlayedSection[];
+  notes: string | null;
+  /** Ma note, sur mon poste. */
+  myNote: string | null;
+  chart: OfflineChart | null;
+}
+
+export interface OfflineBand {
+  id: string;
+  name: string;
+  songs: OfflineBandSong[];
 }
 
 /** Une session enregistree sans reseau, en attente d'envoi. */

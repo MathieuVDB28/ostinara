@@ -1,55 +1,61 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
-import { INTL_LOCALE, isLocale } from "@/i18n/config";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useTranslations } from "next-intl";
+import { eventDay, type AgendaEvent } from "@/lib/agenda";
 import { MAX_SYNC_ATTEMPTS, readQueue, readSnapshot } from "@/lib/offline/db";
-import { songTempoProgress } from "@/lib/song-progress";
+import { parseOfflineRoute, type OfflineTab } from "@/lib/offline/route";
 import { listSavedStages, type SavedStage } from "@/lib/offline/stage";
+import { rehearsalSongKey } from "@/lib/rehearsal-log";
 import { stageHref } from "@/lib/stage";
+import { deviceTimeZone } from "@/lib/time-zone";
 import type { OfflineSnapshot, QueuedPracticeSession } from "@/types";
+import { Cover } from "@/components/ui/cover";
 import { Icon } from "@/components/ui/icon";
+import { BackLink, Empty, EventRow, HEADING, LABEL, useMinutes, useOfflineLocale } from "./offline-kit";
+import { OfflineLibrary, OfflineSetlistView } from "./offline-library";
+import { OfflineBandSongView, OfflineSong } from "./offline-song";
 
 /**
- * Ce qu'on peut faire sans reseau.
+ * Ostinara sans reseau.
  *
- * Une salle de repet' au sous-sol, c'est zero barre. Cette page est ce
- * que l'app installee affiche a ce moment-la, a la place de l'erreur du
- * navigateur : la bibliotheque, le journal, et le compte des sessions
- * qui attendent d'etre envoyees.
- *
- * Tout vient d'IndexedDB. Aucune requete n'est tentee : ce serait un
- * spinner de plus devant quelqu'un qui sait deja qu'il n'a pas de reseau.
+ * Une salle de repet' au sous-sol, c'est zero barre. Cette page est ce que
+ * l'app installee affiche a ce moment-la : accueil, biblio et agenda, lus dans
+ * IndexedDB. Aucune requete n'est tentee : ce serait un spinner de plus devant
+ * quelqu'un qui sait deja qu'il n'a pas de reseau. Les ecrans : lib/offline/route.
  */
 
-type OfflineTab = "library" | "journal";
+const TABS: { tab: OfflineTab; hash: string; icon: string }[] = [
+  { tab: "home", hash: "#accueil", icon: "home" },
+  { tab: "library", hash: "#biblio", icon: "library" },
+  { tab: "agenda", hash: "#agenda", icon: "calendar_month" },
+];
 
-function formatMinutes(minutes: number, tc: (key: "duration.minutes" | "duration.hours" | "duration.hoursMinutes", values: Record<string, number>) => string): string {
-  if (minutes < 60) return tc("duration.minutes", { m: minutes });
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return rest > 0 ? tc("duration.hoursMinutes", { h: hours, m: rest }) : tc("duration.hours", { h: hours });
+function subscribeHash(notify: () => void) {
+  window.addEventListener("hashchange", notify);
+  window.addEventListener("popstate", notify);
+  return () => {
+    window.removeEventListener("hashchange", notify);
+    window.removeEventListener("popstate", notify);
+  };
 }
 
-function formatDay(iso: string, intlLocale: string): string {
-  return new Date(iso).toLocaleDateString(intlLocale, {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  });
+/** La vraie page a cette adresse ; depuis /offline meme, l'accueil. */
+function leaveOffline() {
+  if (window.location.pathname === "/offline") window.location.href = "/accueil";
+  else window.location.reload();
 }
 
 export function OfflineView() {
   const t = useTranslations("offline.view");
-  const tc = useTranslations("common");
-  // La page est pre-rendue : la langue vient du fournisseur client (OfflineIntl).
-  const locale = useLocale();
-  const intlLocale = INTL_LOCALE[isLocale(locale) ? locale : "fr"];
+  const locale = useOfflineLocale();
+  const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
+  // Revenu, pas « present » : un wifi sans internet se dit en ligne lui aussi.
+  const [online, setOnline] = useState(false);
   const [snapshot, setSnapshot] = useState<OfflineSnapshot | null>(null);
   const [queue, setQueue] = useState<QueuedPracticeSession[]>([]);
   const [stages, setStages] = useState<SavedStage[]>([]);
   const [loaded, setLoaded] = useState(false);
-  const [tab, setTab] = useState<OfflineTab>("library");
 
   useEffect(() => {
     let cancelled = false;
@@ -67,69 +73,237 @@ export function OfflineView() {
     };
   }, []);
 
+  useEffect(() => {
+    const back = () => setOnline(true);
+    const gone = () => setOnline(false);
+    window.addEventListener("online", back);
+    window.addEventListener("offline", gone);
+    return () => {
+      window.removeEventListener("online", back);
+      window.removeEventListener("offline", gone);
+    };
+  }, []);
+
+  // Changer d'ecran repart du haut, comme une page.
+  // Accolades voulues : Chrome rend une promesse, que React prendrait pour un nettoyage.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [hash]);
+
   const bestBpm = useMemo(() => {
     const map = new Map<string, number>();
     for (const session of snapshot?.sessions ?? []) {
       if (!session.song_id || session.bpm_achieved === null) continue;
-      map.set(
-        session.song_id,
-        Math.max(map.get(session.song_id) ?? 0, session.bpm_achieved)
-      );
+      map.set(session.song_id, Math.max(map.get(session.song_id) ?? 0, session.bpm_achieved));
     }
     return map;
   }, [snapshot]);
 
-  const learning = (snapshot?.songs ?? []).filter(
-    (song) => song.status === "learning"
-  );
-  const others = (snapshot?.songs ?? []).filter(
-    (song) => song.status !== "learning"
-  );
+  // Avant le montage, l'adresse n'est pas connue (page pre-rendue).
+  const route = loaded
+    ? parseOfflineRoute(hash, window.location.pathname, window.location.search)
+    : ({ tab: "home" } as const);
+  const pending = queue.filter((entry) => entry.attempts < MAX_SYNC_ATTEMPTS).length;
 
-  const pending = queue.filter((entry) => entry.attempts < MAX_SYNC_ATTEMPTS);
+  let screen: React.ReactNode;
+  if (!loaded) screen = <div className="h-40 animate-pulse rounded-2xl bg-muted" />;
+  else if (!snapshot) {
+    screen = (
+      <div className="p-6 text-center">
+        <p className="font-semibold">{t("nothing")}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{t("nothingHint")}</p>
+      </div>
+    );
+  } else if (route.tab === "agenda") screen = <AgendaScreen snapshot={snapshot} />;
+  else if (route.tab === "home") screen = <HomeScreen snapshot={snapshot} />;
+  else if (route.song) {
+    const song = snapshot.songs.find((one) => one.id === route.song);
+    screen = song ? <OfflineSong key={song.id} song={song} snapshot={snapshot} bestBpm={bestBpm.get(song.id) ?? null} /> : <Missing />;
+  } else if (route.bandSong) {
+    const band = snapshot.bands?.find((one) => one.songs.some((song) => song.id === route.bandSong));
+    const song = band?.songs.find((one) => one.id === route.bandSong);
+    const key = song && rehearsalSongKey(song.title, song.artist);
+    screen =
+      band && song ? (
+        <OfflineBandSongView
+          key={song.id}
+          song={song}
+          bandId={band.id}
+          snapshot={snapshot}
+          mine={snapshot.songs.find((one) => rehearsalSongKey(one.title, one.artist) === key) ?? null}
+        />
+      ) : (
+        <Missing />
+      );
+  } else if (route.setlist) {
+    const setlist = snapshot.setlists?.find((one) => one.id === route.setlist);
+    screen = setlist ? <OfflineSetlistView setlist={setlist} snapshot={snapshot} stages={stages} /> : <Missing />;
+  } else screen = <OfflineLibrary key={route.shelf} snapshot={snapshot} bestBpm={bestBpm} shelf={route.shelf} />;
 
   return (
-    <main className="mx-auto max-w-2xl p-4 pb-16">
-      <header className="mb-6">
-        <p className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-          <Icon name="cloud_off" className="h-[20px] w-[20px]" />
-          {t("offline")}
+    <div className="mx-auto max-w-2xl p-4 pb-[calc(7rem+env(safe-area-inset-bottom))]">
+      <header className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border pb-3 text-sm">
+        <p className="flex items-center gap-2 font-semibold" role="status">
+          <Icon name={online ? "check_circle" : "cloud_off"} className="h-[18px] w-[18px]" />
+          {online ? t("backOnline") : t("offline")}
         </p>
-        <h1 className="mt-1 font-display text-5xl font-extrabold uppercase leading-none">Ostinara</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="text-muted-foreground">
           {snapshot
             ? t("copyOf", {
-                date: new Date(snapshot.generatedAt).toLocaleString(intlLocale, {
-                  day: "numeric",
-                  month: "short",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                }),
+                date: new Date(snapshot.generatedAt).toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
               })
-            : t("noCopy")}
+            : loaded && t("noCopy")}
         </p>
+        <button
+          type="button"
+          onClick={leaveOffline}
+          className={`ml-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 font-semibold ${online ? "bg-primary text-primary-foreground" : "border border-border hover:bg-accent"}`}
+        >
+          <Icon name="refresh" className="h-4 w-4" />
+          {online ? t("openOnline") : t("retry")}
+        </button>
+        {queue.length > 0 && <p className="tabular w-full text-muted-foreground">{t("pending", { count: pending })}</p>}
       </header>
 
-      {queue.length > 0 && (
-        <p className="mb-5 flex items-center gap-2 border-y border-border py-2.5 text-sm">
-          <Icon name="cloud_upload" className="h-[18px] w-[18px] text-muted-foreground" />
-          <span className="tabular">
-            {t("pending", { count: pending.length })}
-          </span>
-        </p>
+      <main>
+        {screen}
+        {loaded && route.tab === "home" && stages.length > 0 && (
+          <section className="mt-8">
+            <h2 className={`${HEADING} mb-2`}>{t("stages")}</h2>
+            <ul>
+              {stages.map((stage) => (
+                <li key={stage.id}>
+                  {/* Un vrai chargement de page : c'est lui que le service worker sait servir. */}
+                  <a href={stageHref(stage.id)} className="flex min-h-[48px] items-center border-b border-border font-semibold hover:underline">
+                    {stage.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </main>
+
+      {snapshot && (
+        <nav
+          aria-label={t("nav")}
+          className="glass fixed bottom-[calc(env(safe-area-inset-bottom)+12px)] left-1/2 z-40 flex -translate-x-1/2 items-center gap-0.5 rounded-full p-1"
+        >
+          {TABS.map(({ tab, hash: href, icon }) => (
+            <a
+              key={tab}
+              href={href}
+              aria-current={route.tab === tab ? "page" : undefined}
+              className={`flex h-11 items-center justify-center rounded-full ${
+                route.tab === tab
+                  ? "w-16 bg-secondary text-foreground shadow-[inset_0_0_0_1px_var(--border)]"
+                  : "w-[52px] text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Icon name={icon} className="h-[22px] w-[22px]" />
+              <span className="sr-only">{t(tab)}</span>
+            </a>
+          ))}
+        </nav>
+      )}
+    </div>
+  );
+}
+
+function Missing() {
+  const t = useTranslations("offline.view");
+  return (
+    <>
+      <BackLink href="#biblio" />
+      <Empty>{t("missing")}</Empty>
+    </>
+  );
+}
+
+function upcomingEvents(snapshot: OfflineSnapshot): AgendaEvent[] {
+  return (snapshot.agenda ?? []).filter((event) => !event.done && new Date(event.ends_at).getTime() > Date.now());
+}
+
+const hasSetlist = (snapshot: OfflineSnapshot, event: AgendaEvent) =>
+  Boolean(snapshot.setlists?.some((setlist) => setlist.id === event.setlistId));
+
+function EventsByDay({ snapshot, events }: { snapshot: OfflineSnapshot; events: AgendaEvent[] }) {
+  const locale = useOfflineLocale();
+  const zone = deviceTimeZone();
+  const days = new Map<string, AgendaEvent[]>();
+  for (const event of events) {
+    const day = eventDay(event, zone);
+    days.set(day, [...(days.get(day) ?? []), event]);
+  }
+  return [...days].map(([day, list]) => (
+    <section key={day} className="mt-5">
+      <h3 className="font-display text-xl font-bold uppercase">
+        {new Date(`${day}T00:00:00Z`).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}
+      </h3>
+      <ul>
+        {list.map((event) => (
+          <EventRow key={event.key} event={event} hasSetlist={hasSetlist(snapshot, event)} />
+        ))}
+      </ul>
+    </section>
+  ));
+}
+
+function AgendaScreen({ snapshot }: { snapshot: OfflineSnapshot }) {
+  const t = useTranslations("offline.view");
+  const events = upcomingEvents(snapshot);
+  return (
+    <>
+      <h1 className="font-display text-5xl font-extrabold uppercase leading-[0.9]">{t("agenda")}</h1>
+      {events.length > 0 ? <EventsByDay snapshot={snapshot} events={events} /> : <Empty>{t("noAgenda")}</Empty>}
+    </>
+  );
+}
+
+function HomeScreen({ snapshot }: { snapshot: OfflineSnapshot }) {
+  const t = useTranslations("offline.view");
+  const tc = useTranslations("common");
+  const locale = useOfflineLocale();
+  const minutes = useMinutes();
+  const next = upcomingEvents(snapshot).slice(0, 2);
+  const learning = snapshot.songs.filter((song) => song.status === "learning").slice(0, 6);
+  const stats: [string, string][] = [
+    [t("streak"), tc("duration.days", { d: snapshot.stats.currentStreak })],
+    [t("thisWeek"), minutes(snapshot.stats.minutesThisWeek)],
+    [t("songs"), String(snapshot.songs.length)],
+  ];
+  return (
+    <>
+      <h1 className="font-display text-5xl font-extrabold uppercase leading-[0.9]">Ostinara</h1>
+      <dl className="mt-5 grid grid-cols-3 gap-3 border-y border-border py-3">
+        {stats.map(([label, value]) => (
+          <div key={label} className="flex flex-col-reverse gap-1">
+            <dt className={LABEL}>{label}</dt>
+            <dd className="tabular font-display text-[28px] font-bold leading-none">{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {next.length > 0 && (
+        <section className="mt-8">
+          <h2 className={HEADING}>{t("next")}</h2>
+          <EventsByDay snapshot={snapshot} events={next} />
+        </section>
       )}
 
-      {stages.length > 0 && (
-        <section className="mb-6">
-          <h2 className="mb-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-            {t("stages")}
-          </h2>
+      {learning.length > 0 && (
+        <section className="mt-8">
+          <h2 className={`${HEADING} mb-2`}>{t("learning")}</h2>
           <ul>
-            {stages.map((stage) => (
-              <li key={stage.id}>
-                {/* Un vrai chargement de page : c'est lui que le service worker sait servir. */}
-                <a href={stageHref(stage.id)} className="flex min-h-[48px] items-center border-b border-border font-semibold hover:underline">
-                  {stage.name}
+            {learning.map((song) => (
+              <li key={song.id} className="border-b border-border">
+                <a href={`#morceau/${song.id}`} className="flex items-center gap-3 py-2.5 hover:bg-accent/50">
+                  <Cover src={song.cover_url} className="h-12 w-12 rounded-md" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">{song.title}</span>
+                    <span className="block truncate text-sm text-muted-foreground">{song.artist}</span>
+                  </span>
+                  <Icon name="chevron_right" className="h-4 w-4 text-muted-foreground" />
                 </a>
               </li>
             ))}
@@ -137,159 +311,27 @@ export function OfflineView() {
         </section>
       )}
 
-      {!loaded ? (
-        <div className="h-40 animate-pulse rounded-2xl bg-muted" />
-      ) : !snapshot ? (
-        <div className="p-6 text-center">
-          <p className="font-semibold">{t("nothing")}</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("nothingHint")}
-          </p>
-        </div>
-      ) : (
-        <>
-          {/* Le resume : ce que le journal dit, meme sans serveur. */}
-          <dl className="mb-6 grid grid-cols-3 gap-3 border-y border-border py-3">
-            <div className="flex flex-col-reverse gap-1">
-              <dt className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">{t("streak")}</dt>
-              <dd className="tabular font-display text-[28px] font-bold leading-none">
-                {tc("duration.days", { d: snapshot.stats.currentStreak })}
-              </dd>
-            </div>
-            <div className="flex flex-col-reverse gap-1">
-              <dt className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">{t("thisWeek")}</dt>
-              <dd className="tabular font-display text-[28px] font-bold leading-none">
-                {formatMinutes(snapshot.stats.minutesThisWeek, tc)}
-              </dd>
-            </div>
-            <div className="flex flex-col-reverse gap-1">
-              <dt className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">{t("songs")}</dt>
-              <dd className="tabular font-display text-[28px] font-bold leading-none">
-                {snapshot.songs.length}
-              </dd>
-            </div>
-          </dl>
-
-          <div className="mb-4 flex gap-1 rounded-xl bg-accent/50 p-1">
-            {(
-              [
-                { value: "library", label: t("library") },
-                { value: "journal", label: t("journal") },
-              ] as const
-            ).map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => setTab(option.value)}
-                aria-current={tab === option.value ? "page" : undefined}
-                className={`flex min-h-[40px] flex-1 items-center justify-center rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                  tab === option.value
-                    ? "bg-card text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-
-          {tab === "library" ? (
-            <div className="space-y-5">
-              <OfflineSongList
-                title={t("learning")}
-                songs={learning}
-                bestBpm={bestBpm}
-              />
-              <OfflineSongList
-                title={t("rest")}
-                songs={others}
-                bestBpm={bestBpm}
-              />
-            </div>
-          ) : (
-            <ul className="space-y-2">
-              {snapshot.sessions.slice(0, 50).map((session) => (
-                <li
-                  key={session.id}
-                  className="flex items-baseline justify-between gap-3 border-b border-border py-2.5"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">
-                      {session.song?.title ?? t("freeSession")}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {formatDay(session.practiced_at, intlLocale)}
-                    </p>
-                  </div>
-                  <p className="tabular shrink-0 text-sm text-muted-foreground">
-                    {formatMinutes(session.duration_minutes, tc)}
-                    {session.bpm_achieved ? (
-                      <span className="ml-2 font-semibold text-primary">
-                        {session.bpm_achieved} BPM
-                      </span>
-                    ) : null}
+      {snapshot.sessions.length > 0 && (
+        <section className="mt-8">
+          <h2 className={`${HEADING} mb-2`}>{t("lastSessions")}</h2>
+          <ul>
+            {snapshot.sessions.slice(0, 10).map((session) => (
+              <li key={session.id} className="flex items-baseline justify-between gap-3 border-b border-border py-2.5">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold">{session.song?.title ?? t("freeSession")}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {new Date(session.practiced_at).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" })}
                   </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
-      )}
-
-      <button
-        type="button"
-        onClick={() => window.location.reload()}
-        className="mt-8 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-input px-4 py-2.5 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <Icon name="refresh" className="h-[20px] w-[20px]" />
-        {t("retry")}
-      </button>
-    </main>
-  );
-}
-
-interface OfflineSongListProps {
-  title: string;
-  songs: OfflineSnapshot["songs"];
-  bestBpm: Map<string, number>;
-}
-
-function OfflineSongList({ title, songs, bestBpm }: OfflineSongListProps) {
-  if (songs.length === 0) return null;
-
-  return (
-    <section>
-      <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        {title}
-        <span className="tabular ml-2 font-normal">{songs.length}</span>
-      </h2>
-      <ul className="space-y-2">
-        {songs.map((song) => {
-          const tempo = songTempoProgress(song, bestBpm.get(song.id) ?? null);
-          return (
-            <li
-              key={song.id}
-              className="flex items-center gap-3 border-b border-border py-2.5"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">{song.title}</p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {song.artist}
-                  {song.tuning ? ` · ${song.tuning}` : ""}
-                  {song.capo_position > 0 ? ` · Capo ${song.capo_position}` : ""}
+                </div>
+                <p className="tabular shrink-0 text-sm text-muted-foreground">
+                  {minutes(session.duration_minutes)}
+                  {session.bpm_achieved ? <span className="ml-2 font-semibold text-primary">{session.bpm_achieved} BPM</span> : null}
                 </p>
-              </div>
-              {tempo && (
-                <span className="tabular shrink-0 text-xs font-semibold text-primary">
-                  {tempo.achieved}
-                  <span className="text-muted-foreground">/{tempo.target}</span>
-                  <span className="sr-only"> BPM</span>
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
   );
 }

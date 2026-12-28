@@ -80,6 +80,15 @@ export async function listSheets(userId: string, song: SheetSong): Promise<SongS
   }
 }
 
+/** Ce compte a-t-il des partitions sur cet appareil ? */
+export async function hasSheets(userId: string): Promise<boolean> {
+  try {
+    return ((await run<number>("readonly", (meta) => meta.index("userId").count(userId))) ?? 0) > 0;
+  } catch {
+    return false;
+  }
+}
+
 export async function readSheetFile(id: string): Promise<Blob | null> {
   try {
     return (await run<Blob | undefined>("readonly", (_meta, files) => files.get(id))) ?? null;

@@ -23,6 +23,8 @@ import {
   resetQueueAttempts,
   writeSnapshot,
 } from "@/lib/offline/db";
+import { hasSheets } from "@/lib/offline/song-sheets";
+import { warmPdfWorker } from "@/lib/pdf";
 import type {
   CreatePracticeSessionInput,
   OfflineSnapshot,
@@ -43,6 +45,9 @@ import { Icon } from "@/components/ui/icon";
  *   2. accepter une session enregistree sans reseau, et la garder ;
  *   3. l'envoyer des que le reseau revient, sans rien demander.
  */
+
+/** Revenir dans l'onglet ne retelecharge pas une copie de moins d'une minute. */
+const SNAPSHOT_FRESH_MS = 60_000;
 
 interface OfflineValue {
   /** Le compte connecte ; `null` hors du provider. */
@@ -116,6 +121,8 @@ export function OfflineProvider({ userId, children }: { userId: string; children
   // vidages concurrents. Le second attend le premier.
   const syncingRef = useRef<Promise<void> | null>(null);
 
+  const refreshedAtRef = useRef(0);
+
   const refreshSnapshot = useCallback(async () => {
     try {
       const response = await fetch("/api/offline/snapshot", {
@@ -125,6 +132,7 @@ export function OfflineProvider({ userId, children }: { userId: string; children
       const fresh = (await response.json()) as OfflineSnapshot;
       await writeSnapshot(fresh);
       setSnapshot(fresh);
+      refreshedAtRef.current = Date.now();
     } catch {
       // Hors ligne : l'instantane precedent reste valable, c'est tout
       // l'interet d'en avoir un.
@@ -248,6 +256,11 @@ export function OfflineProvider({ userId, children }: { userId: string; children
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Les partitions vivent deja ici : il ne manque que le moteur qui les affiche.
+  useEffect(() => {
+    void hasSheets(userId).then((has) => (has ? warmPdfWorker() : undefined));
+  }, [userId]);
+
   // Le retour du reseau vide la file, sans rien demander.
   useEffect(() => {
     const handleOnline = () => {
@@ -274,7 +287,7 @@ export function OfflineProvider({ userId, children }: { userId: string; children
    */
   useEffect(() => {
     const handleVisibility = () => {
-      if (document.visibilityState === "visible" && navigator.onLine) {
+      if (document.visibilityState === "visible" && navigator.onLine && Date.now() - refreshedAtRef.current > SNAPSHOT_FRESH_MS) {
         void refreshSnapshot();
       }
     };
@@ -349,6 +362,13 @@ function OfflineBanner() {
           className={`h-[18px] w-[18px] ${isSyncing ? "animate-spin" : ""}`}
         />
         <span>{label}</span>
+
+        {!isOnline && (
+          // Un vrai chargement : le service worker garde cette page.
+          <a href="/offline" className="ml-1 rounded-lg px-2 py-1 text-xs font-semibold text-foreground underline-offset-2 hover:underline">
+            {t("open")}
+          </a>
+        )}
 
         {isOnline && !isSyncing && (pending.length > 0 || stuck.length > 0) && (
           <button

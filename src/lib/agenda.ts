@@ -14,6 +14,8 @@ export interface AgendaEvent {
   day: string | null;
   location: string | null;
   href: string;
+  /** Ce qu'on y joue : la setlist de la repete, ou celle du concert. */
+  setlistId: string | null;
   done: boolean;
 }
 
@@ -55,7 +57,7 @@ export async function loadAgenda(db: SupabaseClient, userId: string, from: Date,
     bandIds.length
       ? db
           .from("rehearsals")
-          .select("id, title, date, end_date, location, status, band:bands(name), mine:rehearsal_participants!inner(user_id, status)")
+          .select("id, title, date, end_date, location, setlist_id, status, band:bands(name), mine:rehearsal_participants!inner(user_id, status)")
           .in("band_id", bandIds)
           .neq("status", "cancelled")
           .eq("mine.user_id", userId)
@@ -98,12 +100,13 @@ export async function loadAgenda(db: SupabaseClient, userId: string, from: Date,
       day: null,
       location: row.location,
       href: `/jouer?planned=${row.id}`,
+      setlistId: null,
       done: row.mine[0]?.state === "done",
     });
   }
 
   for (const row of (rehearsals.data ?? []) as unknown as {
-    id: string; title: string; date: string; end_date: string | null; location: string | null; status: string; band: Band;
+    id: string; title: string; date: string; end_date: string | null; location: string | null; setlist_id: string | null; status: string; band: Band;
   }[]) {
     events.push({
       key: `rehearsal-${row.id}`,
@@ -115,6 +118,7 @@ export async function loadAgenda(db: SupabaseClient, userId: string, from: Date,
       day: null,
       location: row.location,
       href: `/setlists/rehearsals/${row.id}`,
+      setlistId: row.setlist_id,
       done: row.status === "completed",
     });
   }
@@ -133,6 +137,7 @@ export async function loadAgenda(db: SupabaseClient, userId: string, from: Date,
       day: row.concert_time ? null : row.concert_date,
       location: [row.venue, row.city].filter(Boolean).join(", ") || null,
       href: `/setlists/${row.id}`,
+      setlistId: row.id,
       done: false,
     });
   }
