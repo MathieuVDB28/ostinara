@@ -1,6 +1,7 @@
 import { getExercises } from "@/lib/actions/exercises";
 import { getPracticeStats } from "@/lib/actions/practice";
 import { loadAgenda } from "@/lib/agenda";
+import { offlineAlbums } from "@/lib/offline/changes";
 import { PROFILE_INSTRUMENTS_SELECT } from "@/lib/instruments";
 import { PATHS_BY_ID, pathKeys } from "@/lib/paths/catalog";
 import { getMyPaths, getPathExercises, getPathSessionItems } from "@/lib/paths/server";
@@ -15,6 +16,7 @@ import type {
   OfflineSetlistItem,
   OfflineSnapshot,
   ProfileInstrument,
+  RehearsalRsvpStatus,
   RoutineItem,
   RoutineWithItems,
   Song,
@@ -76,8 +78,9 @@ export async function loadOfflineSnapshot(db: Db, userId: string): Promise<Offli
   const bandIds = bands.map((band) => band.id);
   const mine = `and(user_id.eq.${userId},band_id.is.null)`;
 
-  const [songs, sessions, charts, settings, setlists, bandSongs, agenda, stats, profile, routines, exercises, paths] = await Promise.all([
-    db.from("songs").select("*").eq("user_id", userId).order("created_at", { ascending: false }),
+  const albumColumns = "id, album_name, artist_name, cover_url, deezer_id, release_date, total_tracks";
+  const [songs, sessions, charts, settings, setlists, bandSongs, agenda, stats, profile, routines, exercises, paths, tasks, rsvp, reviews, toListen] = await Promise.all([
+    db.from("songs").select("*, parts:song_parts(instrument, status, progress_percent)").eq("user_id", userId).order("created_at", { ascending: false }),
     db
       .from("practice_sessions")
       .select("*, song:songs(id, title, artist)")
@@ -110,9 +113,26 @@ export async function loadOfflineSnapshot(db: Db, userId: string): Promise<Offli
     db.from("routines").select("*, items:routine_items(*)").eq("user_id", userId).order("updated_at", { ascending: false }),
     getExercises(),
     loadPaths(db, userId),
+    bandIds.length
+      ? db
+          .from("rehearsal_tasks")
+          .select("id, band_id, content, assignee_id")
+          .in("band_id", bandIds)
+          .is("done_at", null)
+          .or(`assignee_id.is.null,assignee_id.eq.${userId}`)
+          .order("created_at")
+      : Promise.resolve({ data: [], error: null }),
+    db
+      .from("rehearsal_participants")
+      .select("rehearsal_id, status, rehearsal:rehearsals!inner(date)")
+      .eq("user_id", userId)
+      .gte("rehearsal.date", new Date(Date.now() - DAY).toISOString()),
+    db.from("album_reviews").select(`${albumColumns}, rating, review`).eq("user_id", userId).order("created_at", { ascending: false }),
+    db.from("album_wishlist").select(albumColumns).eq("user_id", userId).order("created_at", { ascending: false }),
   ]);
   const error =
-    songs.error ?? sessions.error ?? charts.error ?? settings.error ?? setlists.error ?? bandSongs.error ?? profile.error ?? routines.error;
+    songs.error ?? sessions.error ?? charts.error ?? settings.error ?? setlists.error ?? bandSongs.error ?? profile.error ?? routines.error ??
+    tasks.error ?? rsvp.error ?? reviews.error ?? toListen.error;
   if (error) throw error;
   // getPracticeStats rend des zeros quand sa lecture echoue.
   if (stats.totalSessions === 0 && (sessions.data ?? []).length > 0) throw new Error("practice stats unavailable");
@@ -170,5 +190,14 @@ export async function loadOfflineSnapshot(db: Db, userId: string): Promise<Offli
       exercise_count: routine.items.filter((item) => item.item_type === "exercise").length,
     })),
     paths,
+    tasks: (tasks.data ?? []).map((task) => ({
+      id: task.id as string,
+      content: task.content as string,
+      bandName: bandName.get(task.band_id as string) ?? "",
+      mine: task.assignee_id === userId,
+      done: false,
+    })),
+    rsvp: Object.fromEntries((rsvp.data ?? []).map((row) => [row.rehearsal_id as string, row.status as RehearsalRsvpStatus])),
+    albums: offlineAlbums(reviews.data ?? [], toListen.data ?? []),
   };
 }

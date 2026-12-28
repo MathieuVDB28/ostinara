@@ -80,17 +80,66 @@
     "minutes": "{count} min",
     "instructions": "How to do it",
     "tips": "Tips",
-    "needCopy": "To practice offline, open the app once with a connection: it will copy your exercises and routines."
+    "needCopy": "To practice offline, open the app once with a connection: it will copy your exercises and routines.",
+    "changesPending": "{count, plural, one {# change waiting} other {# changes waiting}}",
+    "changesToCheck": "{count, plural, one {# change to review} other {# changes to review}} in the full app.",
+    "albums": "Albums",
+    "tasks": "To work on",
+    "taskMine": "For you",
+    "taskBand": "For the whole band"
   },
   "banner": {
     "failed": "Failed",
     "network": "Network unavailable",
-    "offlinePending": "Offline · {count, plural, one {# session waiting} other {# sessions waiting}}",
+    "offlinePending": "Offline · {count} waiting",
     "offlineCached": "Offline",
     "stuck": "{count, plural, one {# session couldn't be sent} other {# sessions couldn't be sent}}",
-    "syncing": "Sending sessions saved offline…",
-    "toSend": "{count, plural, one {# session to send} other {# sessions to send}}",
+    "syncing": "Sending what you did offline…",
+    "toSend": "{count, plural, one {# item to send} other {# items to send}}",
     "retry": "Retry",
-    "open": "Browse offline"
+    "open": "Browse offline",
+    "toCheck": "{count, plural, one {# change to review} other {# changes to review}}",
+    "check": "Review"
+  },
+  "edit": {
+    "status": "Status",
+    "instrument": "Instrument",
+    "target": "Target tempo",
+    "save": "Keep",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "write": "Write",
+    "notKept": "Your phone could not keep this change. Free up some space, then try again.",
+    "noNote": "No note yet.",
+    "rsvp": "Your answer",
+    "rating": "Your rating",
+    "review": "Your review",
+    "kept": "Kept on this device. It will be sent once you are back online.",
+    "toListen": "To listen to",
+    "rated": "Rated",
+    "noAlbums": "No albums rated or to listen to."
+  },
+  "changes": {
+    "title": "To review",
+    "close": "Close",
+    "conflict": "This text was also changed online. Which one do you keep?",
+    "mine": "Your offline version",
+    "theirs": "The online version",
+    "keepMine": "Keep mine",
+    "keepTheirs": "Keep the online one",
+    "empty": "Empty",
+    "retry": "Retry",
+    "drop": "Discard",
+    "kinds": {
+      "song_status": "Status",
+      "song_target": "Target tempo",
+      "song_notes": "Notes",
+      "chart": "Lyrics and chords",
+      "transpose": "Transposition",
+      "band_note": "Your part note",
+      "task": "To work on",
+      "rsvp": "Rehearsal answer",
+      "album": "Album rating"
+    }
   }
 }

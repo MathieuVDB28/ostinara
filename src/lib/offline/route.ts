@@ -11,8 +11,8 @@ export type OfflineRoute =
   | { tab: "agenda" }
   /** `list` : tous les exercices ; `exercise` : une fiche. */
   | { tab: "play"; list?: boolean; exercise?: string }
-  /** `shelf` : « songs », « setlists », ou l'id d'un groupe. */
-  | { tab: "library"; shelf?: string; song?: string; bandSong?: string; setlist?: string };
+  /** `shelf` : « songs », « setlists », « albums », ou l'id d'un groupe. */
+  | { tab: "library"; shelf?: string; song?: string; bandSong?: string; setlist?: string; album?: string };
 
 export function parseOfflineRoute(hash: string, pathname: string, search: string): OfflineRoute {
   const [head, id] = hash.replace(/^#/, "").split("/");
@@ -24,10 +24,12 @@ export function parseOfflineRoute(hash: string, pathname: string, search: string
   if (head === "biblio") return { tab: "library", shelf: id };
   if (head === "morceau" && id) return { tab: "library", song: id };
   if (head === "repertoire" && id) return { tab: "library", bandSong: id };
+  if (head === "album" && id) return { tab: "library", album: id };
   if (head === "setlist" && id) return { tab: "library", setlist: id };
 
   const query = new URLSearchParams(search);
   const parts = pathname.split("/").filter(Boolean);
+  if (parts[0] === "albums" || (parts[0] === "biblio" && parts[1] === "albums")) return { tab: "library", shelf: "albums" };
   if (parts[0] === "biblio") return { tab: "library", song: query.get("song") ?? undefined };
   if (parts[0] === "commu" && parts[1] === "groupes" && parts[2]) {
     return parts[3] === "repertoire" && parts[4]

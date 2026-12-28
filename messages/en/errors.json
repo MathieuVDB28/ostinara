@@ -229,5 +229,7 @@
   "accountHasPosts": "You have posts on the blog. Hand them over to another team member first.",
   "accountBandTransfer": "Choose who takes over each of your bands.",
   "accountStripeFailed": "Your subscription could not be stopped, so nothing was deleted. Try again in a moment.",
-  "takeLimit": "The Free plan keeps 2 takes, on one song. Go Pro to keep more."
+  "takeLimit": "The Free plan keeps 2 takes, on one song. Go Pro to keep more.",
+  "offlineGone": "This item no longer exists online.",
+  "offlineRehearsalMoved": "The rehearsal was moved: check the new date, then answer again."
 }

@@ -9,6 +9,7 @@ import { songTempoProgress } from "@/lib/song-progress";
 import type { SavedStage } from "@/lib/offline/stage";
 import { stageHref } from "@/lib/stage";
 import type { OfflineSetlist, OfflineSnapshot } from "@/types";
+import { OfflineAlbums } from "./offline-albums";
 import { BackLink, Empty, PILL, useOfflineLocale } from "./offline-kit";
 
 const STATUS_ORDER = { learning: 0, want_to_learn: 1, mastered: 2 } as const;
@@ -21,7 +22,7 @@ export function OfflineLibrary({ snapshot, bestBpm, shelf = "songs" }: { snapsho
   const [query, setQuery] = useState("");
   const bands = snapshot.bands ?? [];
   const band = bands.find((one) => one.id === shelf);
-  const current = band ? band.id : shelf === "setlists" ? "setlists" : "songs";
+  const current = band ? band.id : shelf === "setlists" || (shelf === "albums" && snapshot.albums) ? shelf : "songs";
   const wanted = rehearsalSongKey(query).replace("|", "");
   const matches = (song: { title: string; artist?: string | null }) => rehearsalSongKey(song.title, song.artist).includes(wanted);
 
@@ -29,6 +30,7 @@ export function OfflineLibrary({ snapshot, bestBpm, shelf = "songs" }: { snapsho
     { id: "songs", label: t("mySongs") },
     ...bands.map((one) => ({ id: one.id, label: one.name })),
     { id: "setlists", label: t("setlists") },
+    ...(snapshot.albums ? [{ id: "albums", label: t("albums") }] : []),
   ];
   const songs = band
     ? band.songs.filter(matches).map((song) => ({
@@ -59,7 +61,9 @@ export function OfflineLibrary({ snapshot, bestBpm, shelf = "songs" }: { snapsho
         ))}
       </nav>
 
-      {current === "setlists" ? (
+      {current === "albums" ? (
+        <OfflineAlbums albums={snapshot.albums ?? []} />
+      ) : current === "setlists" ? (
         <ul className="mt-4">
           {(snapshot.setlists ?? []).map((setlist) => (
             <li key={setlist.id} className="border-b border-border">

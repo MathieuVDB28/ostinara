@@ -22,7 +22,7 @@
   "logout": "Déconnexion",
   "loggingOut": "Déconnexion…",
   "logoutOffline": "Pas de réseau : reconnecte-toi à internet pour te déconnecter.",
-  "logoutUnsent": "{count, plural, one {# session jouée hors ligne n'a pas pu être envoyée. Si tu te déconnectes, elle sera perdue.} other {# sessions jouées hors ligne n'ont pas pu être envoyées. Si tu te déconnectes, elles seront perdues.}} Te déconnecter quand même ?",
+  "logoutUnsent": "{count, plural, one {# session ou modification faite hors ligne n'a pas pu être envoyée. Si tu te déconnectes, elle sera perdue.} other {# sessions ou modifications faites hors ligne n'ont pas pu être envoyées. Si tu te déconnectes, elles seront perdues.}} Te déconnecter quand même ?",
   "notifications": "{count, plural, one {# notification} other {# notifications}}",
   "appearance": "Apparence",
   "themeSystem": "Système",

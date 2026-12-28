@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
+import { applyChanges, changeKey, isNoop, mergeChange, type QueuedChange } from "@/lib/offline/changes";
+import { putChange, readChanges, removeChange } from "@/lib/offline/changes-db";
 import { eventDay, type AgendaEvent } from "@/lib/agenda";
 import { MAX_SYNC_ATTEMPTS, readQueue, readSnapshot } from "@/lib/offline/db";
 import { parseOfflineRoute, type OfflineTab } from "@/lib/offline/route";
@@ -9,13 +11,15 @@ import { listSavedStages, type SavedStage } from "@/lib/offline/stage";
 import { rehearsalSongKey } from "@/lib/rehearsal-log";
 import { stageHref } from "@/lib/stage";
 import { deviceTimeZone } from "@/lib/time-zone";
-import type { OfflineSnapshot, QueuedPracticeSession } from "@/types";
+import type { OfflineSnapshot, OfflineTask, QueuedPracticeSession } from "@/types";
 import { Cover } from "@/components/ui/cover";
 import { Icon } from "@/components/ui/icon";
 import { BackLink, Empty, EventRow, HEADING, LABEL, useMinutes, useOfflineLocale } from "./offline-kit";
 import { PracticeSessionProvider } from "@/components/providers/practice-session-provider";
 import { InstrumentsProvider } from "@/components/providers/instruments-provider";
 import { DeviceSessionProvider } from "./offline-provider";
+import { OfflineAlbumView } from "./offline-albums";
+import { OfflineEditProvider, RsvpEdit, useOfflineEdit, type OfflineEdit } from "./offline-edit";
 import { OfflineLibrary, OfflineSetlistView } from "./offline-library";
 import { EMPTY_PROGRAM, OfflineExercise, OfflineExercises, OfflinePlay, songItem, WorkButton } from "./offline-play";
 import { OfflineBandSongView, OfflineSong } from "./offline-song";
@@ -57,7 +61,10 @@ export function OfflineView() {
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
   // Revenu, pas « present » : un wifi sans internet se dit en ligne lui aussi.
   const [online, setOnline] = useState(false);
-  const [snapshot, setSnapshot] = useState<OfflineSnapshot | null>(null);
+  /** La copie telle qu'elle est en ligne ; `snapshot` y ajoute ce qu'on a modifie ici. */
+  const [copy, setCopy] = useState<OfflineSnapshot | null>(null);
+  const [changes, setChanges] = useState<QueuedChange[]>([]);
+  const snapshot = useMemo(() => copy && applyChanges(copy, changes), [copy, changes]);
   const [queue, setQueue] = useState<QueuedPracticeSession[]>([]);
   const [stages, setStages] = useState<SavedStage[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -68,7 +75,10 @@ export function OfflineView() {
     void (async () => {
       const [stored, pending] = await Promise.all([readSnapshot(), readQueue()]);
       if (cancelled) return;
-      setSnapshot(stored);
+      const edited = stored ? await readChanges(stored.userId) : [];
+      if (cancelled) return;
+      setCopy(stored);
+      setChanges(edited);
       // Seulement celles du compte dont on montre la copie.
       setQueue(pending.filter((entry) => !entry.userId || !stored || entry.userId === stored.userId));
       setStages(listSavedStages());
@@ -105,6 +115,29 @@ export function OfflineView() {
     return map;
   }, [snapshot]);
 
+  const edit = useCallback<OfflineEdit>(
+    async (change, label) => {
+      if (!copy) return false;
+      const key = changeKey(change);
+      try {
+        // Relue sur l'appareil : deux appuis rapproches ne s'ecrasent pas.
+        const previous = (await readChanges(copy.userId)).find((entry) => entry.key === key);
+        const next = mergeChange(previous?.change, change);
+        // Revenue au depart et jamais partie : il n'y a plus rien a envoyer.
+        if (isNoop(copy, next) && !previous?.sent) {
+          if (previous) await removeChange(previous);
+        } else {
+          await putChange({ key, userId: copy.userId, label, changedAt: Date.now(), attempts: 0, sent: previous?.sent, change: next });
+        }
+        setChanges(await readChanges(copy.userId));
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [copy]
+  );
+
   // Avant le montage, l'adresse n'est pas connue (page pre-rendue).
   const route = loaded
     ? parseOfflineRoute(hash, window.location.pathname, window.location.search)
@@ -113,6 +146,10 @@ export function OfflineView() {
 
   // Les copies d'avant n'ont ni instruments ni exercices : une session y serait mal rangee.
   const canPlay = Boolean(snapshot?.instruments && snapshot.exercises);
+
+  // Les copies d'avant ne portent pas tout ce qu'une modification doit connaitre.
+  const canEdit = canPlay && Boolean(snapshot?.albums);
+  const toCheck = changes.filter((entry) => entry.theirs !== undefined || entry.attempts >= MAX_SYNC_ATTEMPTS).length;
 
   let screen: React.ReactNode;
   if (!loaded) screen = <div className="h-40 animate-pulse rounded-2xl bg-muted" />;
@@ -151,6 +188,9 @@ export function OfflineView() {
       ) : (
         <Missing />
       );
+  } else if (route.album) {
+    const album = snapshot.albums?.find((one) => one.id === route.album);
+    screen = album ? <OfflineAlbumView key={album.id} album={album} /> : <Missing back="#biblio/albums" />;
   } else if (route.setlist) {
     const setlist = snapshot.setlists?.find((one) => one.id === route.setlist);
     screen = setlist ? <OfflineSetlistView setlist={setlist} snapshot={snapshot} stages={stages} /> : <Missing />;
@@ -179,6 +219,8 @@ export function OfflineView() {
           {online ? t("openOnline") : t("retry")}
         </button>
         {queue.length > 0 && <p className="tabular w-full text-muted-foreground">{t("pending", { count: pending })}</p>}
+        {changes.length > toCheck && <p className="tabular w-full text-muted-foreground">{t("changesPending", { count: changes.length - toCheck })}</p>}
+        {toCheck > 0 && <p className="tabular w-full text-muted-foreground">{t("changesToCheck", { count: toCheck })}</p>}
       </header>
 
       <main>
@@ -234,7 +276,9 @@ export function OfflineView() {
   return (
     <InstrumentsProvider instruments={snapshot.instruments ?? []}>
       <DeviceSessionProvider userId={snapshot.userId} onQueued={setQueue}>
-        <PracticeSessionProvider offline={{ songs: snapshot.songs, exercises: snapshot.exercises ?? [] }}>{page}</PracticeSessionProvider>
+        <PracticeSessionProvider offline={{ songs: snapshot.songs, exercises: snapshot.exercises ?? [] }}>
+          <OfflineEditProvider value={canEdit ? edit : null}>{page}</OfflineEditProvider>
+        </PracticeSessionProvider>
       </DeviceSessionProvider>
     </InstrumentsProvider>
   );
@@ -272,11 +316,43 @@ function EventsByDay({ snapshot, events }: { snapshot: OfflineSnapshot; events: 
       </h3>
       <ul>
         {list.map((event) => (
-          <EventRow key={event.key} event={event} hasSetlist={hasSetlist(snapshot, event)} />
+          <EventRow key={event.key} event={event} hasSetlist={hasSetlist(snapshot, event)}>
+            <Rsvp snapshot={snapshot} event={event} />
+          </EventRow>
         ))}
       </ul>
     </section>
   ));
+}
+
+/** Ma reponse a une repete ou je suis invite. */
+function Rsvp({ snapshot, event }: { snapshot: OfflineSnapshot; event: AgendaEvent }) {
+  if (event.kind !== "rehearsal") return null;
+  const id = event.key.slice("rehearsal-".length);
+  const status = snapshot.rsvp?.[id];
+  return status ? <RsvpEdit rehearsalId={id} title={event.title} date={event.starts_at} status={status} /> : null;
+}
+
+/** A bosser pour la prochaine repete. Coche, le point reste jusqu'a l'envoi : on peut se raviser. */
+function Tasks({ tasks }: { tasks: OfflineTask[] }) {
+  const t = useTranslations("offline.view");
+  const edit = useOfflineEdit();
+  return (
+    <ul>
+      {tasks.map((task) => (
+        <li key={task.id} className="border-b border-border">
+          <label className="flex min-h-[52px] cursor-pointer items-center gap-3 py-2.5">
+            <input type="checkbox" checked={task.done} disabled={!edit} className="h-5 w-5 shrink-0 accent-primary"
+              onChange={(event) => void edit?.({ kind: "task", taskId: task.id, done: event.target.checked }, task.content)} />
+            <span className="min-w-0 flex-1">
+              <span className={`block break-words font-semibold ${task.done ? "text-muted-foreground line-through" : ""}`}>{task.content}</span>
+              <span className="block text-sm text-muted-foreground">{task.bandName} · {task.mine ? t("taskMine") : t("taskBand")}</span>
+            </span>
+          </label>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 function AgendaScreen({ snapshot }: { snapshot: OfflineSnapshot }) {
@@ -318,6 +394,13 @@ function HomeScreen({ snapshot }: { snapshot: OfflineSnapshot }) {
         <section className="mt-8">
           <h2 className={HEADING}>{t("next")}</h2>
           <EventsByDay snapshot={snapshot} events={next} />
+        </section>
+      )}
+
+      {(snapshot.tasks ?? []).length > 0 && (
+        <section className="mt-8">
+          <h2 className={`${HEADING} mb-2`}>{t("tasks")}</h2>
+          <Tasks tasks={snapshot.tasks ?? []} />
         </section>
       )}
 

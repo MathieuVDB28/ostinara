@@ -2842,6 +2842,36 @@ export interface OfflineSnapshot {
   exercises?: ExerciseWithProgress[];
   routines?: RoutineWithItems[];
   paths?: OfflinePath[];
+  // De quoi modifier sans reseau (lib/offline/changes).
+  /** Ce qu'il reste a bosser : pour moi, ou pour tout le groupe. */
+  tasks?: OfflineTask[];
+  /** Ma reponse aux repetes a venir, par repete. */
+  rsvp?: Record<string, RehearsalRsvpStatus>;
+  albums?: OfflineAlbum[];
+}
+
+export interface OfflineTask {
+  id: string;
+  content: string;
+  bandName: string;
+  /** Pour moi ; sinon pour tout le groupe. */
+  mine: boolean;
+  done: boolean;
+}
+
+/** Un album note (`reviewId`), ou a ecouter. */
+export interface OfflineAlbum {
+  id: string;
+  reviewId: string | null;
+  album_name: string;
+  artist_name: string;
+  cover_url?: string | null;
+  deezer_id?: string | null;
+  release_date?: string | null;
+  total_tracks?: number | null;
+  /** 0 a 10 (etoiles x 2) ; null : pas encore note. */
+  rating: number | null;
+  review: string | null;
 }
 
 export interface OfflinePathItem {

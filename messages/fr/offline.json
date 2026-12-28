@@ -80,17 +80,66 @@
     "minutes": "{count} min",
     "instructions": "Comment faire",
     "tips": "Conseils",
-    "needCopy": "Pour jouer sans réseau, ouvre l'app une fois avec du réseau : elle copiera tes exercices et tes routines."
+    "needCopy": "Pour jouer sans réseau, ouvre l'app une fois avec du réseau : elle copiera tes exercices et tes routines.",
+    "changesPending": "{count, plural, one {# modification en attente} other {# modifications en attente}}",
+    "changesToCheck": "{count, plural, one {# modification à vérifier} other {# modifications à vérifier}} dans l'app complète.",
+    "albums": "Albums",
+    "tasks": "À bosser",
+    "taskMine": "Pour toi",
+    "taskBand": "Pour tout le groupe"
   },
   "banner": {
     "failed": "Échec",
     "network": "Réseau indisponible",
-    "offlinePending": "Hors ligne · {count, plural, one {# session en attente} other {# sessions en attente}}",
+    "offlinePending": "Hors ligne · {count} en attente",
     "offlineCached": "Hors ligne",
     "stuck": "{count, plural, one {# session n'a pas pu être envoyée} other {# sessions n'ont pas pu être envoyées}}",
-    "syncing": "Envoi des sessions enregistrées hors ligne…",
-    "toSend": "{count, plural, one {# session à envoyer} other {# sessions à envoyer}}",
+    "syncing": "Envoi de ce que tu as fait hors ligne…",
+    "toSend": "{count, plural, one {# élément à envoyer} other {# éléments à envoyer}}",
     "retry": "Réessayer",
-    "open": "Consulter hors ligne"
+    "open": "Consulter hors ligne",
+    "toCheck": "{count, plural, one {# modification à vérifier} other {# modifications à vérifier}}",
+    "check": "Vérifier"
+  },
+  "edit": {
+    "status": "Statut",
+    "instrument": "Instrument",
+    "target": "Tempo visé",
+    "save": "Garder",
+    "cancel": "Annuler",
+    "edit": "Modifier",
+    "write": "Écrire",
+    "notKept": "Ton téléphone n'a pas pu garder cette modification. Libère un peu de place, puis réessaie.",
+    "noNote": "Pas encore de note.",
+    "rsvp": "Ta réponse",
+    "rating": "Ta note",
+    "review": "Ton avis",
+    "kept": "Gardé sur cet appareil. Envoi au retour du réseau.",
+    "toListen": "À écouter",
+    "rated": "Notés",
+    "noAlbums": "Aucun album noté ou à écouter."
+  },
+  "changes": {
+    "title": "À vérifier",
+    "close": "Fermer",
+    "conflict": "Ce texte a aussi été modifié en ligne. Lequel gardes-tu ?",
+    "mine": "Ta version hors ligne",
+    "theirs": "La version en ligne",
+    "keepMine": "Garder la mienne",
+    "keepTheirs": "Garder celle en ligne",
+    "empty": "Vide",
+    "retry": "Réessayer",
+    "drop": "Abandonner",
+    "kinds": {
+      "song_status": "Statut",
+      "song_target": "Tempo visé",
+      "song_notes": "Notes",
+      "chart": "Paroles et accords",
+      "transpose": "Transposition",
+      "band_note": "Ta note de poste",
+      "task": "À bosser",
+      "rsvp": "Réponse à une répète",
+      "album": "Note d'album"
+    }
   }
 }

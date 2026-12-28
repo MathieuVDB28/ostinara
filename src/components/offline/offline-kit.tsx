@@ -43,7 +43,7 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 
 /** Un rendez-vous ; il ouvre la setlist quand elle est dans la copie. */
-export function EventRow({ event, hasSetlist }: { event: AgendaEvent; hasSetlist: boolean }) {
+export function EventRow({ event, hasSetlist, children }: { event: AgendaEvent; hasSetlist: boolean; children?: ReactNode }) {
   const t = useTranslations("offline.view");
   const locale = useOfflineLocale();
   const timeZone = deviceTimeZone();
@@ -59,7 +59,7 @@ export function EventRow({ event, hasSetlist }: { event: AgendaEvent; hasSetlist
       )}
     </>
   );
-  if (!event.setlistId || !hasSetlist) return <li className="border-b border-border py-3">{body}</li>;
+  if (!event.setlistId || !hasSetlist) return <li className="border-b border-border"><div className="py-3">{body}</div>{children}</li>;
   return (
     <li className="border-b border-border">
       <a href={`#setlist/${event.setlistId}`} className="block py-3 hover:bg-accent/50">
@@ -69,6 +69,7 @@ export function EventRow({ event, hasSetlist }: { event: AgendaEvent; hasSetlist
           <Icon name="chevron_right" className="h-4 w-4" />
         </span>
       </a>
+      {children}
     </li>
   );
 }

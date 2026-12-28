@@ -23,6 +23,9 @@ import {
   resetQueueAttempts,
   writeSnapshot,
 } from "@/lib/offline/db";
+import { applyOfflineChange } from "@/lib/actions/offline-changes";
+import type { QueuedChange } from "@/lib/offline/changes";
+import { putChange, readChanges, removeChange } from "@/lib/offline/changes-db";
 import { hasSheets } from "@/lib/offline/song-sheets";
 import { warmPdfWorker } from "@/lib/pdf";
 import type {
@@ -31,6 +34,7 @@ import type {
   QueuedPracticeSession,
 } from "@/types";
 import { Icon } from "@/components/ui/icon";
+import { ChangesDialog } from "./changes-dialog";
 
 /**
  * Le hors-ligne, pour de vrai.
@@ -57,6 +61,10 @@ interface OfflineValue {
   /** L'instantane local, `null` tant qu'il n'a jamais ete constitue. */
   snapshot: OfflineSnapshot | null;
   queue: QueuedPracticeSession[];
+  /** Les modifications faites sans reseau, pas encore envoyees. */
+  changes: QueuedChange[];
+  /** Garder la sienne (elle repart), ou s'en tenir a ce qui est en ligne. */
+  resolveChange: (entry: QueuedChange, keep: "mine" | "theirs") => Promise<void>;
   /** Une synchronisation est en cours. */
   isSyncing: boolean;
   /**
@@ -90,6 +98,8 @@ export function useOffline(): OfflineValue {
     isOnline: true,
     snapshot: null,
     queue: [],
+    changes: [],
+    resolveChange: async () => {},
     isSyncing: false,
     saveSession: async (input) => {
       const result = await createPracticeSession(input);
@@ -124,6 +134,8 @@ export function DeviceSessionProvider({
       isOnline: false,
       snapshot: null,
       queue: [],
+      changes: [],
+      resolveChange: async () => {},
       isSyncing: false,
       saveSession: async (input) => {
         const entry = await enqueueSession(input, userId);
@@ -151,6 +163,7 @@ export function OfflineProvider({ userId, children }: { userId: string; children
   const [isOnline, setIsOnline] = useState(true);
   const [snapshot, setSnapshot] = useState<OfflineSnapshot | null>(null);
   const [queue, setQueue] = useState<QueuedPracticeSession[]>([]);
+  const [changes, setChanges] = useState<QueuedChange[]>([]);
   const [isSyncing, setIsSyncing] = useState(false);
 
   // Deux evenements « online » rapproches ne doivent pas lancer deux
@@ -230,12 +243,67 @@ export function OfflineProvider({ userId, children }: { userId: string; children
     }
   }, [refreshSnapshot, router, tb, userId]);
 
+  /** Envoie les modifications, dans l'ordre ou elles ont ete faites. */
+  const flushChanges = useCallback(async (force: boolean) => {
+    const sendable = (await readChanges(userId)).filter(
+      (entry) => entry.theirs === undefined && (force || entry.attempts < MAX_SYNC_ATTEMPTS)
+    );
+    if (sendable.length === 0) {
+      setChanges(await readChanges(userId));
+      return;
+    }
+    setIsSyncing(true);
+    let sent = 0;
+    for (const entry of sendable) {
+      try {
+        const tried = { ...entry, sent: true };
+        await putChange(tried);
+        const result = await applyOfflineChange(entry.change);
+        if (result.status === "done") {
+          await removeChange(entry);
+          sent += 1;
+        } else if (result.status === "conflict") {
+          await putChange({ ...tried, theirs: result.theirs });
+        } else {
+          await putChange({ ...tried, error: result.error, attempts: result.final ? MAX_SYNC_ATTEMPTS : entry.attempts + 1 });
+        }
+      } catch {
+        // Le reseau est reparti : la suite attendra, sans compter d'echec.
+        break;
+      }
+    }
+    setChanges(await readChanges(userId));
+    setIsSyncing(false);
+    if (sent > 0) {
+      await refreshSnapshot();
+      router.refresh();
+    }
+  }, [refreshSnapshot, router, userId]);
+
   const sync = useCallback((force = false): Promise<void> => {
-    syncingRef.current ??= flushQueue(force).finally(() => {
-      syncingRef.current = null;
-    });
+    // Les sessions d'abord : un morceau declare maitrise l'est apres le tempo joue.
+    syncingRef.current ??= flushQueue(force)
+      .then(() => flushChanges(force))
+      .finally(() => {
+        syncingRef.current = null;
+      });
     return syncingRef.current;
-  }, [flushQueue]);
+  }, [flushQueue, flushChanges]);
+
+  const resolveChange = useCallback<OfflineValue["resolveChange"]>(
+    async (entry, keep) => {
+      if (keep === "theirs") await removeChange(entry).catch(() => undefined);
+      else {
+        const { theirs, change } = entry;
+        // On a vu l'autre version : elle devient l'origine, et la notre la remplace.
+        const next = theirs !== undefined && "base" in change ? { ...change, base: theirs } : change;
+        await putChange({ ...entry, change: next, theirs: undefined, error: undefined, attempts: 0 }).catch(() => undefined);
+      }
+      setChanges(await readChanges(userId));
+      if (keep === "mine") await sync();
+    },
+    [sync, userId]
+  );
 
   const saveSession = useCallback<OfflineValue["saveSession"]>(
     async (input) => {
@@ -278,6 +346,7 @@ export function OfflineProvider({ userId, children }: { userId: string; children
       if (cancelled) return;
       if (stored?.userId === userId) setSnapshot(stored);
       setQueue(pending);
+      setChanges(await readChanges(userId));
 
       if (navigator.onLine) {
         await refreshSnapshot();
@@ -338,12 +407,14 @@ export function OfflineProvider({ userId, children }: { userId: string; children
       isOnline,
       snapshot,
       queue,
+      changes,
+      resolveChange,
       isSyncing,
       saveSession,
       sync,
       refreshSnapshot,
     }),
-    [userId, isOnline, snapshot, queue, isSyncing, saveSession, sync, refreshSnapshot]
+    [userId, isOnline, snapshot, queue, changes, resolveChange, isSyncing, saveSession, sync, refreshSnapshot]
   );
 
   return (
@@ -362,13 +433,19 @@ export function OfflineProvider({ userId, children }: { userId: string; children
  * « connecte » serait du bruit.
  */
 function OfflineBanner() {
-  const { isOnline, queue, isSyncing, sync } = useOffline();
+  const { isOnline, queue, changes, isSyncing, sync } = useOffline();
+  const [checking, setChecking] = useState(false);
   const t = useTranslations("offline.banner");
 
-  const pending = queue.filter((entry) => entry.attempts < MAX_SYNC_ATTEMPTS);
+  // Un choix a faire, ou un refus a lire : cela ne partira pas tout seul.
+  const toCheck = changes.filter((entry) => entry.theirs !== undefined || entry.attempts >= MAX_SYNC_ATTEMPTS);
+  const pending = [
+    ...queue.filter((entry) => entry.attempts < MAX_SYNC_ATTEMPTS),
+    ...changes.filter((entry) => !toCheck.includes(entry)),
+  ];
   const stuck = queue.filter((entry) => entry.attempts >= MAX_SYNC_ATTEMPTS);
 
-  if (isOnline && pending.length === 0 && stuck.length === 0) return null;
+  if (isOnline && pending.length === 0 && stuck.length === 0 && toCheck.length === 0) return null;
 
   const label = !isOnline
     ? pending.length > 0
@@ -378,6 +455,8 @@ function OfflineBanner() {
       ? t("stuck", { count: stuck.length })
       : isSyncing
         ? t("syncing")
+        : toCheck.length > 0
+          ? t("toCheck", { count: toCheck.length })
         : t("toSend", { count: pending.length });
 
   return (
@@ -406,6 +485,16 @@ function OfflineBanner() {
           </a>
         )}
 
+        {isOnline && !isSyncing && toCheck.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setChecking(true)}
+            className="ml-1 rounded-lg px-2 py-1 text-xs font-semibold text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {t("check")}
+          </button>
+        )}
+
         {isOnline && !isSyncing && (pending.length > 0 || stuck.length > 0) && (
           <button
             type="button"
@@ -416,6 +505,7 @@ function OfflineBanner() {
           </button>
         )}
       </p>
+      {checking && toCheck.length > 0 && <ChangesDialog entries={toCheck} onClose={() => setChecking(false)} />}
     </div>
   );
 }

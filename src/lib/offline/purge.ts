@@ -11,6 +11,7 @@
  * ne doit jamais empecher une deconnexion.
  */
 
+import { clearChanges } from "./changes-db";
 import { clearQueue, clearSnapshot } from "./db";
 import { clearSavedStages } from "./stage";
 
@@ -20,7 +21,7 @@ const ACCOUNT_CACHES = ["pages", "offline-snapshot", "supabase-api"];
 export async function purgeOfflineData(userId?: string): Promise<void> {
   clearSavedStages();
   try {
-    await Promise.all([clearSnapshot(), clearQueue(userId)]);
+    await Promise.all([clearSnapshot(), clearQueue(userId), clearChanges(userId)]);
   } catch {
     // IndexedDB indisponible : il n'y avait rien a effacer.
   }
