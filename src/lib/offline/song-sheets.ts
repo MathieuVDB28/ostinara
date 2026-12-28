@@ -89,6 +89,20 @@ export async function hasSheets(userId: string): Promise<boolean> {
   }
 }
 
+export interface StoredSheet extends SongSheet {
+  bytes: number;
+}
+
+/** Toutes mes partitions de cet appareil, avec leur taille. */
+export async function listAllSheets(userId: string): Promise<StoredSheet[]> {
+  try {
+    const mine = (await run<SongSheet[]>("readonly", (meta) => meta.index("userId").getAll(userId))) ?? [];
+    return await Promise.all(mine.map(async (sheet) => ({ ...sheet, bytes: (await readSheetFile(sheet.id))?.size ?? 0 })));
+  } catch {
+    return [];
+  }
+}
+
 export async function readSheetFile(id: string): Promise<Blob | null> {
   try {
     return (await run<Blob | undefined>("readonly", (_meta, files) => files.get(id))) ?? null;

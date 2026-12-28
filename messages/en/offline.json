@@ -86,7 +86,8 @@
     "albums": "Albums",
     "tasks": "To work on",
     "taskMine": "For you",
-    "taskBand": "For the whole band"
+    "taskBand": "For the whole band",
+    "device": "On this device"
   },
   "banner": {
     "failed": "Failed",
@@ -141,5 +142,58 @@
       "rsvp": "Rehearsal answer",
       "album": "Album rating"
     }
+  },
+  "prepare": {
+    "metaTitle": "Get ready",
+    "title": "Get ready",
+    "button": "Get ready offline",
+    "setlist": "Setlist and lyrics",
+    "setlistHint": "{count, plural, one {# song, with its lyrics and chords} other {# songs, with their lyrics and chords}}, plus stage mode. Always included.",
+    "recordings": "Band recordings",
+    "noRecordings": "No recording is linked to the songs in this setlist.",
+    "video": "Video",
+    "here": "Already here",
+    "downloading": "Downloading…",
+    "go": "Get everything",
+    "goSize": "Get everything · {size}",
+    "again": "Retry",
+    "stop": "Stop",
+    "keepOpen": "Keep the app open until it is done.",
+    "ready": "Everything is ready offline",
+    "partly": "Something is missing",
+    "readyHint": "Recordings are deleted 7 days later, except the ones you choose to keep.",
+    "seeDevice": "See what is on this device",
+    "snapshotFailed": "The copy of the app could not be updated.",
+    "stageFailed": "Stage mode is not ready yet. Reload the app once, then try again.",
+    "failures": {
+      "network": "The download was interrupted.",
+      "full": "Not enough space left on this device.",
+      "gone": "This recording is no longer available."
+    },
+    "inactive": "This band is read-only: its owner's Band plan has ended.",
+    "bannerTomorrow": "{kind, select, concert {Gig tomorrow: get ready} other {Rehearsal tomorrow: get ready}}",
+    "bannerToday": "{kind, select, concert {Gig today: get ready} other {Rehearsal today: get ready}}"
+  },
+  "device": {
+    "title": "On this device",
+    "settingsHint": "What works offline, and the space it takes",
+    "usage": "Ostinara takes up {size} on this device, app included.",
+    "copy": "Available offline",
+    "copyHint": "{songs, plural, one {# song} other {# songs}}, your setlists, calendar and exercises. Copy from {date}.",
+    "noCopy": "Nothing yet. Leave the app open for a few seconds with a connection.",
+    "stages": "Stage mode ready: {names}.",
+    "recordings": "Recordings",
+    "noRecordings": "None. Get ready for a rehearsal to keep some here.",
+    "until": "Deleted after {date}",
+    "kept": "Kept",
+    "keep": "Keep",
+    "unkeep": "Stop keeping",
+    "remove": "Delete",
+    "removeOne": "Delete {name}",
+    "removeOwn": "Delete \"{name}\"? This file only exists on this device.",
+    "sheets": "PDF sheet music",
+    "files": "Player files",
+    "listen": "Listen",
+    "missing": "This file cannot be played on this device."
   }
 }

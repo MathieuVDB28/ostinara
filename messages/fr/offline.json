@@ -86,7 +86,8 @@
     "albums": "Albums",
     "tasks": "À bosser",
     "taskMine": "Pour toi",
-    "taskBand": "Pour tout le groupe"
+    "taskBand": "Pour tout le groupe",
+    "device": "Sur cet appareil"
   },
   "banner": {
     "failed": "Échec",
@@ -141,5 +142,58 @@
       "rsvp": "Réponse à une répète",
       "album": "Note d'album"
     }
+  },
+  "prepare": {
+    "metaTitle": "Préparer",
+    "title": "Préparer",
+    "button": "Préparer hors ligne",
+    "setlist": "Setlist et paroles",
+    "setlistHint": "{count, plural, one {# morceau, avec ses paroles et ses accords} other {# morceaux, avec leurs paroles et leurs accords}}, et le mode scène. Toujours inclus.",
+    "recordings": "Enregistrements du groupe",
+    "noRecordings": "Aucun enregistrement n'est relié aux morceaux de cette setlist.",
+    "video": "Vidéo",
+    "here": "Déjà là",
+    "downloading": "En cours…",
+    "go": "Tout préparer",
+    "goSize": "Tout préparer · {size}",
+    "again": "Réessayer",
+    "stop": "Arrêter",
+    "keepOpen": "Garde l'app ouverte jusqu'à la fin.",
+    "ready": "Tout est prêt sans réseau",
+    "partly": "Il manque quelque chose",
+    "readyHint": "Les enregistrements s'effacent 7 jours après, sauf ceux que tu choisis de garder.",
+    "seeDevice": "Voir ce qui est sur cet appareil",
+    "snapshotFailed": "La copie de l'app n'a pas pu être mise à jour.",
+    "stageFailed": "Le mode scène n'est pas encore prêt. Recharge l'app une fois, puis réessaie.",
+    "failures": {
+      "network": "Le téléchargement a été interrompu.",
+      "full": "Plus assez de place sur cet appareil.",
+      "gone": "Cet enregistrement n'est plus disponible."
+    },
+    "inactive": "Ce groupe est en lecture seule : le plan Band de son titulaire a pris fin.",
+    "bannerTomorrow": "{kind, select, concert {Concert demain : prépare-toi} other {Répète demain : prépare-toi}}",
+    "bannerToday": "{kind, select, concert {Concert aujourd'hui : prépare-toi} other {Répète aujourd'hui : prépare-toi}}"
+  },
+  "device": {
+    "title": "Sur cet appareil",
+    "settingsHint": "Ce qui marche sans réseau, et la place prise",
+    "usage": "Ostinara occupe {size} sur cet appareil, l'app comprise.",
+    "copy": "Consultable sans réseau",
+    "copyHint": "{songs, plural, one {# morceau} other {# morceaux}}, tes setlists, ton agenda et tes exercices. Copie du {date}.",
+    "noCopy": "Rien encore. Laisse l'app ouverte quelques secondes avec du réseau.",
+    "stages": "Mode scène prêt : {names}.",
+    "recordings": "Enregistrements",
+    "noRecordings": "Aucun. Prépare une répète pour en garder ici.",
+    "until": "S'efface après le {date}",
+    "kept": "Gardé",
+    "keep": "Garder",
+    "unkeep": "Ne plus garder",
+    "remove": "Effacer",
+    "removeOne": "Effacer {name}",
+    "removeOwn": "Effacer « {name} » ? Ce fichier n'existe que sur cet appareil.",
+    "sheets": "Partitions PDF",
+    "files": "Fichiers du lecteur",
+    "listen": "Écouter",
+    "missing": "Ce fichier ne se lit pas sur cet appareil."
   }
 }

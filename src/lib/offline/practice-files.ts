@@ -54,6 +54,24 @@ export async function readPracticeFile(userId: string, songId: string): Promise<
   }
 }
 
+export interface StoredPracticeFile {
+  songId: string;
+  name: string;
+  bytes: number;
+}
+
+/** Tous mes fichiers de cet appareil, avec leur taille. */
+export async function listPracticeFiles(userId: string): Promise<StoredPracticeFile[]> {
+  try {
+    const keys = await run("readonly", (store) => store.getAllKeys());
+    const mine = keys.map(String).filter((key) => key.startsWith(`${userId}:`)).map((key) => key.slice(userId.length + 1));
+    const files = await Promise.all(mine.map(async (songId) => ({ songId, file: await readPracticeFile(userId, songId) })));
+    return files.flatMap(({ songId, file }) => (file ? [{ songId, name: file.name, bytes: file.blob.size }] : []));
+  } catch {
+    return [];
+  }
+}
+
 /** Leve si l'appareil refuse (plein, stockage bloque) : a dire a l'utilisateur. */
 export async function savePracticeFile(userId: string, songId: string, file: File): Promise<PracticeFile> {
   const entry: PracticeFile = { name: file.name, type: file.type, blob: file };

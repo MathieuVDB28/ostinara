@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { sendPushNotificationToMultipleUsers, type PushT } from "@/lib/notifications";
 import { sendGoalPushes } from "@/lib/notifications/goals";
+import { bandGraceEnd } from "@/lib/band-access";
+import { preparationHref } from "@/lib/offline/prepared";
 import { rehearsalRecipients } from "@/lib/notifications/rehearsals";
 import { safeTimeZone, toWallTime, wallDaysBetween } from "@/lib/time-zone";
 import { INTL_LOCALE, type Locale } from "@/i18n/config";
@@ -22,6 +24,13 @@ function verifyCronSecret(request: NextRequest): boolean {
   return authHeader === `Bearer ${cronSecret}`;
 }
 
+/** Un groupe en lecture seule n'a rien a preparer. */
+function canPrepare(band: { plan_lapsed_at: string | null } | null): boolean {
+  if (!band) return false;
+  const end = bandGraceEnd(band);
+  return !end || end.getTime() > Date.now();
+}
+
 async function sendReminders(
   rehearsals: Array<{
     id: string;
@@ -30,6 +39,7 @@ async function sendReminders(
     date: string;
     time_zone: string | null;
     location: string | null;
+    setlist: unknown;
     band: unknown;
     participants: unknown;
   }>,
@@ -49,6 +59,9 @@ async function sendReminders(
 
     const bandName = (rehearsal.band as unknown as { name: string })?.name || null;
     const dateObj = new Date(rehearsal.date);
+    // Une setlist du groupe : la notification ouvre de quoi tout avoir sans reseau.
+    const setlist = rehearsal.setlist as { id: string; band_id: string | null } | null;
+    const prepare = Boolean(setlist?.band_id) && canPrepare(rehearsal.band as { plan_lapsed_at: string | null } | null);
 
     try {
       await sendPushNotificationToMultipleUsers(
@@ -65,8 +78,11 @@ async function sendReminders(
                 timeZone: safeTimeZone(rehearsal.time_zone),
               }),
               location: rehearsal.location || "none",
+              prepare: prepare ? "yes" : "no",
             }),
-            data: { url: `/setlists/rehearsals/${rehearsal.id}` },
+            data: {
+              url: prepare ? preparationHref(setlist!.id, rehearsal.id) : `/setlists/rehearsals/${rehearsal.id}`,
+            },
           }),
           notificationType: type,
         }))
@@ -154,7 +170,7 @@ async function sendConcertReminders(now: Date): Promise<{ sent: number; errors: 
   );
   const { data: concerts, error } = await supabaseAdmin
     .from("setlists")
-    .select("id, name, band_id, concert_time, venue, city, band:bands(name, members:band_members(user_id))")
+    .select("id, name, band_id, concert_time, venue, city, band:bands(name, plan_lapsed_at, members:band_members(user_id))")
     .not("band_id", "is", null)
     .eq("concert_date", tomorrow);
   if (error) {
@@ -165,7 +181,8 @@ async function sendConcertReminders(now: Date): Promise<{ sent: number; errors: 
   let sent = 0;
   let errors = 0;
   for (const concert of concerts ?? []) {
-    const band = concert.band as unknown as { name: string; members: { user_id: string }[] } | null;
+    const band = concert.band as unknown as { name: string; plan_lapsed_at: string | null; members: { user_id: string }[] } | null;
+    const prepare = canPrepare(band);
     const ids = (band?.members ?? []).map((member) => member.user_id);
     if (ids.length === 0) continue;
     const place = [concert.venue, concert.city].filter(Boolean).join(", ");
@@ -182,9 +199,10 @@ async function sendConcertReminders(now: Date): Promise<{ sent: number; errors: 
               place,
               hasTime: time ? "yes" : "no",
               hasPlace: place ? "yes" : "no",
+              prepare: prepare ? "yes" : "no",
             }),
             tag: `band-concert-reminder-${concert.id}`,
-            data: { url: `/setlists/${concert.id}` },
+            data: { url: prepare ? preparationHref(concert.id) : `/setlists/${concert.id}` },
           }),
           notificationType: "band_concert_reminder",
         }))
@@ -279,7 +297,8 @@ export async function GET(request: NextRequest) {
     .select(
       `
       id, band_id, title, date, time_zone, location,
-      band:bands(name),
+      setlist:setlists(id, band_id),
+      band:bands(name, plan_lapsed_at),
       participants:rehearsal_participants(user_id, status)
     `
     )

@@ -29,6 +29,7 @@ import type {
 } from "@/types";
 import { useDepsChanged } from "@/lib/hooks/use-deps-changed";
 import { Icon } from "@/components/ui/icon";
+import { preparationHref } from "@/lib/offline/prepared";
 import { bandPosteLabel, instrumentMeta } from "@/lib/instruments";
 import { rehearsalLineup } from "@/lib/rehearsal-lineup";
 
@@ -68,6 +69,7 @@ export function RehearsalDetailView({
   initialTab = "details",
 }: RehearsalDetailViewProps) {
   const t = useTranslations("rehearsals.detail");
+  const tPrepare = useTranslations("offline.prepare");
   const tr = useTranslations("rehearsals.report");
   const tc = useTranslations("common");
   const te = useTranslations("enums");
@@ -319,10 +321,19 @@ export function RehearsalDetailView({
             {rehearsal.setlist && (
               <div className="flex items-center gap-3 py-3">
                 <Icon name="queue_music" className="h-5 w-5 text-muted-foreground" />
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="font-medium">{rehearsal.setlist.name}</p>
                   <p className="text-sm text-muted-foreground">{t("linkedSetlist")}</p>
                 </div>
+                {rehearsal.setlist.band_id && isActive && !isPast && !readOnly && (
+                  <Link
+                    href={preparationHref(rehearsal.setlist.id, rehearsal.id)}
+                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-border px-3.5 text-sm font-semibold transition-colors hover:bg-accent"
+                  >
+                    <Icon name="download" className="h-4 w-4" />
+                    {tPrepare("button")}
+                  </Link>
+                )}
               </div>
             )}
 

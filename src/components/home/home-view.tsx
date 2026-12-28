@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { PlanGrantBanner, type PlanGrantBannerProps } from "@/components/subscription/plan-grant-banner";
 import { PeriodRecapBanner, YearRecapBanner } from "@/components/year-recap/year-recap-banner";
+import { PrepareBanner } from "@/components/offline/prepare-banner";
 import { ProgressBlocks } from "./progress-blocks";
 import type { HomeProgress } from "@/lib/home-progress";
 import type { GoalView } from "@/lib/goals-server";
@@ -45,6 +46,8 @@ interface HomeViewProps {
   };
   /** Sessions planifiees, repetes et concerts a venir. */
   upcoming: AgendaEvent[];
+  /** Tout ce qui arrive bientot : une repete a preparer peut suivre plusieurs sessions. */
+  soon: AgendaEvent[];
   recentSongs: Song[];
   recentAlbums: AlbumReview[];
   weeklyAlbums: WeeklyAlbum[];
@@ -74,6 +77,7 @@ export function HomeView({
   level,
   pending,
   upcoming,
+  soon,
   recentSongs,
   recentAlbums,
   weeklyAlbums,
@@ -134,6 +138,7 @@ export function HomeView({
               }
             />
           )}
+          <PrepareBanner events={soon} />
           <ProgressBlocks progress={progress} goals={goals} day={day} streak={practiceStats.currentStreak} level={level} />
           {!progress.suggestion && <NoSongYet />}
           <PendingBlock pending={pending} />

@@ -1440,6 +1440,54 @@ export interface BandRecordingDetails {
   canModerate: boolean;
 }
 
+/** Un enregistrement garde sur l'appareil (lib/offline/recordings). */
+export interface SavedRecording {
+  id: string;
+  userId: string;
+  bandName: string;
+  bandSongId: string;
+  songTitle: string;
+  title: string;
+  mediaType: "audio" | "video";
+  bytes: number;
+  durationSeconds: number | null;
+  /** Efface apres cette date, sauf si `kept`. */
+  until: number;
+  kept: boolean;
+}
+
+export interface PreparationRecording {
+  id: string;
+  title: string;
+  kind: BandRecordingKind;
+  mediaType: "audio" | "video";
+  mimeType: string;
+  /** 0 : taille inconnue. */
+  bytes: number;
+  durationSeconds: number | null;
+  bandSongId: string;
+  songTitle: string;
+}
+
+/** Une repete ou un concert a preparer (lib/actions/prepare). */
+export interface Preparation {
+  /** La cle de l'evenement dans l'agenda. */
+  eventKey: string;
+  title: string;
+  startsAt: string | null;
+  concertDate: string | null;
+  /** Fin de l'evenement en ms, jamais dans le passe. */
+  eventEnd: number;
+  setlistId: string;
+  setlistName: string;
+  songCount: number;
+  bandId: string;
+  bandName: string;
+  /** Faux : groupe en lecture seule, rien a preparer. */
+  active: boolean;
+  recordings: PreparationRecording[];
+}
+
 export interface BandRecordingInput {
   title: string;
   kind: BandRecordingKind;

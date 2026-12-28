@@ -72,7 +72,7 @@ export async function getRehearsal(rehearsalId: string): Promise<RehearsalWithDe
     .select(`
       *,
       band:bands(*, members:band_members(user_id, instrument, instrument_label)),
-      setlist:setlists(id, name, description),
+      setlist:setlists(id, band_id, name, description),
       creator:profiles!rehearsals_created_by_fkey(id, username, display_name, avatar_url, plan),
       participants:rehearsal_participants(
         *,

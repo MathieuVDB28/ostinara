@@ -23,6 +23,8 @@ import {
   resetQueueAttempts,
   writeSnapshot,
 } from "@/lib/offline/db";
+import { getReadableRecordingIds } from "@/lib/actions/prepare";
+import { cleanRecordings, listRecordings } from "@/lib/offline/recordings";
 import { applyOfflineChange } from "@/lib/actions/offline-changes";
 import type { QueuedChange } from "@/lib/offline/changes";
 import { putChange, readChanges, removeChange } from "@/lib/offline/changes-db";
@@ -76,8 +78,8 @@ interface OfflineValue {
   ) => Promise<{ success: boolean; queued: boolean; error?: string; sessionKey?: string }>;
   /** Force l'envoi de la file. `force` relance aussi les envois abandonnes. */
   sync: (force?: boolean) => Promise<void>;
-  /** Force le rafraichissement de l'instantane. */
-  refreshSnapshot: () => Promise<void>;
+  /** Force le rafraichissement de l'instantane ; faux s'il a echoue. */
+  refreshSnapshot: () => Promise<boolean>;
 }
 
 const OfflineContext = createContext<OfflineValue | null>(null);
@@ -111,7 +113,7 @@ export function useOffline(): OfflineValue {
       };
     },
     sync: async () => {},
-    refreshSnapshot: async () => {},
+    refreshSnapshot: async () => false,
   };
 }
 
@@ -146,7 +148,7 @@ export function DeviceSessionProvider({
         return { success: true, queued: true };
       },
       sync: async () => {},
-      refreshSnapshot: async () => {},
+      refreshSnapshot: async () => false,
     }),
     [userId, onQueued]
   );
@@ -172,19 +174,21 @@ export function OfflineProvider({ userId, children }: { userId: string; children
 
   const refreshedAtRef = useRef(0);
 
-  const refreshSnapshot = useCallback(async () => {
+  const refreshSnapshot = useCallback(async (): Promise<boolean> => {
     try {
       const response = await fetch("/api/offline/snapshot", {
         cache: "no-store",
       });
-      if (!response.ok) return;
+      if (!response.ok) return false;
       const fresh = (await response.json()) as OfflineSnapshot;
       await writeSnapshot(fresh);
       setSnapshot(fresh);
       refreshedAtRef.current = Date.now();
+      return true;
     } catch {
       // Hors ligne : l'instantane precedent reste valable, c'est tout
       // l'interet d'en avoir un.
+      return false;
     }
   }, []);
 
@@ -360,6 +364,17 @@ export function OfflineProvider({ userId, children }: { userId: string; children
     // Au montage uniquement : `sync` et `refreshSnapshot` sont stables.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Le menage des enregistrements : perimes, supprimes, ou d'un groupe quitte.
+  useEffect(() => {
+    void (async () => {
+      await cleanRecordings(userId);
+      const ids = (await listRecordings(userId)).map((one) => one.id);
+      if (ids.length === 0 || !navigator.onLine) return;
+      const readable = await getReadableRecordingIds(ids).catch(() => null);
+      if (readable) await cleanRecordings(userId, new Set(readable));
+    })();
+  }, [userId]);
 
   // Les partitions vivent deja ici : il ne manque que le moteur qui les affiche.
   useEffect(() => {

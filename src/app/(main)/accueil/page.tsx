@@ -41,6 +41,8 @@ const WEEKLY_ALBUMS = 6;
 const FEED_ITEMS = 5;
 const COVERS = 4;
 const UPCOMING = 4;
+/** Assez pour couvrir deux jours, et trouver la repete a preparer. */
+const SOON = 20;
 
 /** L'encart de l'offre : la premiere semaine, puis la derniere. */
 function grantBanner(grant: PlanGrant) {
@@ -115,7 +117,7 @@ export default async function AccueilPage() {
     getPendingChallengesCount(),
     getPendingBandInvitations(),
     getPendingRehearsalConfirmations(),
-    getUpcomingAgenda(UPCOMING),
+    getUpcomingAgenda(SOON),
     // Les badges ne s'affichent plus ici (ils sont dans Profil), mais
     // l'accueil verifie toujours ce qui a ete debloque sans action de sa
     // part — un ami qui accepte, un defi gagne a l'echeance — pour que le
@@ -179,7 +181,8 @@ export default async function AccueilPage() {
         rehearsals: rehearsalConfirmations.length,
         nextRehearsalId: rehearsalConfirmations[0]?.rehearsal_id ?? null,
       }}
-      upcoming={upcoming}
+      upcoming={upcoming.slice(0, UPCOMING)}
+      soon={upcoming}
       yearRecap={recapAccess?.showBanner ? recapAccess.year : null}
       periodRecap={periodRecap}
       planGrant={planGrant ? grantBanner(planGrant) : null}

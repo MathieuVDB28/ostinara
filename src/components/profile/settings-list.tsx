@@ -60,6 +60,7 @@ export function SettingsList({ profile }: SettingsListProps) {
   const t = useTranslations("profile.settings");
   const te = useTranslations("enums");
   const tx = useTranslations("profile.export");
+  const td = useTranslations("offline.device");
   const instruments = sortInstruments(profile.instruments ?? []);
   // Le tuto d'installation, pour qui a refuse l'encart de l'Accueil.
   // Cache dans l'app installee (on ne le sait qu'une fois monte).
@@ -160,24 +161,32 @@ export function SettingsList({ profile }: SettingsListProps) {
         </div>
       </section>
 
-      {/* Application : installer l'app sur l'ecran d'accueil */}
-      {canOfferInstall && (
-        <section>
+      {/* Application : ce qui marche sans reseau, et l'installer */}
+      <section>
           <h2 className="mb-1 border-b border-border pb-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
             {t("app")}
           </h2>
           <div className="divide-y divide-border border-b border-border">
             <Row
               row={{
-                href: "/installer",
-                label: t("installApp"),
-                description: t("installAppHint"),
-                icon: "download",
+                href: "/profil/reglages/appareil",
+                label: td("title"),
+                description: td("settingsHint"),
+                icon: "cloud_off",
               }}
             />
+            {canOfferInstall && (
+              <Row
+                row={{
+                  href: "/installer",
+                  label: t("installApp"),
+                  description: t("installAppHint"),
+                  icon: "download",
+                }}
+              />
+            )}
           </div>
         </section>
-      )}
 
       {/* Apparence : le bouton de theme n'existait que dans la sidebar desktop */}
       <section>

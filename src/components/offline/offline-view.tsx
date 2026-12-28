@@ -6,7 +6,7 @@ import { applyChanges, changeKey, isNoop, mergeChange, type QueuedChange } from 
 import { putChange, readChanges, removeChange } from "@/lib/offline/changes-db";
 import { eventDay, type AgendaEvent } from "@/lib/agenda";
 import { MAX_SYNC_ATTEMPTS, readQueue, readSnapshot } from "@/lib/offline/db";
-import { parseOfflineRoute, type OfflineTab } from "@/lib/offline/route";
+import { parseOfflineRoute, type OfflineRoute, type OfflineTab } from "@/lib/offline/route";
 import { listSavedStages, type SavedStage } from "@/lib/offline/stage";
 import { rehearsalSongKey } from "@/lib/rehearsal-log";
 import { stageHref } from "@/lib/stage";
@@ -14,10 +14,11 @@ import { deviceTimeZone } from "@/lib/time-zone";
 import type { OfflineSnapshot, OfflineTask, QueuedPracticeSession } from "@/types";
 import { Cover } from "@/components/ui/cover";
 import { Icon } from "@/components/ui/icon";
-import { BackLink, Empty, EventRow, HEADING, LABEL, useMinutes, useOfflineLocale } from "./offline-kit";
+import { BackLink, Empty, EventRow, HEADING, LABEL, PILL, useMinutes, useOfflineLocale } from "./offline-kit";
 import { PracticeSessionProvider } from "@/components/providers/practice-session-provider";
 import { InstrumentsProvider } from "@/components/providers/instruments-provider";
 import { DeviceSessionProvider } from "./offline-provider";
+import { DeviceStorage } from "./device-storage";
 import { OfflineAlbumView } from "./offline-albums";
 import { OfflineEditProvider, RsvpEdit, useOfflineEdit, type OfflineEdit } from "./offline-edit";
 import { OfflineLibrary, OfflineSetlistView } from "./offline-library";
@@ -139,9 +140,9 @@ export function OfflineView() {
   );
 
   // Avant le montage, l'adresse n'est pas connue (page pre-rendue).
-  const route = loaded
+  const route: OfflineRoute = loaded
     ? parseOfflineRoute(hash, window.location.pathname, window.location.search)
-    : ({ tab: "home" } as const);
+    : { tab: "home" };
   const pending = queue.filter((entry) => entry.attempts < MAX_SYNC_ATTEMPTS).length;
 
   // Les copies d'avant n'ont ni instruments ni exercices : une session y serait mal rangee.
@@ -161,6 +162,7 @@ export function OfflineView() {
       </div>
     );
   } else if (route.tab === "agenda") screen = <AgendaScreen snapshot={snapshot} />;
+  else if (route.tab === "home" && route.device) screen = <><BackLink href="#accueil" /><DeviceStorage userId={snapshot.userId} /></>;
   else if (route.tab === "home") screen = <HomeScreen snapshot={snapshot} />;
   else if (route.tab === "play") {
     const exercise = route.exercise ? snapshot.exercises?.find((one) => one.id === route.exercise) : null;
@@ -230,7 +232,7 @@ export function OfflineView() {
             <OfflinePlay snapshot={snapshot} queue={queue} program={program} setProgram={setProgram} />
           </div>
         )}
-        {loaded && route.tab === "home" && stages.length > 0 && (
+        {loaded && route.tab === "home" && !route.device && stages.length > 0 && (
           <section className="mt-8">
             <h2 className={`${HEADING} mb-2`}>{t("stages")}</h2>
             <ul>
@@ -445,6 +447,11 @@ function HomeScreen({ snapshot }: { snapshot: OfflineSnapshot }) {
           </ul>
         </section>
       )}
+
+      <a href="#appareil" className={`${PILL} mt-8`}>
+        <Icon name="download" className="h-4 w-4" />
+        {t("device")}
+      </a>
     </>
   );
 }

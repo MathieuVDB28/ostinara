@@ -147,7 +147,7 @@
   },
   "rehearsalToday": "Répète aujourd'hui !",
   "rehearsalTomorrow": "Répète demain !",
-  "rehearsalReminderBody": "{title} avec {band} à {time}{location, select, none {} other { - {location}}}",
+  "rehearsalReminderBody": "{title} avec {band} à {time}{location, select, none {} other { - {location}}}{prepare, select, yes {. Touche pour tout avoir sans réseau.} other {}}",
   "yourBand": "ton groupe",
   "staffApplication": {
     "title": "Nouvelle demande pour l'équipe",
@@ -252,7 +252,7 @@
   },
   "bandConcertReminder": {
     "title": "{band} : concert demain",
-    "body": "« {setlist} »{hasTime, select, yes { à {time}} other {}}{hasPlace, select, yes {, {place}} other {}}. Bon concert !"
+    "body": "« {setlist} »{hasTime, select, yes { à {time}} other {}}{hasPlace, select, yes {, {place}} other {}}. Bon concert !{prepare, select, yes { Touche pour tout avoir sans réseau.} other {}}"
   },
   "tempoGoalReminder": {
     "title": "« {song} » : plus qu'une semaine",

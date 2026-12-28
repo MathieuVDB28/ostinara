@@ -9,6 +9,7 @@ import { BAND_SONG_MEMBER_NOTE_MAX, formatMusicalKey, partsFromSections } from "
 import { songTargetBpm } from "@/lib/song-progress";
 import type { ChartTarget, OfflineBandSong, OfflineChart, OfflineSnapshot, PlayedSection, Song } from "@/types";
 import { ChartEdit, EditableText, SongEdit, useOfflineEdit } from "./offline-edit";
+import { SongRecordings } from "./saved-recordings";
 import { BackLink, HEADING, LABEL, PILL } from "./offline-kit";
 
 /** songs.notes n'a pas de limite en base : de quoi ecrire, sans coller un livre. */
@@ -74,6 +75,7 @@ export function OfflineBandSongView({ song, bandId, snapshot, mine }: { song: Of
         [t("capo"), song.capo ? String(song.capo) : null],
       ]}
       chart={song.chart ?? (mine ? (snapshot.charts?.[mine.id] ?? null) : null)}
+      recordings={<SongRecordings userId={snapshot.userId} bandSongId={song.id} />}
       transposeTarget={song.chart || !mine ? { bandSongId: song.id } : { songId: mine.id }}
       structure={song.structure}
       notes={[
@@ -107,6 +109,8 @@ interface SongSheetProps {
   /** Ma feuille : de quoi l'ecrire, autour de sa lecture. */
   wrapChart?: (view: ReactNode) => ReactNode;
   settings?: ReactNode;
+  /** Les enregistrements prepares, sur une fiche de groupe. */
+  recordings?: ReactNode;
 }
 
 interface Note {
@@ -117,7 +121,7 @@ interface Note {
   max?: number;
 }
 
-function SongSheet({ userId, back, action, songId, title, artist, cover, facts, chart, structure, notes, transposeTarget, wrapChart, settings }: SongSheetProps) {
+function SongSheet({ userId, back, action, songId, title, artist, cover, facts, chart, structure, notes, transposeTarget, wrapChart, settings, recordings }: SongSheetProps) {
   const t = useTranslations("offline.view");
   const te = useTranslations("offline.edit");
   const parts = partsFromSections(structure);
@@ -155,6 +159,8 @@ function SongSheet({ userId, back, action, songId, title, artist, cover, facts, 
           )}
         </Section>
       ))}
+
+      {recordings}
 
       <Section title={t("chart")}>
         {wrapChart ? wrapChart(chartView) : chartView}

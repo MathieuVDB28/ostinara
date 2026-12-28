@@ -147,7 +147,7 @@
   },
   "rehearsalToday": "Rehearsal today!",
   "rehearsalTomorrow": "Rehearsal tomorrow!",
-  "rehearsalReminderBody": "{title} with {band} at {time}{location, select, none {} other { - {location}}}",
+  "rehearsalReminderBody": "{title} with {band} at {time}{location, select, none {} other { - {location}}}{prepare, select, yes {. Tap to have it all offline.} other {}}",
   "yourBand": "your band",
   "staffApplication": {
     "title": "New team request",
@@ -252,7 +252,7 @@
   },
   "bandConcertReminder": {
     "title": "{band}: gig tomorrow",
-    "body": "\"{setlist}\"{hasTime, select, yes { at {time}} other {}}{hasPlace, select, yes {, {place}} other {}}. Have a great show!"
+    "body": "\"{setlist}\"{hasTime, select, yes { at {time}} other {}}{hasPlace, select, yes {, {place}} other {}}. Have a great show!{prepare, select, yes { Tap to have it all offline.} other {}}"
   },
   "tempoGoalReminder": {
     "title": "\"{song}\": one week to go",

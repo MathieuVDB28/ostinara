@@ -9,7 +9,9 @@ import { useTranslations } from "next-intl";
 import { ConcertExtraFields, type ConcertExtraValues } from "@/components/concerts/concert-extra-fields";
 import { MicVocal } from "lucide-react";
 import { shortTime } from "@/lib/concerts";
+import Link from "next/link";
 import { stageHref } from "@/lib/stage";
+import { preparationHref } from "@/lib/offline/prepared";
 import { useIntlLocale } from "@/i18n/intl-locale";
 import type { CommonT } from "@/i18n/types";
 import {
@@ -128,6 +130,7 @@ export function SetlistDetailView({
   const tc = useTranslations("common");
   const tcon = useTranslations("concerts");
   const ts = useTranslations("stage");
+  const tPrepare = useTranslations("offline.prepare");
   const intlLocale = useIntlLocale();
   const router = useRouter();
   const [setlist, setSetlist] = useState(initialSetlist);
@@ -405,6 +408,12 @@ export function SetlistDetailView({
                 <MicVocal className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 {ts("open")}
               </a>
+              {setlist.band_id && !readOnly && (
+                <Link href={preparationHref(setlist.id)} className={ACTION}>
+                  <Icon name="download" className="h-4 w-4" />
+                  {tPrepare("button")}
+                </Link>
+              )}
               <SetlistPDFExport setlist={setlist} />
               {!readOnly && (
                 <button onClick={handleDuplicate} className={ACTION}>

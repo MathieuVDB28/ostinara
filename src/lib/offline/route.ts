@@ -7,7 +7,8 @@
  */
 export type OfflineTab = "home" | "play" | "library" | "agenda";
 export type OfflineRoute =
-  | { tab: "home" }
+  /** `device` : ce qui est garde sur l'appareil. */
+  | { tab: "home"; device?: boolean }
   | { tab: "agenda" }
   /** `list` : tous les exercices ; `exercise` : une fiche. */
   | { tab: "play"; list?: boolean; exercise?: string }
@@ -17,6 +18,7 @@ export type OfflineRoute =
 export function parseOfflineRoute(hash: string, pathname: string, search: string): OfflineRoute {
   const [head, id] = hash.replace(/^#/, "").split("/");
   if (head === "accueil") return { tab: "home" };
+  if (head === "appareil") return { tab: "home", device: true };
   if (head === "agenda") return { tab: "agenda" };
   if (head === "jouer") return { tab: "play" };
   if (head === "exercices") return { tab: "play", list: true };
@@ -37,9 +39,10 @@ export function parseOfflineRoute(hash: string, pathname: string, search: string
       : { tab: "library", shelf: parts[2] };
   }
   if (parts[0] === "setlists" && parts[1] === "rehearsals") return { tab: "agenda" };
-  if ((parts[0] === "setlists" || parts[0] === "scene") && parts[1]) return { tab: "library", setlist: parts[1] };
+  if ((parts[0] === "setlists" || parts[0] === "scene" || parts[0] === "preparer") && parts[1]) return { tab: "library", setlist: parts[1] };
   if (parts[0] === "setlists") return { tab: "library", shelf: "setlists" };
   if (parts[0] === "jouer" && query.get("vue") === "agenda") return { tab: "agenda" };
   if (parts[0] === "jouer" || parts[0] === "practice") return { tab: "play", exercise: query.get("exercise") ?? undefined };
+  if (pathname === "/profil/reglages/appareil") return { tab: "home", device: true };
   return { tab: "home" };
 }
