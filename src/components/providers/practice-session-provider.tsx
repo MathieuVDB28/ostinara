@@ -386,15 +386,27 @@ interface PendingEntry {
   exercises?: SessionExercise[];
 }
 
-export function PracticeSessionProvider({ children }: { children: ReactNode }) {
+export function PracticeSessionProvider({
+  children,
+  offline,
+}: {
+  children: ReactNode;
+  /**
+   * La version hors ligne : morceaux et exercices viennent de la copie, et rien
+   * ne part au serveur (direct, bilan). Le chrono est le meme, garde sur
+   * l'appareil : une session lancee en ligne s'y poursuit.
+   */
+  offline?: { songs: Song[]; exercises: ExerciseWithProgress[] };
+}) {
+  const isOffline = offline !== undefined;
   const router = useRouter();
   const pathname = usePathname();
   const session = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const [tick, setTick] = useState(0);
   const [pending, setPending] = useState<PendingEntry | null>(null);
-  const [songs, setSongs] = useState<Song[]>([]);
-  const [exerciseCatalog, setExerciseCatalog] = useState<ExerciseWithProgress[]>([]);
+  const [songs, setSongs] = useState<Song[]>(offline?.songs ?? []);
+  const [exerciseCatalog, setExerciseCatalog] = useState<ExerciseWithProgress[]>(offline?.exercises ?? []);
   const [focused, setFocused] = useState(false);
   // En fin de session issue d'un deroule : proposer d'en faire une routine/setlist.
   const [savePrompt, setSavePrompt] = useState<SaveSessionItemInput[] | null>(null);
@@ -423,23 +435,23 @@ export function PracticeSessionProvider({ children }: { children: ReactNode }) {
   // Les morceaux ne servent qu'a la modale : on les charge a son ouverture
   // plutot que sur chaque page du layout.
   const loadSongs = useCallback(async () => {
-    if (songs.length > 0) return;
+    if (isOffline || songs.length > 0) return;
     try {
       setSongs(await getSongs());
     } catch {
       setSongs([]);
     }
-  }, [songs.length]);
+  }, [songs.length, isOffline]);
 
   // De meme pour les exercices qu'on peut ajouter a la session.
   const loadExercises = useCallback(async () => {
-    if (exerciseCatalog.length > 0) return;
+    if (isOffline || exerciseCatalog.length > 0) return;
     try {
       setExerciseCatalog(await getExercises());
     } catch {
       setExerciseCatalog([]);
     }
-  }, [exerciseCatalog.length]);
+  }, [exerciseCatalog.length, isOffline]);
 
   const start = useCallback((options?: StartOptions) => {
     const exercise = options?.songId ? null : options?.exercise ?? null;
@@ -466,6 +478,7 @@ export function PracticeSessionProvider({ children }: { children: ReactNode }) {
     }));
     if (options?.focus) setFocused(true);
 
+    if (isOffline) return;
     // Le direct s'ouvre a cote, sans retarder le chrono. S'il revient apres
     // une annulation, on le referme : sinon les amis seraient prevenus.
     startLiveSession(liveStateOf(getSnapshot()))
@@ -478,7 +491,7 @@ export function PracticeSessionProvider({ children }: { children: ReactNode }) {
         setSession((current) => ({ ...current, liveId: live.id, liveCanChat: live.canChat }));
       })
       .catch((error) => console.error("Error starting live session:", error));
-  }, []);
+  }, [isOffline]);
 
   const pause = useCallback(() => {
     setSession((current) =>
@@ -597,7 +610,7 @@ export function PracticeSessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Morceau change, pause, tempo : les amis qui regardent le voient.
-  const liveId = session.liveId ?? null;
+  const liveId = isOffline ? null : session.liveId ?? null;
   useEffect(() => {
     if (!liveId || session.status === "idle") return;
     const timeout = setTimeout(() => {
@@ -680,14 +693,14 @@ export function PracticeSessionProvider({ children }: { children: ReactNode }) {
 
   // Progression affiche deja le chrono en grand : y superposer la barre
   // dirait deux fois la meme chose au meme moment.
-  const showBar = session.status !== "idle" && pathname !== "/profil" && !focused;
+  const showBar = session.status !== "idle" && (isOffline || pathname !== "/profil") && !focused;
   const showFocus = session.status !== "idle" && focused;
 
   return (
     <PracticeSessionContext.Provider value={value}>
       {children}
 
-      {showBar && <SessionBar />}
+      {showBar && <SessionBar aboveNav={isOffline} />}
       {showFocus && <SessionFocus />}
 
       {pending && (
@@ -708,13 +721,14 @@ export function PracticeSessionProvider({ children }: { children: ReactNode }) {
             // propose quand meme d'en garder le deroule (routine/setlist).
             const program = pending.programItems;
             setPending(null);
-            if (program && program.length >= 2) setSavePrompt(program);
+            if (!isOffline && program && program.length >= 2) setSavePrompt(program);
           }}
           onSuccess={(sessionKey) => {
             // La progression des exercices s'ecrit avec la session, cote
             // serveur : abandonner la modale ne laisse rien a moitie ecrit.
             const entry = pending;
             setPending(null);
+            if (isOffline) return;
             const program = entry.programItems && entry.programItems.length >= 2 ? entry.programItems : null;
             // Au chrono seulement : une session ajoutee apres coup se range sans bilan.
             if (entry.mode === "timer" && sessionKey) {
@@ -763,14 +777,15 @@ function formatElapsed(seconds: number): string {
  * Elle vivait dans PlayView : quitter "Jouer" la faisait disparaitre, et
  * avec elle le seul moyen d'arreter le chrono.
  */
-function SessionBar() {
+/** `aboveNav` : la version hors ligne garde sa barre d'onglets sur grand ecran. */
+function SessionBar({ aboveNav }: { aboveNav: boolean }) {
   const t = useTranslations("practice.sessionBar");
   const tLive = useTranslations("live");
   const { status, elapsedSeconds, bpm, song, pause, resume, stop, cancel, openFocus, liveViewerCount } =
     usePracticeSession();
 
   return (
-    <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-0 right-0 z-30 border-t border-border bg-card px-4 py-2.5 lg:bottom-0 lg:left-64">
+    <div className={`fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-0 right-0 z-30 border-t border-border bg-card px-4 py-2.5 ${aboveNav ? "" : "lg:bottom-0 lg:left-64"}`}>
       <div className="mx-auto flex max-w-4xl items-center gap-3">
         {/* Toute la partie gauche agrandit la session : c'est la plus grande cible. */}
         <button

@@ -105,6 +105,42 @@ export function useOffline(): OfflineValue {
   };
 }
 
+/**
+ * La version hors ligne : une session jouee la attend toujours sur l'appareil.
+ * Elle part quand l'app complete se rouvre, meme si le reseau revient entre-temps.
+ */
+export function DeviceSessionProvider({
+  userId,
+  onQueued,
+  children,
+}: {
+  userId: string;
+  onQueued: (queue: QueuedPracticeSession[]) => void;
+  children: ReactNode;
+}) {
+  const value = useMemo<OfflineValue>(
+    () => ({
+      userId,
+      isOnline: false,
+      snapshot: null,
+      queue: [],
+      isSyncing: false,
+      saveSession: async (input) => {
+        const entry = await enqueueSession(input, userId);
+        const queue = await readQueue(userId);
+        // Le stockage peut refuser en silence : ne pas dire « gardee » a tort.
+        if (!queue.some((one) => one.localId === entry.localId)) return { success: false, queued: false };
+        onQueued(queue);
+        return { success: true, queued: true };
+      },
+      sync: async () => {},
+      refreshSnapshot: async () => {},
+    }),
+    [userId, onQueued]
+  );
+  return <OfflineContext.Provider value={value}>{children}</OfflineContext.Provider>;
+}
+
 export function OfflineProvider({ userId, children }: { userId: string; children: ReactNode }) {
   const router = useRouter();
   const tb = useTranslations("offline.banner");

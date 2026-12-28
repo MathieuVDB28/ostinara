@@ -1,20 +1,31 @@
+import { getExercises } from "@/lib/actions/exercises";
 import { getPracticeStats } from "@/lib/actions/practice";
 import { loadAgenda } from "@/lib/agenda";
+import { PROFILE_INSTRUMENTS_SELECT } from "@/lib/instruments";
+import { PATHS_BY_ID, pathKeys } from "@/lib/paths/catalog";
+import { getMyPaths, getPathExercises, getPathSessionItems } from "@/lib/paths/server";
 import type { createClient } from "@/lib/supabase/server";
 import type {
   OfflineBand,
   OfflineBandSong,
   OfflineChart,
+  OfflinePath,
   OfflineSession,
   OfflineSetlist,
   OfflineSetlistItem,
   OfflineSnapshot,
+  ProfileInstrument,
+  RoutineItem,
+  RoutineWithItems,
   Song,
+  UserPlan,
 } from "@/types";
 
 /** Le journal hors ligne se lit, il ne s'archive pas. */
 const SESSIONS_IN_SNAPSHOT = 200;
 const SETLISTS_IN_SNAPSHOT = 100;
+/** Seances d'avance pour chaque parcours. */
+const PATH_SESSIONS_AHEAD = 7;
 const DAY = 86_400_000;
 
 type Db = Awaited<ReturnType<typeof createClient>>;
@@ -22,6 +33,29 @@ type Db = Awaited<ReturnType<typeof createClient>>;
 /** Une relation « au plus une ligne », que PostgREST rende un objet ou une liste. */
 function one<T>(value: T | T[] | null | undefined): T | null {
   return (Array.isArray(value) ? value[0] : value) ?? null;
+}
+
+/** Mes parcours en cours, avec leurs prochaines seances. */
+async function loadPaths(db: Db, userId: string): Promise<OfflinePath[]> {
+  const { data, error } = await db.from("path_enrollments").select("path_id").eq("user_id", userId);
+  if (error) throw error;
+  if ((data ?? []).length === 0) return [];
+  const [progress, exercises] = await Promise.all([getMyPaths(), getPathExercises()]);
+  return Promise.all(
+    progress
+      .filter((path) => !path.finished)
+      .map(async ({ pathId, total, done, todayDone }) => {
+        const days = Array.from({ length: PATH_SESSIONS_AHEAD }, (_, i) => done + 1 + i).filter((day) => day <= total);
+        return {
+          id: pathId,
+          total,
+          done,
+          todayDone,
+          exerciseIds: pathKeys(PATHS_BY_ID[pathId]!).flatMap((key) => exercises.get(key)?.id ?? []),
+          sessions: await Promise.all(days.map(async (day) => ({ day, items: await getPathSessionItems(pathId, day) }))),
+        };
+      })
+  );
 }
 
 /**
@@ -42,7 +76,7 @@ export async function loadOfflineSnapshot(db: Db, userId: string): Promise<Offli
   const bandIds = bands.map((band) => band.id);
   const mine = `and(user_id.eq.${userId},band_id.is.null)`;
 
-  const [songs, sessions, charts, settings, setlists, bandSongs, agenda, stats] = await Promise.all([
+  const [songs, sessions, charts, settings, setlists, bandSongs, agenda, stats, profile, routines, exercises, paths] = await Promise.all([
     db.from("songs").select("*").eq("user_id", userId).order("created_at", { ascending: false }),
     db
       .from("practice_sessions")
@@ -72,12 +106,19 @@ export async function loadOfflineSnapshot(db: Db, userId: string): Promise<Offli
       : Promise.resolve({ data: [], error: null }),
     loadAgenda(db, userId, new Date(Date.now() - DAY), new Date(Date.now() + 183 * DAY)),
     getPracticeStats(),
+    db.from("profiles").select(`plan, ${PROFILE_INSTRUMENTS_SELECT}`).eq("id", userId).single(),
+    db.from("routines").select("*, items:routine_items(*)").eq("user_id", userId).order("updated_at", { ascending: false }),
+    getExercises(),
+    loadPaths(db, userId),
   ]);
   const error =
-    songs.error ?? sessions.error ?? charts.error ?? settings.error ?? setlists.error ?? bandSongs.error;
+    songs.error ?? sessions.error ?? charts.error ?? settings.error ?? setlists.error ?? bandSongs.error ?? profile.error ?? routines.error;
   if (error) throw error;
   // getPracticeStats rend des zeros quand sa lecture echoue.
   if (stats.totalSessions === 0 && (sessions.data ?? []).length > 0) throw new Error("practice stats unavailable");
+
+  // Les exercices de l'app existent toujours : aucun, c'est une lecture ratee.
+  if (exercises.length === 0) throw new Error("exercises unavailable");
 
   const transposeOf = new Map(
     (settings.data ?? []).map((row) => [(row.song_id ?? row.band_song_id) as string, row.transpose as number])
@@ -118,5 +159,16 @@ export async function loadOfflineSnapshot(db: Db, userId: string): Promise<Offli
       })
     ),
     bands: bands.map((band): OfflineBand => ({ ...band, songs: songsByBand.get(band.id) ?? [] })),
+    plan: (profile.data?.plan ?? "free") as UserPlan,
+    instruments: (profile.data?.instruments ?? []) as unknown as ProfileInstrument[],
+    // Deja traduits par getExercises : les autres langues ne servent plus.
+    exercises: exercises.map((exercise) => ({ ...exercise, translations: undefined })),
+    routines: ((routines.data ?? []) as (Omit<RoutineWithItems, "song_count" | "exercise_count">)[]).map((routine) => ({
+      ...routine,
+      items: [...(routine.items as RoutineItem[])].sort((a, b) => a.position - b.position),
+      song_count: routine.items.filter((item) => item.item_type === "song").length,
+      exercise_count: routine.items.filter((item) => item.item_type === "exercise").length,
+    })),
+    paths,
   };
 }

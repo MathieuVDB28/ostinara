@@ -13,20 +13,25 @@ import type { OfflineSnapshot, QueuedPracticeSession } from "@/types";
 import { Cover } from "@/components/ui/cover";
 import { Icon } from "@/components/ui/icon";
 import { BackLink, Empty, EventRow, HEADING, LABEL, useMinutes, useOfflineLocale } from "./offline-kit";
+import { PracticeSessionProvider } from "@/components/providers/practice-session-provider";
+import { InstrumentsProvider } from "@/components/providers/instruments-provider";
+import { DeviceSessionProvider } from "./offline-provider";
 import { OfflineLibrary, OfflineSetlistView } from "./offline-library";
+import { EMPTY_PROGRAM, OfflineExercise, OfflineExercises, OfflinePlay, songItem, WorkButton } from "./offline-play";
 import { OfflineBandSongView, OfflineSong } from "./offline-song";
 
 /**
  * Ostinara sans reseau.
  *
  * Une salle de repet' au sous-sol, c'est zero barre. Cette page est ce que
- * l'app installee affiche a ce moment-la : accueil, biblio et agenda, lus dans
+ * l'app installee affiche a ce moment-la : accueil, jouer, biblio et agenda, lus dans
  * IndexedDB. Aucune requete n'est tentee : ce serait un spinner de plus devant
  * quelqu'un qui sait deja qu'il n'a pas de reseau. Les ecrans : lib/offline/route.
  */
 
 const TABS: { tab: OfflineTab; hash: string; icon: string }[] = [
   { tab: "home", hash: "#accueil", icon: "home" },
+  { tab: "play", hash: "#jouer", icon: "metronome" },
   { tab: "library", hash: "#biblio", icon: "library" },
   { tab: "agenda", hash: "#agenda", icon: "calendar_month" },
 ];
@@ -56,6 +61,7 @@ export function OfflineView() {
   const [queue, setQueue] = useState<QueuedPracticeSession[]>([]);
   const [stages, setStages] = useState<SavedStage[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [program, setProgram] = useState(EMPTY_PROGRAM);
 
   useEffect(() => {
     let cancelled = false;
@@ -105,6 +111,9 @@ export function OfflineView() {
     : ({ tab: "home" } as const);
   const pending = queue.filter((entry) => entry.attempts < MAX_SYNC_ATTEMPTS).length;
 
+  // Les copies d'avant n'ont ni instruments ni exercices : une session y serait mal rangee.
+  const canPlay = Boolean(snapshot?.instruments && snapshot.exercises);
+
   let screen: React.ReactNode;
   if (!loaded) screen = <div className="h-40 animate-pulse rounded-2xl bg-muted" />;
   else if (!snapshot) {
@@ -116,9 +125,16 @@ export function OfflineView() {
     );
   } else if (route.tab === "agenda") screen = <AgendaScreen snapshot={snapshot} />;
   else if (route.tab === "home") screen = <HomeScreen snapshot={snapshot} />;
-  else if (route.song) {
+  else if (route.tab === "play") {
+    const exercise = route.exercise ? snapshot.exercises?.find((one) => one.id === route.exercise) : null;
+    if (!canPlay) screen = <Empty>{t("needCopy")}</Empty>;
+    else if (route.exercise) {
+      screen = exercise ? <OfflineExercise exercise={exercise} program={program} setProgram={setProgram} /> : <Missing back="#exercices" />;
+    } else if (route.list) screen = <OfflineExercises exercises={snapshot.exercises ?? []} />;
+    // Sinon Jouer lui-meme, toujours monte plus bas.
+  } else if (route.song) {
     const song = snapshot.songs.find((one) => one.id === route.song);
-    screen = song ? <OfflineSong key={song.id} song={song} snapshot={snapshot} bestBpm={bestBpm.get(song.id) ?? null} /> : <Missing />;
+    screen = song ? <OfflineSong key={song.id} song={song} snapshot={snapshot} bestBpm={bestBpm.get(song.id) ?? null} action={canPlay && <WorkButton item={songItem(song, bestBpm.get(song.id) ?? null)} program={program} setProgram={setProgram} />} /> : <Missing />;
   } else if (route.bandSong) {
     const band = snapshot.bands?.find((one) => one.songs.some((song) => song.id === route.bandSong));
     const song = band?.songs.find((one) => one.id === route.bandSong);
@@ -140,8 +156,8 @@ export function OfflineView() {
     screen = setlist ? <OfflineSetlistView setlist={setlist} snapshot={snapshot} stages={stages} /> : <Missing />;
   } else screen = <OfflineLibrary key={route.shelf} snapshot={snapshot} bestBpm={bestBpm} shelf={route.shelf} />;
 
-  return (
-    <div className="mx-auto max-w-2xl p-4 pb-[calc(7rem+env(safe-area-inset-bottom))]">
+  const page = (
+    <div className="mx-auto max-w-2xl p-4 pb-[calc(11rem+env(safe-area-inset-bottom))]">
       <header className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border pb-3 text-sm">
         <p className="flex items-center gap-2 font-semibold" role="status">
           <Icon name={online ? "check_circle" : "cloud_off"} className="h-[18px] w-[18px]" />
@@ -167,6 +183,11 @@ export function OfflineView() {
 
       <main>
         {screen}
+        {snapshot && canPlay && (
+          <div hidden={route.tab !== "play" || Boolean(route.list || route.exercise)}>
+            <OfflinePlay snapshot={snapshot} queue={queue} program={program} setProgram={setProgram} />
+          </div>
+        )}
         {loaded && route.tab === "home" && stages.length > 0 && (
           <section className="mt-8">
             <h2 className={`${HEADING} mb-2`}>{t("stages")}</h2>
@@ -208,13 +229,22 @@ export function OfflineView() {
       )}
     </div>
   );
+
+  if (!snapshot || !canPlay) return page;
+  return (
+    <InstrumentsProvider instruments={snapshot.instruments ?? []}>
+      <DeviceSessionProvider userId={snapshot.userId} onQueued={setQueue}>
+        <PracticeSessionProvider offline={{ songs: snapshot.songs, exercises: snapshot.exercises ?? [] }}>{page}</PracticeSessionProvider>
+      </DeviceSessionProvider>
+    </InstrumentsProvider>
+  );
 }
 
-function Missing() {
+function Missing({ back = "#biblio" }: { back?: string }) {
   const t = useTranslations("offline.view");
   return (
     <>
-      <BackLink href="#biblio" />
+      <BackLink href={back} />
       <Empty>{t("missing")}</Empty>
     </>
   );

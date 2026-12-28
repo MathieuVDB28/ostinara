@@ -7,7 +7,8 @@ const PREVIOUS_BUILDS = 'previous-builds';
 const KEPT_AT = 'x-ostinara-kept-at';
 /** Un jour de plus que les pages du cache `pages` : leurs fichiers leur survivent. */
 const KEEP_MS = 8 * 24 * 60 * 60 * 1000;
-const START_TIMEOUT_MS = 3000;
+/** Large : une page lente vaut mieux qu'une copie. */
+const PAGE_TIMEOUT_MS = 8000;
 
 /*
  * Une page gardee demande les JS et CSS de la version qui l'a rendue. Une mise
@@ -56,31 +57,34 @@ self.addEventListener('activate', (event) => {
 });
 
 /*
- * L'app installee s'ouvre sur « / », qui renvoie vers /accueil. Une redirection
- * ne se garde pas en cache : sans reseau, on renvoie nous-memes vers la copie
- * de l'accueil, a defaut on montre la page hors ligne.
+ * Sans reseau, toute page ouvre la version hors ligne (/offline), qui choisit
+ * l'ecran d'apres l'adresse. Un reseau qui ne repond pas compte comme absent,
+ * mais seulement si cet appareil a une copie a montrer : un visiteur sans
+ * compte attend, comme partout.
  */
-async function openStart(request) {
+async function openPage(request) {
   const network = fetch(request);
-  const home = await (await caches.open('pages')).match('/accueil');
+  const hasCopy = Boolean(await (await caches.open('offline-snapshot')).match('/api/offline/snapshot'));
   try {
-    if (!home) return await network;
+    if (!hasCopy) return await network;
     return await Promise.race([
       network,
-      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), START_TIMEOUT_MS)),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), PAGE_TIMEOUT_MS)),
     ]);
   } catch {
     network.catch(() => undefined);
-    if (home) return Response.redirect('/accueil', 302);
     return (await caches.match('/offline', { ignoreSearch: true })) ?? Response.error();
   }
 }
 
+/** Restent a Workbox ou au navigateur : la page hors ligne, la scene, les fichiers de l'API. */
+const NOT_PAGES = /^\/(offline$|scene\/|api\/|auth\/|_next\/)/;
+
 self.addEventListener('fetch', (event) => {
   if (event.request.mode !== 'navigate' || event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin || url.pathname !== '/') return;
+  if (url.origin !== self.location.origin || NOT_PAGES.test(url.pathname)) return;
   // Workbox ne doit pas repondre une seconde fois.
   event.stopImmediatePropagation();
-  event.respondWith(openStart(event.request));
+  event.respondWith(openPage(event.request));
 });

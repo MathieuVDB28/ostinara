@@ -13,7 +13,7 @@ import { BackLink, HEADING, LABEL, PILL } from "./offline-kit";
 const SIZES = [15, 17, 20, 24, 28];
 
 /** Un morceau de ma biblio. */
-export function OfflineSong({ song, snapshot, bestBpm }: { song: Song; snapshot: OfflineSnapshot; bestBpm: number | null }) {
+export function OfflineSong({ song, snapshot, bestBpm, action }: { song: Song; snapshot: OfflineSnapshot; bestBpm: number | null; action?: ReactNode }) {
   const t = useTranslations("offline.view");
   const te = useTranslations("enums");
   const target = songTargetBpm(song)?.bpm ?? null;
@@ -21,6 +21,7 @@ export function OfflineSong({ song, snapshot, bestBpm }: { song: Song; snapshot:
     <SongSheet
       userId={snapshot.userId}
       back="#biblio"
+      action={action}
       songId={song.id}
       title={song.title}
       artist={song.artist}
@@ -66,6 +67,8 @@ export function OfflineBandSongView({ song, bandId, snapshot, mine }: { song: Of
 interface SongSheetProps {
   userId: string;
   back: string;
+  /** « Travailler », sous l'en-tete. */
+  action?: ReactNode;
   songId?: string;
   title: string;
   artist: string | null;
@@ -76,7 +79,7 @@ interface SongSheetProps {
   notes: [label: string, value: string | null | undefined][];
 }
 
-function SongSheet({ userId, back, songId, title, artist, cover, facts, chart, structure, notes }: SongSheetProps) {
+function SongSheet({ userId, back, action, songId, title, artist, cover, facts, chart, structure, notes }: SongSheetProps) {
   const t = useTranslations("offline.view");
   const parts = partsFromSections(structure);
   return (
@@ -98,6 +101,7 @@ function SongSheet({ userId, back, songId, title, artist, cover, facts, chart, s
             </div>
           ))}
         </dl>
+        {action && <div className="mt-4">{action}</div>}
       </header>
 
       {notes.filter(([, value]) => value).map(([label, value]) => (

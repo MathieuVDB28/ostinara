@@ -2836,6 +2836,31 @@ export interface OfflineSnapshot {
   setlists?: OfflineSetlist[];
   /** Mes groupes et leur repertoire. */
   bands?: OfflineBand[];
+  // De quoi jouer sans reseau : tout ou rien, cf. `canPlayOffline`.
+  plan?: UserPlan;
+  instruments?: ProfileInstrument[];
+  exercises?: ExerciseWithProgress[];
+  routines?: RoutineWithItems[];
+  paths?: OfflinePath[];
+}
+
+export interface OfflinePathItem {
+  exerciseId: string;
+  name: string;
+  category: ExerciseCategory;
+  bpm: number;
+  minutes: number;
+}
+
+export interface OfflinePath {
+  id: string;
+  total: number;
+  /** Seances faites et seance du jour, au moment de la copie. */
+  done: number;
+  todayDone: boolean;
+  exerciseIds: string[];
+  /** Les prochaines seances : une copie doit tenir plusieurs jours. */
+  sessions: { day: number; items: OfflinePathItem[] }[];
 }
 
 export type OfflineSession = PracticeSession & { song: Pick<Song, "id" | "title" | "artist"> | null };

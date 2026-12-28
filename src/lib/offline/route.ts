@@ -5,10 +5,12 @@
  * l'ecran vit donc dans le `#`, et a l'arrivee on le deduit de l'adresse
  * demandee. Ouvrir /biblio sans reseau mene a la biblio.
  */
-export type OfflineTab = "home" | "library" | "agenda";
+export type OfflineTab = "home" | "play" | "library" | "agenda";
 export type OfflineRoute =
   | { tab: "home" }
   | { tab: "agenda" }
+  /** `list` : tous les exercices ; `exercise` : une fiche. */
+  | { tab: "play"; list?: boolean; exercise?: string }
   /** `shelf` : « songs », « setlists », ou l'id d'un groupe. */
   | { tab: "library"; shelf?: string; song?: string; bandSong?: string; setlist?: string };
 
@@ -16,6 +18,9 @@ export function parseOfflineRoute(hash: string, pathname: string, search: string
   const [head, id] = hash.replace(/^#/, "").split("/");
   if (head === "accueil") return { tab: "home" };
   if (head === "agenda") return { tab: "agenda" };
+  if (head === "jouer") return { tab: "play" };
+  if (head === "exercices") return { tab: "play", list: true };
+  if (head === "exercice" && id) return { tab: "play", exercise: id };
   if (head === "biblio") return { tab: "library", shelf: id };
   if (head === "morceau" && id) return { tab: "library", song: id };
   if (head === "repertoire" && id) return { tab: "library", bandSong: id };
@@ -33,5 +38,6 @@ export function parseOfflineRoute(hash: string, pathname: string, search: string
   if ((parts[0] === "setlists" || parts[0] === "scene") && parts[1]) return { tab: "library", setlist: parts[1] };
   if (parts[0] === "setlists") return { tab: "library", shelf: "setlists" };
   if (parts[0] === "jouer" && query.get("vue") === "agenda") return { tab: "agenda" };
+  if (parts[0] === "jouer" || parts[0] === "practice") return { tab: "play", exercise: query.get("exercise") ?? undefined };
   return { tab: "home" };
 }

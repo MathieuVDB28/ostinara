@@ -78,13 +78,14 @@ export default withNextIntl(withPWA({
   runtimeCaching: [
     {
       /*
-       * Les navigations, en reseau d'abord.
+       * Le mode scene, en reseau d'abord ; les autres pages passent par
+       * public/sw-offline.js, qui ouvre la version hors ligne.
        *
        * Trois secondes d'attente maximum : au sous-sol, une requete qui
        * n'aboutit pas met une minute a expirer, et l'app reste blanche
        * tout ce temps alors que la reponse est deja en cache.
        */
-      urlPattern: ({ request }) => request.mode === 'navigate',
+      urlPattern: ({ request, url }) => request.mode === 'navigate' && url.pathname.startsWith('/scene/'),
       handler: 'NetworkFirst',
       options: {
         cacheName: 'pages',
