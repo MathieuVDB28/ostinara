@@ -1323,6 +1323,12 @@ export function ComponentName({ ... }: Props) {
   - Static assets : StaleWhileRevalidate
   - Next.js images : StaleWhileRevalidate (30 jours)
 
+### Hors ligne (decembre 2026)
+- **Page de repli** `/offline` (statique, publique dans le middleware : le service worker la met en cache souvent avant la connexion). Donnees lues dans IndexedDB (`src/lib/offline/db.ts`), copie remplie par `/api/offline/snapshot`.
+- **Ouverture sur `/`** : `public/sw-offline.js` (importe par le service worker, avant Workbox) renvoie vers la copie de `/accueil`, sinon `/offline`. Ne pas remettre `cacheStartUrl` de next-pwa : il gardait une page blanche.
+- **Mise en production** : le meme fichier met de cote les JS et CSS de la version precedente (cache `previous-builds`, 8 jours), sans quoi les pages gardees, mode scene compris, s'ouvriraient cassees.
+- **Sessions en attente** : marquees du compte (`userId`), envoyees avec un `client_id` tire sur l'appareil, qui devient l'id de la premiere ligne de `practice_sessions` : un renvoi ne cree pas de double. La deconnexion les envoie d'abord, previent s'il en reste, et demande du reseau.
+
 ### Navigation
 5 onglets definis dans `src/lib/navigation.ts` (`NAV_TABS`), chacun avec ses segments :
 - **Accueil** (`/accueil`)

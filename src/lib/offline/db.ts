@@ -118,31 +118,32 @@ export async function clearSnapshot(): Promise<void> {
 // La file d'attente
 // ---------------------------------------------------------------------------
 
-export async function readQueue(): Promise<QueuedPracticeSession[]> {
+/** `userId` : seulement les sessions de ce compte (et celles d'avant le marquage). */
+export async function readQueue(userId?: string): Promise<QueuedPracticeSession[]> {
   const value = await runTransaction<QueuedPracticeSession[]>(
     QUEUE_STORE,
     "readonly",
     (store) => store.getAll()
   );
-  return (value ?? []).sort((a, b) => a.queuedAt.localeCompare(b.queuedAt));
+  return (value ?? [])
+    .filter((entry) => !userId || !entry.userId || entry.userId === userId)
+    .sort((a, b) => a.queuedAt.localeCompare(b.queuedAt));
 }
 
 /**
  * Met une session en attente d'envoi.
  *
- * L'identifiant est local et le restera : la ligne en base recevra le
- * sien a l'envoi. Les deux ne se confondent jamais — c'est ce qui permet
- * d'afficher une session en attente a cote des sessions enregistrees
- * sans risquer de la compter deux fois.
+ * L'identifiant local part avec la session (`client_id`) et devient celui
+ * de sa premiere ligne en base : envoyee deux fois, elle n'est creee
+ * qu'une. `input.client_id` est deja la quand un envoi direct a echoue.
  */
 export async function enqueueSession(
-  input: CreatePracticeSessionInput
+  input: CreatePracticeSessionInput,
+  userId: string
 ): Promise<QueuedPracticeSession> {
   const entry: QueuedPracticeSession = {
-    localId:
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID()
-        : `local-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    localId: input.client_id ?? crypto.randomUUID(),
+    userId,
     queuedAt: new Date().toISOString(),
     input: {
       ...input,
@@ -179,8 +180,8 @@ export async function markQueueFailure(
  * Une session abandonnee apres cinq echecs ne doit pas l'etre
  * definitivement : le bouton « Réessayer » du bandeau passe par ici.
  */
-export async function resetQueueAttempts(): Promise<void> {
-  const entries = await readQueue();
+export async function resetQueueAttempts(userId: string): Promise<void> {
+  const entries = await readQueue(userId);
   for (const entry of entries) {
     if (entry.attempts === 0) continue;
     await runTransaction(QUEUE_STORE, "readwrite", (store) =>
@@ -189,6 +190,11 @@ export async function resetQueueAttempts(): Promise<void> {
   }
 }
 
-export async function clearQueue(): Promise<void> {
+/** `userId` : les sessions en attente d'un autre compte restent, elles partiront avec lui. */
+export async function clearQueue(userId?: string): Promise<void> {
+  if (userId) {
+    for (const entry of await readQueue(userId)) await removeFromQueue(entry.localId);
+    return;
+  }
   await runTransaction(QUEUE_STORE, "readwrite", (store) => store.clear());
 }

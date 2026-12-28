@@ -52,7 +52,11 @@ export default withNextIntl(withPWA({
   register: true,
   skipWaiting: true,
   disable: process.env.NODE_ENV === 'development', // Disable in dev, enable in production
-  importScripts: ['/sw-push-handler.js'],
+  importScripts: ['/sw-push-handler.js', '/sw-offline.js'],
+  // « / » redirige vers /accueil : next-pwa en gardait une copie vide, et l'app
+  // s'ouvrait sur une page blanche sans reseau. public/sw-offline.js s'en charge.
+  cacheStartUrl: false,
+  dynamicStartUrl: false,
   // Le moteur PDF (1,3 Mo) ne sert qu'aux partitions : mis en cache au premier
   // usage (regle pdf-worker), pas a l'installation de l'app.
   buildExcludes: [/app-build-manifest\.json$/, /pdf\.worker.*\.mjs$/],
@@ -188,6 +192,24 @@ export default withNextIntl(withPWA({
         expiration: {
           maxEntries: 10,
           maxAgeSeconds: 60 * 60 * 24 * 365, // 1 year
+        },
+      },
+    },
+    {
+      /*
+       * Les JS et CSS des versions precedentes, mis de cote par
+       * public/sw-offline.js : ceux de la version en cours sont dans le
+       * precache, qui repond avant cette regle.
+       */
+      urlPattern: ({ url }) =>
+        url.origin === self.location.origin &&
+        url.pathname.startsWith('/_next/static/') &&
+        !url.pathname.includes('pdf.worker'),
+      handler: 'CacheFirst',
+      options: {
+        cacheName: 'previous-builds',
+        cacheableResponse: {
+          statuses: [200],
         },
       },
     },

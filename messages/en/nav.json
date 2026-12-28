@@ -21,6 +21,8 @@
   "search": "Search…",
   "logout": "Log out",
   "loggingOut": "Logging out…",
+  "logoutOffline": "No connection: get back online to log out.",
+  "logoutUnsent": "{count, plural, one {# session played offline could not be sent. If you log out, it will be lost.} other {# sessions played offline could not be sent. If you log out, they will be lost.}} Log out anyway?",
   "notifications": "{count, plural, one {# notification} other {# notifications}}",
   "appearance": "Appearance",
   "themeSystem": "System",

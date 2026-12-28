@@ -181,6 +181,8 @@ export async function getPracticeSession(
   return data as PracticeSessionWithSong;
 }
 
+const UUID_PATTERN = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 export async function createPracticeSession(
   input: CreatePracticeSessionInput
 ): Promise<{ success: boolean; error?: string; session?: PracticeSession; sessionKey?: string }> {
@@ -248,12 +250,16 @@ export async function createPracticeSession(
   }
 
   const groupId = entries.length > 1 ? crypto.randomUUID() : null;
+  const clientId = input.client_id && UUID_PATTERN.test(input.client_id) ? input.client_id : null;
 
   const { data, error } = await supabase
     .from("practice_sessions")
     .insert(
-      entries.map((entry) => ({
+      entries.map((entry, index) => ({
         ...shared,
+        // La premiere ligne porte l'id tire sur l'appareil : un renvoi de la
+        // meme session bute dessus, et rien n'est insere.
+        id: index === 0 && clientId ? clientId : crypto.randomUUID(),
         song_id: entry.song_id || null,
         duration_minutes: entry.duration_minutes,
         bpm_achieved: entry.bpm_achieved || null,
@@ -266,6 +272,20 @@ export async function createPracticeSession(
       }))
     )
     .select();
+
+  // Deja enregistree : la reponse d'un premier envoi s'etait perdue.
+  if (error?.code === "23505" && clientId) {
+    const { data: existing } = await supabase
+      .from("practice_sessions")
+      .select("*")
+      .eq("id", clientId)
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (existing) {
+      const session = existing as PracticeSession;
+      return { success: true, session, sessionKey: session.session_group_id ?? session.id };
+    }
+  }
 
   if (error || !data || data.length === 0) {
     console.error("Error creating practice session:", error);

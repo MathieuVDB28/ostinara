@@ -948,6 +948,11 @@ export interface PracticeSessionSongEntry {
 }
 
 export interface CreatePracticeSessionInput {
+  /**
+   * Un uuid tire sur l'appareil, le meme a chaque renvoi : une session deja
+   * enregistree dont la reponse s'est perdue n'est pas creee deux fois.
+   */
+  client_id?: string;
   /** La repete d'ou vient ce temps : il faut y etre tague, une session par repete (base). */
   rehearsal_id?: string;
   /**
@@ -2828,6 +2833,8 @@ export interface OfflineSnapshot {
 export interface QueuedPracticeSession {
   /** Identifiant local : il ne vient pas de la base. */
   localId: string;
+  /** Le compte qui a joue. Absent des sessions gardees avant decembre 2026. */
+  userId?: string;
   queuedAt: string;
   input: CreatePracticeSessionInput;
   /** Nombre d'envois rates — au-dela, on cesse de reessayer en boucle. */

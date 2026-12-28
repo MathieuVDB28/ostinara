@@ -96,7 +96,7 @@ export default async function MainLayout({
     */
     <InstrumentsProvider instruments={(profile?.instruments ?? []) as ProfileInstrument[]}>
     <ProfilePrivacyProvider isPrivate={profile?.is_private !== false}>
-    <OfflineProvider>
+    <OfflineProvider userId={user.id}>
     {/* Les ponts entre features (« et maintenant ? ») : au-dessus du chrono,
         parce que la fin de session est l'un des moments qui les ouvrent. */}
     <NextStepsProvider>

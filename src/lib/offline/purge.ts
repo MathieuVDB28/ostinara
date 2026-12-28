@@ -17,10 +17,10 @@ import { clearSavedStages } from "./stage";
 /** Les caches du service worker qui portent des donnees de compte. */
 const ACCOUNT_CACHES = ["pages", "offline-snapshot", "supabase-api"];
 
-export async function purgeOfflineData(): Promise<void> {
+export async function purgeOfflineData(userId?: string): Promise<void> {
   clearSavedStages();
   try {
-    await Promise.all([clearSnapshot(), clearQueue()]);
+    await Promise.all([clearSnapshot(), clearQueue(userId)]);
   } catch {
     // IndexedDB indisponible : il n'y avait rien a effacer.
   }

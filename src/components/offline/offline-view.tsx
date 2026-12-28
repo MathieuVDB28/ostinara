@@ -57,7 +57,8 @@ export function OfflineView() {
       const [stored, pending] = await Promise.all([readSnapshot(), readQueue()]);
       if (cancelled) return;
       setSnapshot(stored);
-      setQueue(pending);
+      // Seulement celles du compte dont on montre la copie.
+      setQueue(pending.filter((entry) => !entry.userId || !stored || entry.userId === stored.userId));
       setStages(listSavedStages());
       setLoaded(true);
     })();

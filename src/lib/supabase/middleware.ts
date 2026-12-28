@@ -29,6 +29,9 @@ const PUBLIC_PREFIXES = [
   '/installer',
   // Un lien d'invitation (groupe ou ami) : il s'ouvre avant d'avoir un compte.
   '/invitation',
+  // Le repli hors ligne, sans donnees : le service worker le met en cache a
+  // l'installation, souvent avant la connexion. Redirige, c'est /login qu'il gardait.
+  '/offline',
 ]
 
 const AUTH_ROUTES = ['/login', '/register']

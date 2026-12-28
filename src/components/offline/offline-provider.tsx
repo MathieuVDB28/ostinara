@@ -45,6 +45,8 @@ import { Icon } from "@/components/ui/icon";
  */
 
 interface OfflineValue {
+  /** Le compte connecte ; `null` hors du provider. */
+  userId: string | null;
   /** `navigator.onLine`, corrige par les evenements. */
   isOnline: boolean;
   /** L'instantane local, `null` tant qu'il n'a jamais ete constitue. */
@@ -79,6 +81,7 @@ export function useOffline(): OfflineValue {
   if (context) return context;
 
   return {
+    userId: null,
     isOnline: true,
     snapshot: null,
     queue: [],
@@ -97,7 +100,7 @@ export function useOffline(): OfflineValue {
   };
 }
 
-export function OfflineProvider({ children }: { children: ReactNode }) {
+export function OfflineProvider({ userId, children }: { userId: string; children: ReactNode }) {
   const router = useRouter();
   const tb = useTranslations("offline.banner");
 
@@ -110,8 +113,8 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
   const [isSyncing, setIsSyncing] = useState(false);
 
   // Deux evenements « online » rapproches ne doivent pas lancer deux
-  // vidages concurrents : la meme session partirait deux fois.
-  const syncingRef = useRef(false);
+  // vidages concurrents. Le second attend le premier.
+  const syncingRef = useRef<Promise<void> | null>(null);
 
   const refreshSnapshot = useCallback(async () => {
     try {
@@ -136,12 +139,10 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
    * bouton n'aurait aucun effet sur les seules sessions dont on se
    * preoccupe encore.
    */
-  const sync = useCallback(async (force = false) => {
-    if (syncingRef.current) return;
+  const flushQueue = useCallback(async (force: boolean) => {
+    if (force) await resetQueueAttempts(userId);
 
-    if (force) await resetQueueAttempts();
-
-    const pending = await readQueue();
+    const pending = await readQueue(userId);
     const sendable = pending.filter(
       (entry) => force || entry.attempts < MAX_SYNC_ATTEMPTS
     );
@@ -150,7 +151,6 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    syncingRef.current = true;
     setIsSyncing(true);
 
     let sent = 0;
@@ -160,7 +160,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
     // recalcul de la progression du morceau.
     for (const entry of sendable) {
       try {
-        const result = await createPracticeSession(entry.input);
+        const result = await createPracticeSession({ ...entry.input, client_id: entry.localId });
         if (result.success) {
           await removeFromQueue(entry.localId);
           sent += 1;
@@ -177,26 +177,34 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    setQueue(await readQueue());
-    syncingRef.current = false;
+    setQueue(await readQueue(userId));
     setIsSyncing(false);
 
     if (sent > 0) {
       await refreshSnapshot();
       router.refresh();
     }
-  }, [refreshSnapshot, router, tb]);
+  }, [refreshSnapshot, router, tb, userId]);
+
+  const sync = useCallback((force = false): Promise<void> => {
+    syncingRef.current ??= flushQueue(force).finally(() => {
+      syncingRef.current = null;
+    });
+    return syncingRef.current;
+  }, [flushQueue]);
 
   const saveSession = useCallback<OfflineValue["saveSession"]>(
     async (input) => {
+      // Tire avant le premier envoi : si sa reponse se perd, le renvoi le reprend.
+      const tagged = { ...input, client_id: crypto.randomUUID() };
       if (typeof navigator !== "undefined" && !navigator.onLine) {
-        await enqueueSession(input);
-        setQueue(await readQueue());
+        await enqueueSession(tagged, userId);
+        setQueue(await readQueue(userId));
         return { success: true, queued: true };
       }
 
       try {
-        const result = await createPracticeSession(input);
+        const result = await createPracticeSession(tagged);
         if (result.success) return { success: true, queued: false, sessionKey: result.sessionKey };
         return { success: false, queued: false, error: result.error };
       } catch {
@@ -207,12 +215,12 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
          * session : c'est le seul cas ou l'app a vraiment quelque chose
          * a perdre.
          */
-        await enqueueSession(input);
-        setQueue(await readQueue());
+        await enqueueSession(tagged, userId);
+        setQueue(await readQueue(userId));
         return { success: true, queued: true };
       }
     },
-    []
+    [userId]
   );
 
   // Etat initial : ce qu'on a en local, puis ce que le serveur en dit.
@@ -222,9 +230,9 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
     setIsOnline(navigator.onLine);
 
     void (async () => {
-      const [stored, pending] = await Promise.all([readSnapshot(), readQueue()]);
+      const [stored, pending] = await Promise.all([readSnapshot(), readQueue(userId)]);
       if (cancelled) return;
-      if (stored) setSnapshot(stored);
+      if (stored?.userId === userId) setSnapshot(stored);
       setQueue(pending);
 
       if (navigator.onLine) {
@@ -277,6 +285,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<OfflineValue>(
     () => ({
+      userId,
       isOnline,
       snapshot,
       queue,
@@ -285,7 +294,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
       sync,
       refreshSnapshot,
     }),
-    [isOnline, snapshot, queue, isSyncing, saveSession, sync, refreshSnapshot]
+    [userId, isOnline, snapshot, queue, isSyncing, saveSession, sync, refreshSnapshot]
   );
 
   return (
